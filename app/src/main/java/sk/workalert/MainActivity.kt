@@ -109,7 +109,7 @@ class MainActivity : Activity() {
                     runOnUiThread {
                         result.onSuccess {
                             GroupNotifications.setSignalSound(this, group.groupId, soundId)
-                            AlertTone.playSound(this, soundId)
+                            AlertTone.playWithVibration(this, soundId)
                             status.text = tr("Zvuk skupiny bol zmenený.", "Звук группы изменён.")
                             refreshGroups()
                         }.onFailure { showError(it) }
