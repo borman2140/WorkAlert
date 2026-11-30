@@ -192,16 +192,22 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.TOP
         }
-        dismissAllButton = makeButton("×", Color.rgb(36, 52, 66)) {
+        dismissAllButton = makeButton("×", Color.rgb(56, 42, 48)) {
             currentGroups.forEach { group -> GroupNotifications.dismiss(this, group.groupId) }
             status.text = tr("Oznámenia všetkých skupín boli zatvorené.", "Уведомления всех групп закрыты.")
         }.apply {
-            textSize = 10f
+            textSize = 13f
+            setTextColor(Color.rgb(194, 130, 139))
+            background = GradientDrawable().apply {
+                setColor(Color.rgb(56, 42, 48))
+                setStroke(dp(1), Color.rgb(86, 61, 68))
+                cornerRadius = dp(13).toFloat()
+            }
             setPadding(0, 0, 0, 0)
             minWidth = 0
             minimumWidth = 0
             contentDescription = tr("Zatvoriť oznámenia všetkých skupín", "Закрыть уведомления всех групп")
-            layoutParams = LinearLayout.LayoutParams(dp(18), dp(52)).apply { marginEnd = dp(6) }
+            layoutParams = LinearLayout.LayoutParams(dp(24), dp(52)).apply { marginEnd = dp(6) }
         }
         groupsPanel.addView(dismissAllButton)
         groupsContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -578,6 +584,7 @@ dialog.setOnShowListener {
 
     companion object { private const val REQUEST_NOTIFICATIONS = 1001 }
 }
+
 
 
 
