@@ -173,12 +173,17 @@ class MainActivity : Activity() {
         status.setPadding(0, dp(8), 0, dp(14))
         root.addView(status)
 
-        root.addView(makeButton(tr("＋ VYTVORIŤ SKUPINU", "＋ СОЗДАТЬ ГРУППУ"), Color.rgb(234, 118, 0)) { showCreateGroupDialog() }.apply { setTextColor(Color.rgb(30, 30, 30)) })
-        root.addView(makeButton(tr("VSTÚPIŤ POMOCOU KÓDU", "ВСТУПИТЬ ПО КОДУ"), Color.rgb(56, 56, 56)) { showJoinDialog() }.apply {
-            val p = layoutParams as LinearLayout.LayoutParams
-            p.topMargin = dp(10)
-            layoutParams = p
-        })
+        val entryButtons = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        entryButtons.addView(weightedButton(tr("＋ VYTVORIŤ SKUPINU", "＋ СОЗДАТЬ ГРУППУ"), Color.rgb(184, 102, 45), 1f) {
+            showCreateGroupDialog()
+        }.apply { setTextColor(Color.rgb(30, 30, 30)); textSize = 12f })
+        entryButtons.addView(weightedButton(tr("VSTÚPIŤ KÓDOM", "ВСТУПИТЬ ПО КОДУ"), Color.rgb(56, 56, 56), 1f) {
+            showJoinDialog()
+        }.apply { textSize = 12f })
+        root.addView(entryButtons, LinearLayout.LayoutParams(-1, dp(52)))
 
         root.addView(label(tr("MOJE SKUPINY", "МОИ ГРУППЫ"), 16f, Color.WHITE, Gravity.START).apply {
             setPadding(0, dp(22), 0, dp(8))
@@ -259,7 +264,7 @@ class MainActivity : Activity() {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
             }
-            header.addView(label(group.name, 18f, Color.WHITE, Gravity.START), LinearLayout.LayoutParams(0, -2, 1f))
+            header.addView(label(group.name, 18f, Color.rgb(199, 116, 55), Gravity.START), LinearLayout.LayoutParams(0, -2, 1f))
             if (group.isAdmin) {
                 header.addView(makeButton("⋮", Color.rgb(56, 56, 56)) {
                     showAdminOptions(group)
@@ -307,11 +312,7 @@ class MainActivity : Activity() {
                 if (responseEnabled) answerGroupSignal(group, "yes")
             }.apply { isEnabled = responseEnabled })
             card.addView(controls)
-            if (group.isAdmin) {
-                card.addView(makeButton(tr("SPRÁVA SKUPINY", "УПРАВЛЕНИЕ ГРУППОЙ"), Color.rgb(65, 85, 110)) {
-                    showAdminOptions(group)
-                }.apply { (layoutParams as LinearLayout.LayoutParams).topMargin = dp(8) })
-            } else {
+            if (!group.isAdmin) {
                 card.addView(makeButton(tr("OPUSTIŤ SKUPINU", "ПОКИНУТЬ ГРУППУ"), Color.rgb(90, 60, 60)) {
                     confirm(tr("Opustiť skupinu „${group.name}“?", "Покинуть группу «${group.name}»?"), tr("Oznámenie tejto skupiny bude odstránené.", "Уведомление этой группы будет удалено.")) {
                         WorkAlertBackend.leaveGroup(group.groupId) { result ->
@@ -429,8 +430,8 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(20), dp(10), dp(16), dp(8))
         }
-        titleBar.addView(label(group.name, 20f, Color.WHITE, Gravity.START), LinearLayout.LayoutParams(0, -2, 1f))
-        val codeLabel = label(tr("KÓD: …", "КОД: …"), 12f, Color.rgb(255, 138, 0), Gravity.END).apply {
+        titleBar.addView(label(group.name, 20f, Color.rgb(199, 116, 55), Gravity.START), LinearLayout.LayoutParams(0, -2, 1f))
+        val codeLabel = label(tr("KÓD: …", "КОД: …"), 12f, Color.rgb(199, 116, 55), Gravity.END).apply {
             maxLines = 1
             contentDescription = tr("Pripájací kód skupiny", "Код подключения группы")
         }
@@ -479,8 +480,8 @@ dialog.setOnShowListener {
             })
             dialog.listView.apply {
                 setBackgroundColor(Color.rgb(43, 43, 43))
-                divider = android.graphics.drawable.ColorDrawable(Color.rgb(74, 74, 74))
-                dividerHeight = dp(6)
+                divider = null
+                dividerHeight = 0
                 setPadding(dp(12), dp(4), dp(12), dp(10))
                 clipToPadding = false
                 setCacheColorHint(Color.TRANSPARENT)
@@ -577,6 +578,9 @@ dialog.setOnShowListener {
 
     companion object { private const val REQUEST_NOTIFICATIONS = 1001 }
 }
+
+
+
 
 
 
