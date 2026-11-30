@@ -38,4 +38,28 @@
         android:singleLine="true"
         android:ellipsize="end" />
 
+    <TextView
+        android:id="@+id/action_yes"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginStart="6dp"
+        android:background="#2E9B57"
+        android:gravity="center"
+        android:text="ДА"
+        android:textColor="#FFFFFF"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/action_no"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginStart="6dp"
+        android:background="#D44848"
+        android:gravity="center"
+        android:text="НЕТ"
+        android:textColor="#FFFFFF"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
 </LinearLayout>

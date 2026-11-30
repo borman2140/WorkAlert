@@ -23,6 +23,20 @@ class AlertActionReceiver : BroadcastReceiver() {
                 GroupNotifications.cancel(context, groupId)
             }
 
+            GroupNotifications.ACTION_GROUP_ANSWER -> {
+                val groupId = intent.getStringExtra(GroupNotifications.EXTRA_GROUP_ID) ?: return
+                val groupName = intent.getStringExtra(GroupNotifications.EXTRA_GROUP_NAME) ?: "WorkAlert"
+                val eventId = intent.getStringExtra(GroupNotifications.EXTRA_EVENT_ID) ?: return
+                val answer = intent.getStringExtra(GroupNotifications.EXTRA_ANSWER) ?: return
+                if (answer !in setOf("yes", "no")) return
+                val pendingResult = goAsync()
+                WorkAlertBackend.answerGroupSignal(groupId, eventId, answer) { result ->
+                    result.onSuccess { GroupNotifications.markAnswer(context, groupId, groupName, eventId, answer) }
+                        .onFailure { Log.e("WorkAlert", "Group signal response failed", it) }
+                    pendingResult.finish()
+                }
+            }
+
             WorkAlertNotification.ACTION_SIGNAL -> {
                 AlertTone.vibrateOnly(context)
                 val pendingResult = goAsync()

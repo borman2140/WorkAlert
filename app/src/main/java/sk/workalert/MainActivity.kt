@@ -60,7 +60,7 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.rgb(18, 22, 29))
         }
 
-        root.addView(label("WorkAlert 2.0", 27f, Color.WHITE, Gravity.CENTER))
+        root.addView(label("WorkAlert 2.1", 27f, Color.WHITE, Gravity.CENTER))
         status = label("Подключение к серверу…", 14f, Color.LTGRAY, Gravity.CENTER)
         status.setPadding(0, dp(8), 0, dp(14))
         root.addView(status)
@@ -237,7 +237,7 @@ class MainActivity : Activity() {
     }
 
     private fun showAdminOptions(group: WorkGroup) {
-        val options = arrayOf("Переименовать группу", "Изменить код приглашения", "Удалить группу")
+        val options = arrayOf("Переименовать группу", "Показать код подключения", "Изменить код приглашения", "Удалить группу")
         AlertDialog.Builder(this).setTitle(group.name).setItems(options) { _, which ->
             when (which) {
                 0 -> {
@@ -252,7 +252,16 @@ class MainActivity : Activity() {
                             } else status.text = "Название должно содержать 1–40 символов."
                         }.show()
                 }
-                1 -> confirm("Изменить код приглашения?", "Старый код перестанет работать. Новый код будет показан один раз.") {
+                1 -> WorkAlertBackend.getGroupCode(group.groupId) { result ->
+                    runOnUiThread {
+                        result.onSuccess { code ->
+                            AlertDialog.Builder(this).setTitle("Код подключения")
+                                .setMessage("$code\n\nКод можно использовать повторно, пока администратор его не изменит.")
+                                .setPositiveButton("OK", null).show()
+                        }.onFailure { showError(it) }
+                    }
+                }
+                2 -> confirm("Изменить код приглашения?", "Старый код перестанет работать. Новый код будет показан.") {
                     WorkAlertBackend.regenerateGroupCode(group.groupId) { result ->
                         runOnUiThread {
                             result.onSuccess { code ->
@@ -262,7 +271,7 @@ class MainActivity : Activity() {
                         }
                     }
                 }
-                2 -> confirm("Удалить группу «${group.name}»?", "Все участники будут отключены, а код приглашения станет недействительным.") {
+                3 -> confirm("Удалить группу «${group.name}»?", "Все участники будут отключены, а код приглашения станет недействительным.") {
                     WorkAlertBackend.deleteGroup(group.groupId) { result ->
                         runOnUiThread {
                             result.onSuccess { GroupNotifications.cancel(this, group.groupId); refreshGroups() }

@@ -12,6 +12,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
+import android.view.View
 import android.widget.RemoteViews
 
 /** One independent, persistent notification per WorkAlert group. */
@@ -19,13 +20,19 @@ object GroupNotifications {
     private const val CHANNEL_ID = "workalert_groups"
     const val ACTION_GROUP_SIGNAL = "sk.workalert.ACTION_GROUP_SIGNAL"
     const val ACTION_GROUP_DISMISS = "sk.workalert.ACTION_GROUP_DISMISS"
+    const val ACTION_GROUP_ANSWER = "sk.workalert.ACTION_GROUP_ANSWER"
     const val EXTRA_GROUP_ID = "group_id"
     const val EXTRA_GROUP_NAME = "group_name"
+    const val EXTRA_EVENT_ID = "event_id"
+    const val EXTRA_ANSWER = "answer"
     private const val ID_BASE = 20000
     private const val ID_RANGE = 900000
     private const val PREFS = "workalert_group_notifications"
     private const val KEY_GROUP_IDS = "group_ids"
     private const val KEY_ID_PREFIX = "notification_id_"
+    private const val KEY_EVENT_PREFIX = "event_id_"
+    private const val KEY_STATUS_PREFIX = "signal_status_"
+    private const val KEY_REVISION_PREFIX = "signal_revision_"
 
     fun createChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -75,6 +82,38 @@ object GroupNotifications {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        val signalState = preferences(context)
+        val eventId = signalState.getString(KEY_EVENT_PREFIX + group.groupId, null)
+        val signalStatus = signalState.getString(KEY_STATUS_PREFIX + group.groupId, "idle") ?: "idle"
+        fun answerPendingIntent(answer: String): PendingIntent {
+            val answerIntent = Intent(context, AlertActionReceiver::class.java).apply {
+                action = ACTION_GROUP_ANSWER
+                data = Uri.parse("workalert://group/${Uri.encode(group.groupId)}/$answer")
+                putExtra(EXTRA_GROUP_ID, group.groupId)
+                putExtra(EXTRA_GROUP_NAME, group.name)
+                putExtra(EXTRA_EVENT_ID, eventId)
+                putExtra(EXTRA_ANSWER, answer)
+            }
+            val offset = if (answer == "yes") ID_RANGE * 3 else ID_RANGE * 4
+            return PendingIntent.getBroadcast(
+                context, requestCode + offset, answerIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        }
+        val showAnswers = signalStatus == "pending" && !eventId.isNullOrBlank()
+        val signalLabel = when (signalStatus) {
+            "pending" -> "${group.name.uppercase()} · СИГНАЛ"
+            "yes" -> "${group.name.uppercase()} · ДА"
+            "no" -> "${group.name.uppercase()} · НЕТ"
+            else -> group.name.uppercase()
+        }
+        val statusColor = when (signalStatus) {
+            "pending" -> Color.rgb(230, 166, 35)
+            "yes" -> Color.rgb(46, 155, 87)
+            "no" -> Color.rgb(95, 105, 120)
+            else -> Color.rgb(185, 40, 45)
+        }
+
         val openIntent = Intent(context, MainActivity::class.java).apply {
             data = Uri.parse("workalert://group/${Uri.encode(group.groupId)}")
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -86,14 +125,24 @@ object GroupNotifications {
 
         // Reuse the exact RemoteViews layout from stable WorkAlert 1.0.
         val compactView = RemoteViews(context.packageName, R.layout.notification_workalert).apply {
-            setTextViewText(R.id.action_signal, group.name.uppercase())
+            setTextViewText(R.id.action_signal, signalLabel)
+            setInt(R.id.action_signal, "setBackgroundColor", statusColor)
             setOnClickPendingIntent(R.id.action_stop, dismissPendingIntent)
             setOnClickPendingIntent(R.id.action_signal, signalPendingIntent)
+            setViewVisibility(R.id.action_yes, if (showAnswers) View.VISIBLE else View.GONE)
+            setViewVisibility(R.id.action_no, if (showAnswers) View.VISIBLE else View.GONE)
+            setOnClickPendingIntent(R.id.action_yes, answerPendingIntent("yes"))
+            setOnClickPendingIntent(R.id.action_no, answerPendingIntent("no"))
         }
         val expandedView = RemoteViews(context.packageName, R.layout.notification_workalert_expanded).apply {
-            setTextViewText(R.id.action_signal, group.name.uppercase())
+            setTextViewText(R.id.action_signal, signalLabel)
+            setInt(R.id.action_signal, "setBackgroundColor", statusColor)
             setOnClickPendingIntent(R.id.action_stop, dismissPendingIntent)
             setOnClickPendingIntent(R.id.action_signal, signalPendingIntent)
+            setViewVisibility(R.id.action_yes, if (showAnswers) View.VISIBLE else View.GONE)
+            setViewVisibility(R.id.action_no, if (showAnswers) View.VISIBLE else View.GONE)
+            setOnClickPendingIntent(R.id.action_yes, answerPendingIntent("yes"))
+            setOnClickPendingIntent(R.id.action_no, answerPendingIntent("no"))
         }
 
         val largeIcon = BitmapFactory.decodeResource(
@@ -102,9 +151,14 @@ object GroupNotifications {
         val notification = Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.workalert_notification_small)
             .setLargeIcon(largeIcon)
-            .setColor(Color.rgb(220, 24, 36))
+            .setColor(statusColor)
             .setContentTitle("WorkAlert — ${group.name}")
-            .setContentText("Сигнал для группы «${group.name}»")
+            .setContentText(when (signalStatus) {
+                "pending" -> "Коллега ждёт ответа · группа «${group.name}»"
+                "yes" -> "Ответ: да · группа «${group.name}»"
+                "no" -> "Ответ: нет · группа «${group.name}»"
+                else -> "Сигнал для группы «${group.name}»"
+            })
             .setCustomContentView(compactView)
             .setCustomBigContentView(expandedView)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
@@ -127,6 +181,29 @@ object GroupNotifications {
         (old - current).forEach { cancel(context, it) }
         groups.forEach { show(context, it) }
         preferences(context).edit().putStringSet(KEY_GROUP_IDS, current).apply()
+    }
+
+    fun updateSignal(context: Context, groupId: String, groupName: String, eventId: String, status: String, revision: Long) {
+        if (groupId.isBlank() || eventId.isBlank() || status !in setOf("pending", "yes", "no")) return
+        val prefs = preferences(context)
+        val oldEvent = prefs.getString(KEY_EVENT_PREFIX + groupId, null)
+        val oldRevision = prefs.getLong(KEY_REVISION_PREFIX + groupId, -1L)
+        if (oldEvent == eventId && revision < oldRevision) return
+        prefs.edit()
+            .putString(KEY_EVENT_PREFIX + groupId, eventId)
+            .putString(KEY_STATUS_PREFIX + groupId, status)
+            .putLong(KEY_REVISION_PREFIX + groupId, revision)
+            .apply()
+        show(context, WorkGroup(groupId, groupName.ifBlank { "WorkAlert" }, false))
+    }
+
+    fun markAnswer(context: Context, groupId: String, groupName: String, eventId: String, answer: String) {
+        val prefs = preferences(context)
+        if (prefs.getString(KEY_EVENT_PREFIX + groupId, null) != eventId) return
+        updateSignal(
+            context, groupId, groupName, eventId, answer,
+            prefs.getLong(KEY_REVISION_PREFIX + groupId, 0L) + 1L
+        )
     }
 
     fun cancel(context: Context, groupId: String) {

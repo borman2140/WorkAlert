@@ -108,6 +108,16 @@ object WorkAlertBackend {
         }
     }
 
+    fun getGroupCode(groupId: String, done: (Result<String>) -> Unit) {
+        call("getGroupCode", mapOf("groupId" to groupId)) { result ->
+            result.onSuccess { data ->
+                val code = data["code"] as? String
+                if (code.isNullOrBlank()) done(Result.failure(IllegalStateException("No group code returned")))
+                else done(Result.success(code))
+            }.onFailure { done(Result.failure(it)) }
+        }
+    }
+
     fun leaveGroup(groupId: String, done: (Result<Unit>) -> Unit) =
         unitCall("leaveGroup", mapOf("groupId" to groupId), done)
 
@@ -116,6 +126,9 @@ object WorkAlertBackend {
 
     fun sendGroupSignal(groupId: String, done: (Result<Unit>) -> Unit = {}) =
         unitCall("sendGroupSignal", mapOf("groupId" to groupId), done)
+
+    fun answerGroupSignal(groupId: String, eventId: String, answer: String, done: (Result<Unit>) -> Unit = {}) =
+        unitCall("answerGroupSignal", mapOf("groupId" to groupId, "eventId" to eventId, "answer" to answer), done)
 
     private fun unitCall(name: String, data: Map<String, Any?>, done: (Result<Unit>) -> Unit) {
         call(name, data) { result ->
