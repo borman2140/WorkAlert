@@ -65,6 +65,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: WorkAlert-1.0-debug
+          name: WorkAlert-2.1-debug
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
