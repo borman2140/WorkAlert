@@ -1,0 +1,14 @@
+<resources>
+    <color name="workalert_blender_orange">#EA7600</color>
+    <style name="WorkAlertTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:colorAccent">@color/workalert_blender_orange</item>
+        <item name="android:colorBackground">#1E1E1E</item>
+        <item name="android:windowBackground">#1E1E1E</item>
+        <item name="android:statusBarColor">#1E1E1E</item>
+        <item name="android:navigationBarColor">#1E1E1E</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:textColorPrimary">#F2F2F2</item>
+        <item name="android:textColorSecondary">#B8B8B8</item>
+        <item name="android:colorControlHighlight">#55EA7600</item>
+    </style>
+</resources>
