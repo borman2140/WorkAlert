@@ -82,6 +82,31 @@ class MainActivity : Activity() {
             .show()
     }
 
+    private fun showSignalSoundPicker(group: WorkGroup) {
+        val soundIds = AlertTone.soundIds()
+        val labels = soundIds.map { AlertTone.soundLabel(this, it) }.toTypedArray()
+        val selected = soundIds.indexOf(AlertTone.selectedSound(this, group.groupId)).coerceAtLeast(0)
+        AlertDialog.Builder(this)
+            .setTitle(tr("Zvuk signálu: ${group.name}", "Звук сигнала: ${group.name}"))
+            .setSingleChoiceItems(labels, selected) { dialog, which ->
+                val soundId = soundIds[which]
+                dialog.dismiss()
+                status.text = tr("Ukladám zvuk skupiny…", "Сохраняю звук группы…")
+                WorkAlertBackend.setGroupSignalSound(group.groupId, soundId) { result ->
+                    runOnUiThread {
+                        result.onSuccess {
+                            GroupNotifications.setSignalSound(this, group.groupId, soundId)
+                            AlertTone.playSound(this, soundId)
+                            status.text = tr("Zvuk skupiny bol zmenený.", "Звук группы изменён.")
+                            refreshGroups()
+                        }.onFailure { showError(it) }
+                    }
+                }
+            }
+            .setNegativeButton(tr("ZRUŠIŤ", "ОТМЕНА"), null)
+            .show()
+    }
+
     private fun requestNotificationPermissionIfNeeded() {
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -297,7 +322,8 @@ class MainActivity : Activity() {
     }
 
     private fun showAdminOptions(group: WorkGroup) {
-        val options = arrayOf(tr("Premenovať skupinu", "Переименовать группу"), tr("Zobraziť pripájací kód", "Показать код подключения"), tr("Zmeniť pozývací kód", "Изменить код приглашения"), tr("Odstrániť skupinu", "Удалить группу"))
+        val currentSound = AlertTone.selectedSound(this, group.groupId)
+        val options = arrayOf(tr("Premenovať skupinu", "Переименовать группу"), tr("Zobraziť pripájací kód", "Показать код подключения"), tr("Zmeniť pozývací kód", "Изменить код приглашения"), tr("Odstrániť skupinu", "Удалить группу"), tr("Zvuk signálu: ${AlertTone.soundLabel(this, currentSound)}", "Звук сигнала: ${AlertTone.soundLabel(this, currentSound)}"))
         AlertDialog.Builder(this).setTitle(group.name).setItems(options) { _, which ->
             when (which) {
                 0 -> {
@@ -331,6 +357,7 @@ class MainActivity : Activity() {
                         }
                     }
                 }
+                4 -> showSignalSoundPicker(group)
                 3 -> confirm(tr("Odstrániť skupinu „${group.name}“?", "Удалить группу «${group.name}»?"), tr("Všetci členovia budú odpojení a pozývací kód prestane platiť.", "Все участники будут отключены, а код приглашения станет недействительным.")) {
                     WorkAlertBackend.deleteGroup(group.groupId) { result ->
                         runOnUiThread {
@@ -395,4 +422,5 @@ class MainActivity : Activity() {
 
     companion object { private const val REQUEST_NOTIFICATIONS = 1001 }
 }
+
 

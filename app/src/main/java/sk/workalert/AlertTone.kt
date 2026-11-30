@@ -2,8 +2,8 @@ package sk.workalert
 
 import android.content.Context
 import android.media.AudioAttributes
-import android.media.AudioFormat
-import android.media.AudioTrack
+import android.media.MediaPlayer
+import android.media.RingtoneManager
 import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -21,10 +21,73 @@ object AlertTone {
     private const val START_FREQ = 1750.0
     private const val END_FREQ = 2200.0
     private const val AMPLITUDE = 0.92
+    private val SOUND_IDS = listOf(
+        "custom_3841", "workalert_original",
+        "beep_01", "beep_02", "beep_03", "beep_04", "beep_05",
+        "beep_06", "beep_07", "beep_08", "beep_09", "beep_10"
+    )
 
-    fun play(context: Context) {
-        playFourPulses()
+    fun soundIds(): List<String> = SOUND_IDS
+    fun isKnownSoundId(soundId: String): Boolean = SOUND_IDS.contains(soundId)
+
+    fun selectedSound(context: Context, groupId: String): String =
+        GroupNotifications.signalSound(context, groupId)
+
+    fun soundLabel(context: Context, soundId: String): String {
+        val index = SOUND_IDS.indexOf(soundId).coerceAtLeast(0)
+        return when (index) {
+            0 -> WorkAlertLanguage.text(context, "3841 Hz — WorkAlert (predvolené)", "3841 Гц — WorkAlert (по умолчанию)")
+            1 -> WorkAlertLanguage.text(context, "Pôvodný zvuk WorkAlert", "Исходный звук WorkAlert")
+            else -> WorkAlertLanguage.text(
+                context, "Pípnutie ${index - 1}", "Сигнал ${index - 1}"
+            )
+        }
+    }
+
+    fun play(context: Context, groupId: String? = null) {
+        val soundId = groupId?.let { selectedSound(context, it) } ?: "custom_3841"
+        playSound(context, soundId)
         vibrateOnly(context.applicationContext)
+    }
+
+    fun playSound(context: Context, soundId: String) {
+        if (soundId == "silent") return
+        if (soundId == "workalert_original") {
+            playFourPulses()
+            return
+        }
+        val resource = when (soundId) {
+            "custom_3841" -> R.raw.workalert_beep_3841hz
+            "beep_01" -> R.raw.workalert_beep_01
+            "beep_02" -> R.raw.workalert_beep_02
+            "beep_03" -> R.raw.workalert_beep_03
+            "beep_04" -> R.raw.workalert_beep_04
+            "beep_05" -> R.raw.workalert_beep_05
+            "beep_06" -> R.raw.workalert_beep_06
+            "beep_07" -> R.raw.workalert_beep_07
+            "beep_08" -> R.raw.workalert_beep_08
+            "beep_09" -> R.raw.workalert_beep_09
+            "beep_10" -> R.raw.workalert_beep_10
+            else -> R.raw.workalert_beep_3841hz
+        }
+        try {
+            val appContext = context.applicationContext
+            val attributes = AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ALARM)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build()
+            val player = MediaPlayer.create(appContext, resource, attributes, 0)
+                ?: throw IllegalStateException("Could not create signal audio player")
+            player.setVolume(1.0f, 1.0f)
+            player.setOnCompletionListener { it.release() }
+            player.setOnErrorListener { mediaPlayer, _, _ ->
+                mediaPlayer.release()
+                true
+            }
+            player.start()
+        } catch (error: Exception) {
+            Log.e("WorkAlertAudio", "Signal sound playback failed", error)
+        }
     }
 
     fun vibrateOnly(context: Context) {
@@ -39,10 +102,7 @@ object AlertTone {
                 Log.e("WorkAlertVibration", "Vibrator service is unavailable")
                 return
             }
-            if (!vibrator.hasVibrator()) {
-                Log.e("WorkAlertVibration", "This device reports no vibrator")
-                return
-            }
+            if (!vibrator.hasVibrator()) return
             val timings = longArrayOf(0, 115, 385, 115, 385, 115, 385, 115)
             val amplitudes = intArrayOf(0, 255, 0, 255, 0, 255, 0, 255)
             val effect = VibrationEffect.createWaveform(timings, amplitudes, -1)
@@ -51,7 +111,6 @@ object AlertTone {
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                 .build()
             vibrator.vibrate(effect, attrs)
-            Log.i("WorkAlertVibration", "Alarm-class vibration requested")
         } catch (error: Exception) {
             Log.e("WorkAlertVibration", "Vibration request failed", error)
         }
@@ -67,7 +126,7 @@ object AlertTone {
     }
 
     private fun playOnePulse() {
-        var track: AudioTrack? = null
+        var track: android.media.AudioTrack? = null
         try {
             val count = SAMPLE_RATE * PULSE_MS / 1000
             val samples = ShortArray(count)
@@ -82,23 +141,22 @@ object AlertTone {
                     else -> 1.0 - (t - duration * 0.68) / (duration * 0.32)
                 }
                 val wave = if (sin(phase) >= 0.0) 1.0 else -1.0
-                samples[i] = (wave * AMPLITUDE * envelope.coerceIn(0.0, 1.0) *
-                    Short.MAX_VALUE).toInt().toShort()
+                samples[i] = (wave * AMPLITUDE * envelope.coerceIn(0.0, 1.0) * Short.MAX_VALUE).toInt().toShort()
                 phase += 2.0 * PI * frequency / SAMPLE_RATE
             }
-            val format = AudioFormat.Builder()
+            val format = android.media.AudioFormat.Builder()
                 .setSampleRate(SAMPLE_RATE)
-                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                .setEncoding(android.media.AudioFormat.ENCODING_PCM_16BIT)
+                .setChannelMask(android.media.AudioFormat.CHANNEL_OUT_MONO)
                 .build()
             val attributes = AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_ALARM)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                 .build()
-            track = AudioTrack.Builder()
+            track = android.media.AudioTrack.Builder()
                 .setAudioAttributes(attributes)
                 .setAudioFormat(format)
-                .setTransferMode(AudioTrack.MODE_STATIC)
+                .setTransferMode(android.media.AudioTrack.MODE_STATIC)
                 .setBufferSizeInBytes(samples.size * 2)
                 .build()
             track.write(samples, 0, samples.size)
@@ -112,3 +170,4 @@ object AlertTone {
         }
     }
 }
+

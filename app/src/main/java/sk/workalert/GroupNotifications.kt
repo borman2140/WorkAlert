@@ -32,6 +32,7 @@ object GroupNotifications {
     private const val KEY_EVENT_PREFIX = "event_id_"
     private const val KEY_STATUS_PREFIX = "signal_status_"
     private const val KEY_REVISION_PREFIX = "signal_revision_"
+    private const val KEY_SOUND_PREFIX = "signal_sound_"
     private val IDLE_BUTTON_COLOR = Color.rgb(95, 105, 120)
     private val NO_BUTTON_COLOR = Color.rgb(212, 72, 72)
     private val YES_BUTTON_COLOR = Color.rgb(46, 155, 87)
@@ -158,7 +159,7 @@ object GroupNotifications {
         val old = prefs.getStringSet(KEY_GROUP_IDS, emptySet())?.toSet() ?: emptySet()
         val current = groups.map { it.groupId }.toSet()
         (old - current).forEach { cancel(context, it) }
-        groups.forEach { show(context, it) }
+        groups.forEach { storeSignalSound(context, it.groupId, it.signalSound); show(context, it) }
         preferences(context).edit().putStringSet(KEY_GROUP_IDS, current).apply()
     }
 
@@ -175,6 +176,20 @@ object GroupNotifications {
             .apply()
         context.sendBroadcast(Intent(ACTION_STATE_CHANGED).setPackage(context.packageName))
         show(context, WorkGroup(groupId, groupName.ifBlank { "WorkAlert" }, false))
+    }
+
+    fun signalSound(context: Context, groupId: String): String =
+        preferences(context).getString(KEY_SOUND_PREFIX + groupId, "custom_3841") ?: "custom_3841"
+
+    fun setSignalSound(context: Context, groupId: String, soundId: String) {
+        if (!AlertTone.isKnownSoundId(soundId)) return
+        storeSignalSound(context, groupId, soundId)
+        context.sendBroadcast(Intent(ACTION_STATE_CHANGED).setPackage(context.packageName))
+    }
+
+    private fun storeSignalSound(context: Context, groupId: String, soundId: String) {
+        if (!AlertTone.isKnownSoundId(soundId)) return
+        preferences(context).edit().putString(KEY_SOUND_PREFIX + groupId, soundId).apply()
     }
 
     fun signalStatus(context: Context, groupId: String): String =
@@ -258,3 +273,4 @@ object GroupNotifications {
     private fun manager(context: Context) =
         context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 }
+

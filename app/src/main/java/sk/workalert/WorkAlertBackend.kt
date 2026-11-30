@@ -5,7 +5,8 @@ import com.google.firebase.functions.FirebaseFunctions
 data class WorkGroup(
     val groupId: String,
     val name: String,
-    val isAdmin: Boolean
+    val isAdmin: Boolean,
+    val signalSound: String = "custom_3841"
 )
 
 object WorkAlertBackend {
@@ -35,7 +36,7 @@ object WorkAlertBackend {
                 val groupName = data["name"] as? String ?: name
                 val code = data["code"] as? String
                 if (id.isNullOrBlank() || code.isNullOrBlank()) done(Result.failure(IllegalStateException("Invalid createGroup response")))
-                else done(Result.success(WorkGroup(id, groupName, true) to code))
+                else done(Result.success(WorkGroup(id, groupName, true, data["signalSound"] as? String ?: "custom_3841") to code))
             }.onFailure { done(Result.failure(it)) }
         }
     }
@@ -46,7 +47,7 @@ object WorkAlertBackend {
                 val id = data["groupId"] as? String
                 val name = data["name"] as? String
                 if (id.isNullOrBlank() || name.isNullOrBlank()) done(Result.failure(IllegalStateException("Invalid join response")))
-                else done(Result.success(WorkGroup(id, name, false)))
+                else done(Result.success(WorkGroup(id, name, false, data["signalSound"] as? String ?: "custom_3841")))
             }.onFailure { done(Result.failure(it)) }
         }
     }
@@ -59,12 +60,15 @@ object WorkAlertBackend {
                     val map = item as? Map<*, *> ?: return@mapNotNull null
                     val id = map["groupId"] as? String ?: return@mapNotNull null
                     val name = map["name"] as? String ?: "WorkAlert"
-                    WorkGroup(id, name, map["isAdmin"] as? Boolean ?: false)
+                    WorkGroup(id, name, map["isAdmin"] as? Boolean ?: false, map["signalSound"] as? String ?: "custom_3841")
                 }
                 done(Result.success(groups))
             }.onFailure { done(Result.failure(it)) }
         }
     }
+
+    fun setGroupSignalSound(groupId: String, soundId: String, done: (Result<Unit>) -> Unit = {}) =
+        unitCall("setGroupSignalSound", mapOf("groupId" to groupId, "soundId" to soundId), done)
 
     fun renameGroup(groupId: String, name: String, done: (Result<Unit>) -> Unit) =
         unitCall("renameGroup", mapOf("groupId" to groupId, "name" to name), done)
@@ -108,3 +112,4 @@ object WorkAlertBackend {
         }
     }
 }
+
