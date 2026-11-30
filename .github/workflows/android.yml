@@ -1,4 +1,3 @@
-
 name: WorkAlert Android Build
 
 on:
@@ -38,10 +37,13 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Use repository source
+      - name: Apply update archive
         run: |
-          test -f app/src/main/java/sk/workalert/MainActivity.kt
-          echo "Building the committed WorkAlert sources."
+          if [ -f WorkAlert_update.zip ]; then
+            unzip -o WorkAlert_update.zip -d .
+          else
+            echo "No WorkAlert_update.zip in this commit; building current source."
+          fi
 
       - name: Save updated source files
         run: |
