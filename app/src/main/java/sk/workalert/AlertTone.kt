@@ -13,6 +13,7 @@ import kotlin.math.PI
 import kotlin.math.exp
 import kotlin.math.ln
 import kotlin.math.sin
+import kotlin.math.min
 
 object AlertTone {
     private const val SAMPLE_RATE = 44100
@@ -25,7 +26,7 @@ object AlertTone {
         "custom_3841", "workalert_original",
         "beep_01", "beep_02", "beep_03", "beep_04", "beep_05",
         "beep_06", "beep_07", "beep_08", "beep_09", "beep_10"
-    )
+    ) + (1..10).map { "morse_$it" }
 
     fun soundIds(): List<String> = SOUND_IDS
     fun isKnownSoundId(soundId: String): Boolean = SOUND_IDS.contains(soundId)
@@ -35,6 +36,11 @@ object AlertTone {
 
     fun soundLabel(context: Context, soundId: String): String {
         val index = SOUND_IDS.indexOf(soundId).coerceAtLeast(0)
+        if (soundId.startsWith("morse_")) {
+            val number = soundId.removePrefix("morse_").toIntOrNull()?.coerceIn(1, 10) ?: 1
+            val label = if (number == 10) "Morse 10 (1 + 0)" else "Morse $number"
+            return WorkAlertLanguage.text(context, label, label)
+        }
         return when (index) {
             0 -> WorkAlertLanguage.text(context, "3841 Hz — WorkAlert (predvolené)", "3841 Гц — WorkAlert (по умолчанию)")
             1 -> WorkAlertLanguage.text(context, "Pôvodný zvuk WorkAlert", "Исходный звук WorkAlert")
@@ -46,8 +52,12 @@ object AlertTone {
 
     fun play(context: Context, groupId: String? = null) {
         val soundId = groupId?.let { selectedSound(context, it) } ?: "custom_3841"
+        playWithVibration(context, soundId)
+    }
+
+    fun playWithVibration(context: Context, soundId: String) {
         playSound(context, soundId)
-        vibrateOnly(context.applicationContext)
+        vibratePattern(context.applicationContext, soundVibration(soundId))
     }
 
     fun playSound(context: Context, soundId: String) {
@@ -68,6 +78,16 @@ object AlertTone {
             "beep_08" -> R.raw.workalert_beep_08
             "beep_09" -> R.raw.workalert_beep_09
             "beep_10" -> R.raw.workalert_beep_10
+            "morse_1" -> R.raw.workalert_morse_01
+            "morse_2" -> R.raw.workalert_morse_02
+            "morse_3" -> R.raw.workalert_morse_03
+            "morse_4" -> R.raw.workalert_morse_04
+            "morse_5" -> R.raw.workalert_morse_05
+            "morse_6" -> R.raw.workalert_morse_06
+            "morse_7" -> R.raw.workalert_morse_07
+            "morse_8" -> R.raw.workalert_morse_08
+            "morse_9" -> R.raw.workalert_morse_09
+            "morse_10" -> R.raw.workalert_morse_10
             else -> R.raw.workalert_beep_3841hz
         }
         try {
@@ -91,20 +111,78 @@ object AlertTone {
     }
 
     fun vibrateOnly(context: Context) {
+        vibratePattern(context.applicationContext, longArrayOf(115, 385, 115, 385, 115, 385, 115))
+    }
+
+    private fun soundVibration(soundId: String): LongArray {
+        if (soundId.startsWith("morse_")) {
+            val number = soundId.removePrefix("morse_").toIntOrNull()?.coerceIn(1, 10) ?: 1
+            return morseTimings(number)
+        }
+        return when (soundId) {
+        "workalert_original" -> longArrayOf(115, 385, 115, 385, 115, 385, 115)
+        "beep_01" -> longArrayOf(130, 120, 130, 120, 130, 120, 130, 120, 130, 120, 130, 120, 130, 120, 130)
+        "beep_02" -> longArrayOf(350, 150, 350, 150, 350)
+        "beep_03" -> longArrayOf(800, 100, 800)
+        "beep_04" -> longArrayOf(90, 70, 90, 70, 90, 230, 90, 70, 90, 70, 90, 230, 90, 70, 90)
+        "beep_05" -> longArrayOf(260, 40, 260, 140, 260, 40, 260, 140, 260)
+        "beep_06" -> longArrayOf(500, 100, 500, 100, 500)
+        "beep_07" -> longArrayOf(120, 100, 120, 100, 120, 240, 120, 100, 120, 100, 120, 120, 120)
+        "beep_08" -> longArrayOf(700, 100, 120, 80, 120, 80, 120, 130, 120)
+        "beep_09" -> longArrayOf(180, 70, 180, 70, 180, 170, 180, 70, 180, 70, 180)
+        "beep_10" -> longArrayOf(450, 150, 450, 200, 350)
+        else -> longArrayOf(200, 100, 200, 100, 200, 100, 200, 100, 200, 100, 200, 100, 200, 100, 200)
+        }
+    }
+
+    private fun morseTimings(number: Int): LongArray {
+        val code = when (number) {
+            1 -> ".----"
+            2 -> "..---"
+            3 -> "...--"
+            4 -> "....-"
+            5 -> "....."
+            6 -> "-...."
+            7 -> "--..."
+            8 -> "---.."
+            9 -> "----."
+            else -> ".---- -----"
+        }
+        val timings = ArrayList<Long>()
+        val symbols = code.filter { it == '.' || it == '-' }
+        var symbolIndex = 0
+        for (index in code.indices) {
+            val symbol = code[index]
+            if (symbol == ' ') continue
+            timings += if (symbol == '.') 80L else 240L
+            symbolIndex++
+            if (symbolIndex < symbols.length) {
+                val nextIndex = code.indexOfFirstFrom(index + 1) { it != ' ' }
+                val betweenDigits = nextIndex >= 0 && code.substring(index + 1, nextIndex).contains(' ')
+                timings += if (betweenDigits) 240L else 80L
+            }
+        }
+        return timings.toLongArray()
+    }
+
+    private fun vibratePattern(context: Context, segments: LongArray) {
         try {
-            val appContext = context.applicationContext
             val vibrator = if (Build.VERSION.SDK_INT >= 31) {
-                appContext.getSystemService(VibratorManager::class.java)?.defaultVibrator
+                context.getSystemService(VibratorManager::class.java)?.defaultVibrator
             } else {
                 @Suppress("DEPRECATION")
-                appContext.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+                context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
             } ?: run {
                 Log.e("WorkAlertVibration", "Vibrator service is unavailable")
                 return
             }
             if (!vibrator.hasVibrator()) return
-            val timings = longArrayOf(0, 115, 385, 115, 385, 115, 385, 115)
-            val amplitudes = intArrayOf(0, 255, 0, 255, 0, 255, 0, 255)
+            val timings = LongArray(segments.size + 1)
+            val amplitudes = IntArray(segments.size + 1)
+            for (i in segments.indices) {
+                timings[i + 1] = segments[i]
+                amplitudes[i + 1] = if (i % 2 == 0) 255 else 0
+            }
             val effect = VibrationEffect.createWaveform(timings, amplitudes, -1)
             val attrs = AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_ALARM)
@@ -114,6 +192,11 @@ object AlertTone {
         } catch (error: Exception) {
             Log.e("WorkAlertVibration", "Vibration request failed", error)
         }
+    }
+
+    private fun String.indexOfFirstFrom(startIndex: Int, predicate: (Char) -> Boolean): Int {
+        for (i in startIndex until length) if (predicate(this[i])) return i
+        return -1
     }
 
     private fun playFourPulses() {
