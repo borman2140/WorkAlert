@@ -94,7 +94,6 @@ object GroupNotifications {
         }
 
         val signalColor = if (isPending) Color.rgb(230, 166, 35) else Color.rgb(185, 40, 45)
-        val answerColor = if (isPending) null else IDLE_BUTTON_COLOR
         val openIntent = Intent(context, MainActivity::class.java).apply {
             data = Uri.parse("workalert://group/${Uri.encode(group.groupId)}")
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -107,8 +106,10 @@ object GroupNotifications {
         fun configureButtons(view: RemoteViews) {
             view.setTextViewText(R.id.action_signal, group.name.uppercase())
             view.setInt(R.id.action_signal, "setBackgroundColor", signalColor)
-            view.setInt(R.id.action_no, "setBackgroundColor", answerColor ?: NO_BUTTON_COLOR)
-            view.setInt(R.id.action_yes, "setBackgroundColor", answerColor ?: YES_BUTTON_COLOR)
+            val noColor = if (signalStatus == "no") NO_BUTTON_COLOR else IDLE_BUTTON_COLOR
+            val yesColor = if (signalStatus == "yes") YES_BUTTON_COLOR else IDLE_BUTTON_COLOR
+            view.setInt(R.id.action_no, "setBackgroundColor", noColor)
+            view.setInt(R.id.action_yes, "setBackgroundColor", yesColor)
             view.setOnClickPendingIntent(R.id.action_signal, signalPendingIntent)
             view.setOnClickPendingIntent(R.id.action_no, answerPendingIntent("no"))
             view.setOnClickPendingIntent(R.id.action_yes, answerPendingIntent("yes"))
