@@ -18,17 +18,14 @@ class AlertActionReceiver : BroadcastReceiver() {
                 }
             }
 
-            GroupNotifications.ACTION_GROUP_DISMISS -> {
-                val groupId = intent.getStringExtra(GroupNotifications.EXTRA_GROUP_ID) ?: return
-                GroupNotifications.cancel(context, groupId)
-            }
-
             GroupNotifications.ACTION_GROUP_ANSWER -> {
                 val groupId = intent.getStringExtra(GroupNotifications.EXTRA_GROUP_ID) ?: return
                 val groupName = intent.getStringExtra(GroupNotifications.EXTRA_GROUP_NAME) ?: "WorkAlert"
                 val eventId = intent.getStringExtra(GroupNotifications.EXTRA_EVENT_ID) ?: return
                 val answer = intent.getStringExtra(GroupNotifications.EXTRA_ANSWER) ?: return
-                if (answer !in setOf("yes", "no")) return
+                if (answer !in setOf("yes", "no") ||
+                    !GroupNotifications.canAnswer(context, groupId, eventId)
+                ) return
                 val pendingResult = goAsync()
                 WorkAlertBackend.answerGroupSignal(groupId, eventId, answer) { result ->
                     result.onSuccess { GroupNotifications.markAnswer(context, groupId, groupName, eventId, answer) }
