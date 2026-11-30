@@ -42,7 +42,7 @@ Tlačidlo „×“ na karte jednotlivej skupiny skryje oznámenie iba tejto skup
 Vysoké tlačidlo „×“ naľavo od zoznamu skupín skryje oznámenia všetkých vašich skupín naraz na tomto telefóne. Jeho výška sleduje celý zoznam: pri jednej skupine je nízke, pri viacerých je vyššie. Členstvo v skupinách zostane zachované. Keď príde nový signál, príslušné oznámenie sa znovu zobrazí. Toto je praktické napríklad po skončení zmeny.
 
 7. Zvuk a vibrácie
-Predvolený zvuk je dodaný zvuk WorkAlert 3841 Hz. V správe skupiny môže správca vybrať zvuk pre svoju skupinu; výber sa synchronizuje členom skupiny, keď je dostupné pripojenie a aktuálna serverová funkcia. K dispozícii je pôvodný zvuk WorkAlert, desať krátkych zvukov a desať nových signálov Morse 1 až 10. Signály Morse prehrávajú kód príslušnej číslice (desiaty variant prehrá 1 a 0). Pri týchto aj pri doterajších zvukoch vibrovanie sleduje rytmus tónov. Tlačidlo „TEST ZVUKU“ prehrá zvuk vybraný pre prvú skupinu, prípadne predvolený zvuk, aby ste si overili hlasitosť. Aplikácia prehráva zvuk na plnej úrovni; skutočnú hlasitosť ovplyvňuje nastavenie hlasitosti telefónu a zvukové smerovanie zariadenia.
+Predvolený zvuk je dodaný zvuk WorkAlert 3841 Hz. V správe skupiny môže správca vybrať zvuk pre svoju skupinu; výber sa synchronizuje členom skupiny, keď je dostupné pripojenie a aktuálna serverová funkcia. K dispozícii je pôvodný zvuk WorkAlert a desať krátkych zvukov. Tlačidlo „TEST ZVUKU“ prehrá predvolený zvuk, aby ste si overili hlasitosť. Aplikácia prehráva zvuk na plnej úrovni; skutočnú hlasitosť ovplyvňuje nastavenie hlasitosti telefónu a zvukové smerovanie zariadenia.
 
 Prichádzajúci signál od kolegu prehrá vybraný zvuk a vibráciu. Pri stlačení ÁNO alebo NIE sa telefón zavibruje; keď odpoveď dostanú ostatní členovia, ich telefón zavibruje bez prehrania zvuku. Zvuky oznámení riadi aplikácia; vibrácie musí povoľovať aj systém a samotný telefón musí mať vibračný motor.
 
@@ -97,7 +97,7 @@ WorkAlert помогает быстро позвать коллег в груп�
 Высокая кнопка «×» слева от списка групп скрывает уведомления всех ваших групп сразу на этом телефоне. Её высота соответствует всему списку: при одной группе кнопка короткая, при нескольких — выше. Вы останетесь участником групп. При новом сигнале соответствующее уведомление появится снова. Это удобно, например, в конце смены.
 
 7. Звуки и вибрация
-По умолчанию используется звук WorkAlert 3841 Гц. Администратор может выбрать звук для своей группы; выбор синхронизируется с участниками, когда есть подключение и доступна актуальная серверная функция. В приложении есть исходный звук WorkAlert, десять коротких сигналов и десять вариантов Морзе с номерами от 1 до 10. Вариант 10 воспроизводит код цифр 1 и 0. Для них и для прежних звуков вибрация повторяет ритм звуковых импульсов. Кнопка «ТЕСТ ЗВУКА» проигрывает звук первой группы, а если групп нет — звук по умолчанию, чтобы проверить громкость. Приложение передаёт звук на максимальном уровне; фактическая громкость зависит от настроек телефона и выбранного аудиовыхода.
+По умолчанию используется звук WorkAlert 3841 Гц. Администратор может выбрать звук для своей группы; выбор синхронизируется с участниками, когда есть подключение и доступна актуальная серверная функция. В приложении есть исходный звук WorkAlert и десять коротких сигналов. Кнопка «ТЕСТ ЗВУКА» проигрывает звук по умолчанию, чтобы проверить громкость. Приложение передаёт звук на максимальном уровне; фактическая громкость зависит от настроек телефона и выбранного аудиовыхода.
 
 Полученный от коллеги сигнал сопровождается выбранным звуком и вибрацией. При нажатии «ДА» или «НЕТ» телефон вибрирует; при получении ответа остальные участники получают только вибрацию без звука. Вибрация также зависит от системных настроек и наличия вибромотора в телефоне.
 
@@ -116,5 +116,4 @@ WorkAlert помогает быстро позвать коллег в груп�
 Передавайте код подключения только коллегам, которых хотите пригласить. Администратор может сменить код, чтобы запретить новые вступления по старому. Закрытие уведомления не отключает участника. Чтобы выйти из группы, используйте «ПОКИНУТЬ ГРУППУ» или управление группой.
     """.trimIndent()
 }
-
 

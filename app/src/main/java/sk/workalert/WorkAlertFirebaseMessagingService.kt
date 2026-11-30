@@ -25,10 +25,11 @@ class WorkAlertFirebaseMessagingService : FirebaseMessagingService() {
                 GroupNotifications.updateSignal(applicationContext, groupId, groupName, eventId, status, revision, soundId)
                 if (data["senderUid"] != FirebaseAuth.getInstance().currentUser?.uid) {
                     Log.i("WorkAlertFCM", "Incoming group signal received")
-                    AlertTone.playWithVibration(
+                    AlertTone.playSound(
                         applicationContext,
                         soundId ?: GroupNotifications.signalSound(applicationContext, groupId)
                     )
+                    AlertTone.vibrateOnly(applicationContext)
                 }
             }
             "WORKALERT_SIGNAL_STATUS" -> {
@@ -52,5 +53,4 @@ class WorkAlertFirebaseMessagingService : FirebaseMessagingService() {
         }
     }
 }
-
 
