@@ -8,6 +8,7 @@ import android.app.AlertDialog
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
 import android.text.InputType
@@ -21,9 +22,7 @@ import android.util.Log
 class MainActivity : Activity() {
     private lateinit var root: LinearLayout
     private lateinit var status: TextView
-    private lateinit var groupsPanel: LinearLayout
     private lateinit var groupsContainer: LinearLayout
-    private lateinit var dismissAllButton: TextView
     private var currentGroups: List<WorkGroup> = emptyList()
     private var stateReceiverRegistered = false
     private val groupStateReceiver = object : android.content.BroadcastReceiver() {
@@ -34,6 +33,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        maximizeAlarmVolumeOnOpen()
         GroupNotifications.createChannel(this)
         FirebaseBootstrap.start(this)
         requestNotificationPermissionIfNeeded()
@@ -66,6 +66,7 @@ class MainActivity : Activity() {
     }
 
     private fun tr(slovak: String, russian: String) = WorkAlertLanguage.text(this, slovak, russian)
+    private fun tr(slovak: String, russian: String, english: String) = WorkAlertLanguage.text(this, slovak, russian, english)
 
     private fun toggleLanguage() {
         WorkAlertLanguage.set(this, WorkAlertLanguage.nextLanguage(this))
@@ -123,6 +124,50 @@ class MainActivity : Activity() {
             .show()
     }
 
+    private fun maximizeAlarmVolumeOnOpen() {
+        val audio = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+        val prefs = getSharedPreferences(PREFS_ALARM_VOLUME, Context.MODE_PRIVATE)
+        try {
+            if (!prefs.getBoolean(KEY_ALARM_VOLUME_ACTIVE, false)) {
+                val original = audio.getStreamVolume(AudioManager.STREAM_ALARM)
+                val saved = prefs.edit()
+                    .putInt(KEY_ALARM_VOLUME_ORIGINAL, original)
+                    .putBoolean(KEY_ALARM_VOLUME_ACTIVE, true)
+                    .commit()
+                if (!saved) {
+                    Log.e("WorkAlertAudio", "Could not save the original alarm volume")
+                    return
+                }
+            }
+            audio.setStreamVolume(
+                AudioManager.STREAM_ALARM,
+                audio.getStreamMaxVolume(AudioManager.STREAM_ALARM),
+                0
+            )
+        } catch (error: Exception) {
+            Log.e("WorkAlertAudio", "Could not maximize alarm volume", error)
+        }
+    }
+
+    private fun restoreAlarmVolume() {
+        val audio = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+        val prefs = getSharedPreferences(PREFS_ALARM_VOLUME, Context.MODE_PRIVATE)
+        if (!prefs.getBoolean(KEY_ALARM_VOLUME_ACTIVE, false)) return
+        try {
+            val max = audio.getStreamMaxVolume(AudioManager.STREAM_ALARM)
+            val original = prefs.getInt(
+                KEY_ALARM_VOLUME_ORIGINAL,
+                audio.getStreamVolume(AudioManager.STREAM_ALARM)
+            ).coerceIn(0, max)
+            audio.setStreamVolume(AudioManager.STREAM_ALARM, original, 0)
+            prefs.edit()
+                .remove(KEY_ALARM_VOLUME_ORIGINAL)
+                .remove(KEY_ALARM_VOLUME_ACTIVE)
+                .commit()
+        } catch (error: Exception) {
+            Log.e("WorkAlertAudio", "Could not restore alarm volume", error)
+        }
+    }
     private fun requestNotificationPermissionIfNeeded() {
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -188,43 +233,15 @@ class MainActivity : Activity() {
         root.addView(label(tr("MOJE SKUPINY", "МОИ ГРУППЫ"), 16f, Color.rgb(242, 245, 247), Gravity.START).apply {
             setPadding(0, dp(22), 0, dp(8))
         })
-        groupsPanel = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.TOP
-        }
-        dismissAllButton = makeButton("×", Color.rgb(56, 42, 48)) {
-            currentGroups.forEach { group -> GroupNotifications.dismiss(this, group.groupId) }
-            status.text = tr("Oznámenia všetkých skupín boli zatvorené.", "Уведомления всех групп закрыты.")
-        }.apply {
-            textSize = 13f
-            setTextColor(Color.rgb(194, 130, 139))
-            background = GradientDrawable().apply {
-                setColor(Color.rgb(56, 42, 48))
-                setStroke(dp(1), Color.rgb(86, 61, 68))
-                cornerRadius = dp(13).toFloat()
-            }
-            setPadding(0, 0, 0, 0)
-            minWidth = 0
-            minimumWidth = 0
-            contentDescription = tr("Zatvoriť oznámenia všetkých skupín", "Закрыть уведомления всех групп")
-            layoutParams = LinearLayout.LayoutParams(dp(24), dp(52)).apply { marginEnd = dp(6) }
-        }
-        groupsPanel.addView(dismissAllButton)
         groupsContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        groupsContainer.addOnLayoutChangeListener { _, _, top, _, bottom, _, _, _, _ ->
-            if (dismissAllButton.visibility == android.view.View.VISIBLE) {
-                val params = dismissAllButton.layoutParams as LinearLayout.LayoutParams
-                val targetHeight = bottom - top
-                if (targetHeight > 0 && params.height != targetHeight) {
-                    params.height = targetHeight
-                    dismissAllButton.layoutParams = params
-                }
-            }
-        }
-        groupsPanel.addView(groupsContainer, LinearLayout.LayoutParams(0, -2, 1f))
-        root.addView(groupsPanel, LinearLayout.LayoutParams(-1, -2))
+        root.addView(groupsContainer, LinearLayout.LayoutParams(-1, -2))
 
-        root.addView(makeButton(tr("TEST ZVUKU", "ТЕСТ ЗВУКА"), Color.rgb(36, 52, 66)) { AlertTone.play(this, currentGroups.firstOrNull()?.groupId) }.apply {
+
+        root.addView(makeButton(tr("ZATVORIŤ VŠETKO", "ЗАКРЫТЬ ВСЁ", "CLOSE ALL"), Color.rgb(116, 63, 67)) {
+            GroupNotifications.dismissAll(this)
+            restoreAlarmVolume()
+            finishAffinity()
+        }.apply {
             (layoutParams as LinearLayout.LayoutParams).topMargin = dp(12)
         })
 
@@ -251,11 +268,9 @@ class MainActivity : Activity() {
     private fun renderGroups(groups: List<WorkGroup>) {
         groupsContainer.removeAllViews()
         if (groups.isEmpty()) {
-            dismissAllButton.visibility = android.view.View.GONE
             groupsContainer.addView(label(tr("Zatiaľ tu nie sú žiadne skupiny.", "Пока нет групп."), 14f, Color.rgb(169, 183, 194), Gravity.CENTER))
             return
         }
-        dismissAllButton.visibility = android.view.View.VISIBLE
         groups.forEachIndexed { index, group ->
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -331,15 +346,6 @@ class MainActivity : Activity() {
                 }.apply { (layoutParams as LinearLayout.LayoutParams).topMargin = dp(8) })
             }
             groupsContainer.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = if (index == groups.lastIndex) 0 else dp(12) })
-        }
-        groupsContainer.post {
-            if (!::dismissAllButton.isInitialized || !::groupsContainer.isInitialized || groups.isEmpty()) return@post
-            val params = dismissAllButton.layoutParams as LinearLayout.LayoutParams
-            val targetHeight = groupsContainer.height
-            if (targetHeight > 0 && params.height != targetHeight) {
-                params.height = targetHeight
-                dismissAllButton.layoutParams = params
-            }
         }
     }
 
@@ -582,8 +588,15 @@ dialog.setOnShowListener {
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
-    companion object { private const val REQUEST_NOTIFICATIONS = 1001 }
+    companion object {
+        private const val REQUEST_NOTIFICATIONS = 1001
+        private const val PREFS_ALARM_VOLUME = "workalert_alarm_volume"
+        private const val KEY_ALARM_VOLUME_ACTIVE = "alarm_volume_active"
+        private const val KEY_ALARM_VOLUME_ORIGINAL = "alarm_volume_original"
+    }
 }
+
+
 
 
 

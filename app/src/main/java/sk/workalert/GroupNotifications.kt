@@ -242,6 +242,11 @@ object GroupNotifications {
         }
     }
 
+    fun dismissAll(context: Context) {
+        val groupIds = preferences(context).getStringSet(KEY_GROUP_IDS, emptySet())?.toList() ?: emptyList()
+        groupIds.forEach { dismiss(context, it) }
+    }
+
     fun cancel(context: Context, groupId: String) {
         val prefs = preferences(context)
         val id = prefs.getInt(KEY_ID_PREFIX + groupId, stableFallbackId(groupId))
@@ -290,5 +295,7 @@ object GroupNotifications {
     private fun manager(context: Context) =
         context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 }
+
+
 
 
