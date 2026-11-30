@@ -34,9 +34,9 @@ object GroupNotifications {
     private const val KEY_REVISION_PREFIX = "signal_revision_"
     private const val KEY_SOUND_PREFIX = "signal_sound_"
     private const val KEY_HIDDEN_PREFIX = "notification_hidden_"
-    private val IDLE_BUTTON_COLOR = Color.rgb(95, 105, 120)
-    private val NO_BUTTON_COLOR = Color.rgb(212, 72, 72)
-    private val YES_BUTTON_COLOR = Color.rgb(46, 155, 87)
+    private val IDLE_BUTTON_COLOR = Color.rgb(36, 52, 66)
+    private val NO_BUTTON_COLOR = Color.rgb(116, 63, 67)
+    private val YES_BUTTON_COLOR = Color.rgb(99, 214, 155)
 
     fun createChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -98,7 +98,7 @@ object GroupNotifications {
         }
 
         val hasActiveSignal = signalStatus in setOf("pending", "yes", "no") && !eventId.isNullOrBlank()
-        val signalColor = if (hasActiveSignal) Color.rgb(230, 166, 35) else Color.rgb(185, 40, 45)
+        val signalColor = if (hasActiveSignal) Color.rgb(227, 180, 78) else Color.rgb(183, 65, 75)
         val openIntent = Intent(context, MainActivity::class.java).apply {
             data = Uri.parse("workalert://group/${Uri.encode(group.groupId)}")
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -117,6 +117,9 @@ object GroupNotifications {
             val yesColor = if (signalStatus == "yes") YES_BUTTON_COLOR else IDLE_BUTTON_COLOR
             view.setInt(R.id.action_no, "setBackgroundColor", noColor)
             view.setInt(R.id.action_yes, "setBackgroundColor", yesColor)
+            view.setTextColor(R.id.action_signal, if (hasActiveSignal) Color.rgb(16, 35, 26) else Color.rgb(242, 245, 247))
+            view.setTextColor(R.id.action_no, if (signalStatus == "no") Color.rgb(242, 245, 247) else Color.rgb(169, 183, 194))
+            view.setTextColor(R.id.action_yes, if (signalStatus == "yes") Color.rgb(16, 35, 26) else Color.rgb(169, 183, 194))
             view.setOnClickPendingIntent(R.id.action_signal, signalPendingIntent)
             view.setOnClickPendingIntent(R.id.action_no, answerPendingIntent("no"))
             view.setOnClickPendingIntent(R.id.action_yes, answerPendingIntent("yes"))
@@ -134,7 +137,7 @@ object GroupNotifications {
         val notification = Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.workalert_notification_small)
             .setLargeIcon(largeIcon)
-            .setColor(signalColor)
+            .setColor(Color.rgb(99, 214, 155))
             .setContentTitle("WorkAlert — ${group.name}")
             .setContentText(when (signalStatus) {
                 "pending" -> WorkAlertLanguage.text(context, "Čaká sa na odpoveď · skupina „${group.name}“", "Коллега ждёт ответа · группа «${group.name}»")
@@ -287,4 +290,5 @@ object GroupNotifications {
     private fun manager(context: Context) =
         context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 }
+
 
