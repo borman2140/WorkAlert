@@ -74,24 +74,23 @@ class MainActivity : Activity() {
     }
 
     private fun showHelpDialog() {
-        val body = TextView(this).apply {
-            text = WorkAlertHelp.text(this@MainActivity)
-            textSize = 14f
-            setTextColor(Color.WHITE)
-            setLineSpacing(dp(3).toFloat(), 1f)
-            setPadding(dp(16), dp(8), dp(16), dp(16))
+        val guide = WorkAlertHelp.text(this).ifBlank {
+            tr("Používateľská príručka nie je dostupná.", "Руководство пока недоступно.")
         }
-        val scroll = ScrollView(this).apply {
-            isFillViewport = false
-            addView(body)
-        }
-        val maxHeight = (resources.displayMetrics.heightPixels * 0.72f).toInt()
-        scroll.layoutParams = LinearLayout.LayoutParams(-1, maxHeight)
-        AlertDialog.Builder(this)
+        val dialog = AlertDialog.Builder(this)
             .setTitle(tr("WorkAlert — pomocník", "WorkAlert — справка"))
-            .setView(scroll)
+            .setMessage(guide)
             .setPositiveButton("OK", null)
-            .show()
+            .create()
+        dialog.setOnShowListener {
+            dialog.findViewById<TextView>(android.R.id.message)?.apply {
+                setTextColor(Color.rgb(25, 30, 38))
+                textSize = 14f
+                setLineSpacing(dp(3).toFloat(), 1f)
+                setPadding(dp(16), dp(8), dp(16), dp(16))
+            }
+        }
+        dialog.show()
     }
 
     private fun showSignalSoundPicker(group: WorkGroup) {
@@ -103,12 +102,12 @@ class MainActivity : Activity() {
             .setSingleChoiceItems(labels, selected) { dialog, which ->
                 val soundId = soundIds[which]
                 dialog.dismiss()
+                AlertTone.playWithVibration(this, soundId)
                 status.text = tr("Ukladám zvuk skupiny…", "Сохраняю звук группы…")
                 WorkAlertBackend.setGroupSignalSound(group.groupId, soundId) { result ->
                     runOnUiThread {
                         result.onSuccess {
                             GroupNotifications.setSignalSound(this, group.groupId, soundId)
-                            AlertTone.playSound(this, soundId)
                             status.text = tr("Zvuk skupiny bol zmenený.", "Звук группы изменён.")
                             refreshGroups()
                         }.onFailure { showError(it) }
@@ -151,9 +150,13 @@ class MainActivity : Activity() {
         }.apply {
             contentDescription = tr("Jazyk Slovenčina. Ťuknutím zmeniť na ruštinu.", "Язык русский. Нажмите, чтобы переключить на словацкий.")
         })
-        header.addView(label("WorkAlert 2.1", 22f, Color.WHITE, Gravity.CENTER).apply {
-            layoutParams = LinearLayout.LayoutParams(0, dp(52), 3f)
-        })
+        val titleBlock = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+        }
+        titleBlock.addView(label("WorkAlert 2.1", 22f, Color.WHITE, Gravity.CENTER))
+        titleBlock.addView(label("Created by Oleksandr Nedbailo", 10f, Color.LTGRAY, Gravity.CENTER))
+        header.addView(titleBlock, LinearLayout.LayoutParams(0, dp(52), 3f))
         header.addView(weightedButton("?", Color.rgb(55, 65, 80), 1f) {
             showHelpDialog()
         }.apply {
@@ -183,9 +186,12 @@ class MainActivity : Activity() {
             currentGroups.forEach { group -> GroupNotifications.dismiss(this, group.groupId) }
             status.text = tr("Oznámenia všetkých skupín boli zatvorené.", "Уведомления всех групп закрыты.")
         }.apply {
-            textSize = 30f
+            textSize = 10f
+            setPadding(0, 0, 0, 0)
+            minWidth = 0
+            minimumWidth = 0
             contentDescription = tr("Zatvoriť oznámenia všetkých skupín", "Закрыть уведомления всех групп")
-            layoutParams = LinearLayout.LayoutParams(dp(52), dp(52)).apply { marginEnd = dp(6) }
+            layoutParams = LinearLayout.LayoutParams(dp(18), dp(52)).apply { marginEnd = dp(6) }
         }
         groupsPanel.addView(dismissAllButton)
         groupsContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -202,7 +208,7 @@ class MainActivity : Activity() {
         groupsPanel.addView(groupsContainer, LinearLayout.LayoutParams(0, -2, 1f))
         root.addView(groupsPanel, LinearLayout.LayoutParams(-1, -2))
 
-        root.addView(makeButton(tr("TEST ZVUKU", "ТЕСТ ЗВУКА"), Color.rgb(75, 80, 90)) { AlertTone.play(this) }.apply {
+        root.addView(makeButton(tr("TEST ZVUKU", "ТЕСТ ЗВУКА"), Color.rgb(75, 80, 90)) { AlertTone.play(this, currentGroups.firstOrNull()?.groupId) }.apply {
             (layoutParams as LinearLayout.LayoutParams).topMargin = dp(12)
         })
 
@@ -491,5 +497,6 @@ class MainActivity : Activity() {
 
     companion object { private const val REQUEST_NOTIFICATIONS = 1001 }
 }
+
 
 
