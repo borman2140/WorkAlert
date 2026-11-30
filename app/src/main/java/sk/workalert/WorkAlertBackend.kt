@@ -17,7 +17,7 @@ object WorkAlertBackend {
         functions.getHttpsCallable(name).call(data)
             .addOnSuccessListener { result ->
                 @Suppress("UNCHECKED_CAST")
-                done(Result.success(result.data as? Map<*, *> ?: emptyMap<Any, Any>()))
+                done(Result.success(result.getData() as? Map<*, *> ?: emptyMap<Any, Any>()))
             }
             .addOnFailureListener { done(Result.failure(it)) }
     }
@@ -31,7 +31,7 @@ object WorkAlertBackend {
     fun createPairCode(onComplete: (Result<Pair<String, Int>>) -> Unit) {
         functions.getHttpsCallable("createPairCode").call()
             .addOnSuccessListener { result ->
-                val data = result.data as? Map<*, *>
+                val data = result.getData() as? Map<*, *>
                 val code = data?.get("code") as? String
                 val seconds = (data?.get("expiresInSeconds") as? Number)?.toInt() ?: 300
                 if (code.isNullOrBlank()) onComplete(Result.failure(IllegalStateException("Server returned no pairing code")))
