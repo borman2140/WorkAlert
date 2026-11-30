@@ -1,16 +1,24 @@
 <resources>
-    <color name="workalert_blender_orange">#B8662D</color>
+    <color name="workalert_wcount_accent">#63D69B</color>
     <style name="WorkAlertTheme" parent="@android:style/Theme.Material.NoActionBar">
-        <item name="android:colorAccent">@color/workalert_blender_orange</item>
-        <item name="android:buttonBarNegativeButtonStyle">@style/WorkAlertCancelButton</item>
-        <item name="android:colorBackground">#1E1E1E</item>
-        <item name="android:windowBackground">#1E1E1E</item>
-        <item name="android:statusBarColor">#1E1E1E</item>
-        <item name="android:navigationBarColor">#1E1E1E</item>
+        <item name="android:colorAccent">@color/workalert_wcount_accent</item>
+        <item name="android:colorBackground">#101820</item>
+        <item name="android:windowBackground">#101820</item>
+        <item name="android:statusBarColor">#101820</item>
+        <item name="android:navigationBarColor">#101820</item>
         <item name="android:windowLightStatusBar">false</item>
-        <item name="android:textColorPrimary">#F2F2F2</item>
-        <item name="android:textColorSecondary">#B8B8B8</item>
-        <item name="android:colorControlHighlight">#55B8662D</item>
+        <item name="android:textColorPrimary">#F2F5F7</item>
+        <item name="android:textColorSecondary">#A9B7C2</item>
+        <item name="android:colorControlHighlight">#3363D69B</item>
+        <item name="android:alertDialogTheme">@style/WorkAlertDialogTheme</item>
+    </style>
+    <style name="WorkAlertDialogTheme" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">@color/workalert_wcount_accent</item>
+        <item name="android:colorBackground">#1B2833</item>
+        <item name="android:windowBackground">#1B2833</item>
+        <item name="android:textColorPrimary">#F2F5F7</item>
+        <item name="android:textColorSecondary">#A9B7C2</item>
+        <item name="android:buttonBarNegativeButtonStyle">@style/WorkAlertCancelButton</item>
     </style>
     <style name="WorkAlertCancelButton" parent="@android:style/Widget.Material.Button.Borderless">
         <item name="android:textColor">#C24A4A</item>

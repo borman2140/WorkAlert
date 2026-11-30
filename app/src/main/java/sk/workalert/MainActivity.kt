@@ -84,12 +84,12 @@ class MainActivity : Activity() {
             .create()
         dialog.setOnShowListener {
             dialog.window?.setBackgroundDrawable(GradientDrawable().apply {
-                setColor(Color.rgb(43, 43, 43))
-                setStroke(dp(1), Color.rgb(74, 74, 74))
+                setColor(Color.rgb(27, 40, 51))
+                setStroke(dp(1), Color.rgb(64, 84, 99))
                 cornerRadius = dp(16).toFloat()
             })
             dialog.findViewById<TextView>(android.R.id.message)?.apply {
-                setTextColor(Color.rgb(235, 235, 235))
+                setTextColor(Color.rgb(242, 245, 247))
                 textSize = 14f
                 setLineSpacing(dp(3).toFloat(), 1f)
                 setPadding(dp(16), dp(8), dp(16), dp(16))
@@ -142,14 +142,14 @@ class MainActivity : Activity() {
         root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(18), dp(20), dp(18), dp(24))
-            setBackgroundColor(Color.rgb(30, 30, 30))
+            setBackgroundColor(Color.rgb(16, 24, 32))
         }
 
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        val languageColor = Color.rgb(56, 56, 56)
+        val languageColor = Color.rgb(36, 52, 66)
         header.addView(weightedButton("SK / RU / EN", languageColor, 1f) {
             toggleLanguage()
         }.apply {
@@ -159,17 +159,17 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
         }
-        titleBlock.addView(label("WorkAlert 2.1", 22f, Color.WHITE, Gravity.CENTER))
-        titleBlock.addView(label("Created by Oleksandr Nedbailo", 10f, Color.LTGRAY, Gravity.CENTER))
+        titleBlock.addView(label("WorkAlert 2.1", 22f, Color.rgb(242, 245, 247), Gravity.CENTER))
+        titleBlock.addView(label("Created by Oleksandr Nedbailo", 10f, Color.rgb(169, 183, 194), Gravity.CENTER))
         header.addView(titleBlock, LinearLayout.LayoutParams(0, dp(52), 3f))
-        header.addView(weightedButton("?", Color.rgb(56, 56, 56), 1f) {
+        header.addView(weightedButton("?", Color.rgb(36, 52, 66), 1f) {
             showHelpDialog()
         }.apply {
             contentDescription = tr("Pomocník", "Справка")
             textSize = 20f
         })
         root.addView(header)
-        status = label(tr("Pripájam sa k serveru…", "Подключение к серверу…"), 14f, Color.LTGRAY, Gravity.CENTER)
+        status = label(tr("Pripájam sa k serveru…", "Подключение к серверу…"), 14f, Color.rgb(169, 183, 194), Gravity.CENTER)
         status.setPadding(0, dp(8), 0, dp(14))
         root.addView(status)
 
@@ -177,22 +177,22 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        entryButtons.addView(weightedButton(tr("＋ VYTVORIŤ SKUPINU", "＋ СОЗДАТЬ ГРУППУ"), Color.rgb(184, 102, 45), 1f) {
+        entryButtons.addView(weightedButton(tr("＋ VYTVORIŤ SKUPINU", "＋ СОЗДАТЬ ГРУППУ"), Color.rgb(99, 214, 155), 1f) {
             showCreateGroupDialog()
-        }.apply { setTextColor(Color.rgb(30, 30, 30)); textSize = 12f })
-        entryButtons.addView(weightedButton(tr("VSTÚPIŤ KÓDOM", "ВСТУПИТЬ ПО КОДУ"), Color.rgb(56, 56, 56), 1f) {
+        }.apply { setTextColor(Color.rgb(16, 35, 26)); textSize = 12f })
+        entryButtons.addView(weightedButton(tr("VSTÚPIŤ KÓDOM", "ВСТУПИТЬ ПО КОДУ"), Color.rgb(36, 52, 66), 1f) {
             showJoinDialog()
         }.apply { textSize = 12f })
         root.addView(entryButtons, LinearLayout.LayoutParams(-1, dp(52)))
 
-        root.addView(label(tr("MOJE SKUPINY", "МОИ ГРУППЫ"), 16f, Color.WHITE, Gravity.START).apply {
+        root.addView(label(tr("MOJE SKUPINY", "МОИ ГРУППЫ"), 16f, Color.rgb(242, 245, 247), Gravity.START).apply {
             setPadding(0, dp(22), 0, dp(8))
         })
         groupsPanel = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.TOP
         }
-        dismissAllButton = makeButton("×", Color.rgb(56, 56, 56)) {
+        dismissAllButton = makeButton("×", Color.rgb(36, 52, 66)) {
             currentGroups.forEach { group -> GroupNotifications.dismiss(this, group.groupId) }
             status.text = tr("Oznámenia všetkých skupín boli zatvorené.", "Уведомления всех групп закрыты.")
         }.apply {
@@ -218,7 +218,7 @@ class MainActivity : Activity() {
         groupsPanel.addView(groupsContainer, LinearLayout.LayoutParams(0, -2, 1f))
         root.addView(groupsPanel, LinearLayout.LayoutParams(-1, -2))
 
-        root.addView(makeButton(tr("TEST ZVUKU", "ТЕСТ ЗВУКА"), Color.rgb(56, 56, 56)) { AlertTone.play(this, currentGroups.firstOrNull()?.groupId) }.apply {
+        root.addView(makeButton(tr("TEST ZVUKU", "ТЕСТ ЗВУКА"), Color.rgb(36, 52, 66)) { AlertTone.play(this, currentGroups.firstOrNull()?.groupId) }.apply {
             (layoutParams as LinearLayout.LayoutParams).topMargin = dp(12)
         })
 
@@ -246,17 +246,17 @@ class MainActivity : Activity() {
         groupsContainer.removeAllViews()
         if (groups.isEmpty()) {
             dismissAllButton.visibility = android.view.View.GONE
-            groupsContainer.addView(label(tr("Zatiaľ tu nie sú žiadne skupiny.", "Пока нет групп."), 14f, Color.LTGRAY, Gravity.CENTER))
+            groupsContainer.addView(label(tr("Zatiaľ tu nie sú žiadne skupiny.", "Пока нет групп."), 14f, Color.rgb(169, 183, 194), Gravity.CENTER))
             return
         }
         dismissAllButton.visibility = android.view.View.VISIBLE
-        groups.forEach { group ->
+        groups.forEachIndexed { index, group ->
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(dp(14), dp(12), dp(14), dp(12))
                 background = GradientDrawable().apply {
-                    setColor(Color.rgb(43, 43, 43))
-                    setStroke(dp(1), Color.rgb(74, 74, 74))
+                    setColor(Color.rgb(27, 40, 51))
+                    setStroke(dp(1), Color.rgb(64, 84, 99))
                     cornerRadius = dp(14).toFloat()
                 }
             }
@@ -264,9 +264,9 @@ class MainActivity : Activity() {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
             }
-            header.addView(label(group.name, 18f, Color.rgb(199, 116, 55), Gravity.START), LinearLayout.LayoutParams(0, -2, 1f))
+            header.addView(label(group.name, 18f, Color.rgb(99, 214, 155), Gravity.START), LinearLayout.LayoutParams(0, -2, 1f))
             if (group.isAdmin) {
-                header.addView(makeButton("⋮", Color.rgb(56, 56, 56)) {
+                header.addView(makeButton("⋮", Color.rgb(36, 52, 66)) {
                     showAdminOptions(group)
                 }.apply {
                     layoutParams = LinearLayout.LayoutParams(dp(42), dp(42))
@@ -275,15 +275,15 @@ class MainActivity : Activity() {
                 })
             }
             card.addView(header)
-            card.addView(label(if (group.isAdmin) tr("Správca", "Администратор") else tr("Člen", "Участник"), 12f, Color.LTGRAY, Gravity.START).apply {
+            card.addView(label(if (group.isAdmin) tr("Správca", "Администратор") else tr("Člen", "Участник"), 12f, Color.rgb(169, 183, 194), Gravity.START).apply {
                 setPadding(0, dp(3), 0, dp(10))
             })
             val signalStatus = GroupNotifications.signalStatus(this, group.groupId)
             val responseEnabled = signalStatus in setOf("pending", "yes", "no")
-            val idleColor = Color.rgb(95, 105, 120)
+            val idleColor = Color.rgb(36, 52, 66)
             val noColor = if (signalStatus == "no") Color.rgb(212, 72, 72) else idleColor
-            val yesColor = if (signalStatus == "yes") Color.rgb(46, 155, 87) else idleColor
-            val signalColor = if (signalStatus in setOf("pending", "yes", "no")) Color.rgb(230, 166, 35) else Color.rgb(185, 40, 45)
+            val yesColor = if (signalStatus == "yes") Color.rgb(99, 214, 155) else idleColor
+            val signalColor = if (signalStatus in setOf("pending", "yes", "no")) Color.rgb(227, 180, 78) else Color.rgb(183, 65, 75)
             val controls = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -313,7 +313,7 @@ class MainActivity : Activity() {
             }.apply { isEnabled = responseEnabled })
             card.addView(controls)
             if (!group.isAdmin) {
-                card.addView(makeButton(tr("OPUSTIŤ SKUPINU", "ПОКИНУТЬ ГРУППУ"), Color.rgb(90, 60, 60)) {
+                card.addView(makeButton(tr("OPUSTIŤ SKUPINU", "ПОКИНУТЬ ГРУППУ"), Color.rgb(116, 63, 67)) {
                     confirm(tr("Opustiť skupinu „${group.name}“?", "Покинуть группу «${group.name}»?"), tr("Oznámenie tejto skupiny bude odstránené.", "Уведомление этой группы будет удалено.")) {
                         WorkAlertBackend.leaveGroup(group.groupId) { result ->
                             runOnUiThread {
@@ -324,7 +324,7 @@ class MainActivity : Activity() {
                     }
                 }.apply { (layoutParams as LinearLayout.LayoutParams).topMargin = dp(8) })
             }
-            groupsContainer.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
+            groupsContainer.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = if (index == groups.lastIndex) 0 else dp(12) })
         }
         groupsContainer.post {
             if (!::dismissAllButton.isInitialized || !::groupsContainer.isInitialized || groups.isEmpty()) return@post
@@ -430,8 +430,8 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(20), dp(10), dp(16), dp(8))
         }
-        titleBar.addView(label(group.name, 20f, Color.rgb(199, 116, 55), Gravity.START), LinearLayout.LayoutParams(0, -2, 1f))
-        val codeLabel = label(tr("KÓD: …", "КОД: …"), 12f, Color.rgb(199, 116, 55), Gravity.END).apply {
+        titleBar.addView(label(group.name, 20f, Color.rgb(99, 214, 155), Gravity.START), LinearLayout.LayoutParams(0, -2, 1f))
+        val codeLabel = label(tr("KÓD: …", "КОД: …"), 12f, Color.rgb(99, 214, 155), Gravity.END).apply {
             maxLines = 1
             contentDescription = tr("Pripájací kód skupiny", "Код подключения группы")
         }
@@ -474,12 +474,12 @@ class MainActivity : Activity() {
         }.create()
 dialog.setOnShowListener {
             dialog.window?.setBackgroundDrawable(GradientDrawable().apply {
-                setColor(Color.rgb(43, 43, 43))
-                setStroke(dp(1), Color.rgb(74, 74, 74))
+                setColor(Color.rgb(27, 40, 51))
+                setStroke(dp(1), Color.rgb(64, 84, 99))
                 cornerRadius = dp(16).toFloat()
             })
             dialog.listView.apply {
-                setBackgroundColor(Color.rgb(43, 43, 43))
+                setBackgroundColor(Color.rgb(27, 40, 51))
                 divider = null
                 dividerHeight = 0
                 setPadding(dp(12), dp(4), dp(12), dp(10))
@@ -488,14 +488,14 @@ dialog.setOnShowListener {
                 post {
                     for (index in 0 until childCount) {
                         (getChildAt(index) as? TextView)?.apply {
-                            setTextColor(Color.rgb(235, 235, 235))
+                            setTextColor(Color.rgb(242, 245, 247))
                             textSize = 15f
                             gravity = Gravity.CENTER_VERTICAL
                             setPadding(dp(16), dp(10), dp(16), dp(10))
                             minHeight = dp(48)
                             background = GradientDrawable().apply {
-                                setColor(Color.rgb(56, 56, 56))
-                                setStroke(dp(1), Color.rgb(74, 74, 74))
+                                setColor(Color.rgb(36, 52, 66))
+                                setStroke(dp(1), Color.rgb(64, 84, 99))
                                 cornerRadius = dp(10).toFloat()
                             }
                         }
@@ -520,11 +520,11 @@ dialog.setOnShowListener {
         hint = hintText
         inputType = type
         setSingleLine(true)
-        setTextColor(Color.WHITE)
-        setHintTextColor(Color.LTGRAY)
+        setTextColor(Color.rgb(242, 245, 247))
+        setHintTextColor(Color.rgb(169, 183, 194))
         setPadding(dp(14), dp(10), dp(14), dp(10))
         background = GradientDrawable().apply {
-            setColor(Color.rgb(56, 56, 56))
+            setColor(Color.rgb(36, 52, 66))
             cornerRadius = dp(10).toFloat()
         }
     }
@@ -541,14 +541,14 @@ dialog.setOnShowListener {
         TextView(this).apply {
             text = textValue
             textSize = 14f
-            setTextColor(Color.WHITE)
+            setTextColor(Color.rgb(242, 245, 247))
             gravity = Gravity.CENTER
             isClickable = true
             isFocusable = true
             setPadding(dp(8), dp(6), dp(8), dp(6))
             background = GradientDrawable().apply {
                 setColor(color)
-                setStroke(dp(1), Color.rgb(74, 74, 74))
+                setStroke(dp(1), Color.rgb(64, 84, 99))
                 cornerRadius = dp(13).toFloat()
             }
             setOnTouchListener { view, event ->
@@ -578,6 +578,10 @@ dialog.setOnShowListener {
 
     companion object { private const val REQUEST_NOTIFICATIONS = 1001 }
 }
+
+
+
+
 
 
 
