@@ -8,12 +8,21 @@ import android.util.Log
 class AlertActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
-            WorkAlertNotification.ACTION_SIGNAL -> {
-                // The sender gets vibration only; the paired phone plays the audible alert.
+            GroupNotifications.ACTION_GROUP_SIGNAL -> {
+                val groupId = intent.getStringExtra(GroupNotifications.EXTRA_GROUP_ID) ?: return
                 AlertTone.vibrateOnly(context)
                 val pendingResult = goAsync()
-                WorkAlertBackend.sendSignal { result ->
-                    result.onFailure { Log.e("WorkAlert", "Signal delivery failed", it) }
+                WorkAlertBackend.sendGroupSignal(groupId) { result ->
+                    result.onFailure { Log.e("WorkAlert", "Group signal delivery failed", it) }
+                    pendingResult.finish()
+                }
+            }
+
+            WorkAlertNotification.ACTION_SIGNAL -> {
+                AlertTone.vibrateOnly(context)
+                val pendingResult = goAsync()
+                WorkAlertBackend.sendSignal {
+                    it.onFailure { error -> Log.e("WorkAlert", "Signal delivery failed", error) }
                     pendingResult.finish()
                 }
             }
