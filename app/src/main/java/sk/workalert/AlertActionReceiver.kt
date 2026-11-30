@@ -27,25 +27,10 @@ class AlertActionReceiver : BroadcastReceiver() {
                     !GroupNotifications.canAnswer(context, groupId, eventId)
                 ) return
                 val pendingResult = goAsync()
-                WorkAlertBackend.answerGroupSignal(groupId, eventId, answer) { result ->
-                    result.onSuccess { GroupNotifications.markAnswer(context, groupId, groupName, eventId, answer) }
-                        .onFailure { Log.e("WorkAlert", "Group signal response failed", it) }
+                GroupNotifications.answerSignal(context, groupId, groupName, eventId, answer) { result ->
+                    result.onFailure { Log.e("WorkAlert", "Group signal response failed", it) }
                     pendingResult.finish()
                 }
-            }
-
-            WorkAlertNotification.ACTION_SIGNAL -> {
-                AlertTone.vibrateOnly(context)
-                val pendingResult = goAsync()
-                WorkAlertBackend.sendSignal {
-                    it.onFailure { error -> Log.e("WorkAlert", "Signal delivery failed", error) }
-                    pendingResult.finish()
-                }
-            }
-
-            WorkAlertNotification.ACTION_STOP -> {
-                WorkAlertSession.stop(context)
-                WorkAlertNotification.cancel(context)
             }
         }
     }

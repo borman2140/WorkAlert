@@ -2,8 +2,9 @@ package sk.workalert
 
 import android.Manifest
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.Context
+import android.content.IntentFilter
+import android.app.AlertDialog
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
@@ -21,21 +22,64 @@ class MainActivity : Activity() {
     private lateinit var root: LinearLayout
     private lateinit var status: TextView
     private lateinit var groupsContainer: LinearLayout
+    private var currentGroups: List<WorkGroup> = emptyList()
+    private var stateReceiverRegistered = false
+    private val groupStateReceiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: android.content.Intent) {
+            if (::groupsContainer.isInitialized) renderGroups(currentGroups)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         GroupNotifications.createChannel(this)
-        WorkAlertNotification.createChannel(this)
-        WorkAlertSession.start(this)
         FirebaseBootstrap.start(this)
         requestNotificationPermissionIfNeeded()
         buildScreen()
         refreshGroups()
     }
 
+    override fun onStart() {
+        super.onStart()
+        val filter = IntentFilter(GroupNotifications.ACTION_STATE_CHANGED)
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(groupStateReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        else {
+            @Suppress("DEPRECATION")
+            registerReceiver(groupStateReceiver, filter)
+        }
+        stateReceiverRegistered = true
+    }
+
+    override fun onStop() {
+        if (stateReceiverRegistered) {
+            unregisterReceiver(groupStateReceiver)
+            stateReceiverRegistered = false
+        }
+        super.onStop()
+    }
+
     override fun onResume() {
         super.onResume()
         if (::groupsContainer.isInitialized) refreshGroups()
+    }
+
+    private fun tr(slovak: String, russian: String) = WorkAlertLanguage.text(this, slovak, russian)
+
+    private fun languageButtonLabel() = if (WorkAlertLanguage.isRussian(this)) "Язык: Русский" else "Jazyk: Slovenčina"
+
+    private fun showLanguageDialog() {
+        val options = arrayOf("Slovenčina", "Русский")
+        val selected = if (WorkAlertLanguage.isRussian(this)) 1 else 0
+        AlertDialog.Builder(this)
+            .setTitle(tr("Vyberte jazyk", "Выберите язык"))
+            .setSingleChoiceItems(options, selected) { dialog, which ->
+                WorkAlertLanguage.set(this, if (which == 1) "ru" else "sk")
+                dialog.dismiss()
+                buildScreen()
+                refreshGroups()
+            }
+            .setNegativeButton(tr("ZRUŠIŤ", "ОТМЕНА"), null)
+            .show()
     }
 
     private fun requestNotificationPermissionIfNeeded() {
@@ -61,53 +105,30 @@ class MainActivity : Activity() {
         }
 
         root.addView(label("WorkAlert 2.1", 27f, Color.WHITE, Gravity.CENTER))
-        status = label("Подключение к серверу…", 14f, Color.LTGRAY, Gravity.CENTER)
+        status = label(tr("Pripájam sa k serveru…", "Подключение к серверу…"), 14f, Color.LTGRAY, Gravity.CENTER)
         status.setPadding(0, dp(8), 0, dp(14))
         root.addView(status)
 
-        root.addView(makeButton("＋ СОЗДАТЬ ГРУППУ", Color.rgb(0, 125, 190)) { showCreateGroupDialog() })
-        root.addView(makeButton("ВСТУПИТЬ ПО КОДУ", Color.rgb(0, 145, 75)) { showJoinDialog() }.apply {
+        root.addView(makeButton(tr("＋ VYTVORIŤ SKUPINU", "＋ СОЗДАТЬ ГРУППУ"), Color.rgb(0, 125, 190)) { showCreateGroupDialog() })
+        root.addView(makeButton(tr("VSTÚPIŤ POMOCOU KÓDU", "ВСТУПИТЬ ПО КОДУ"), Color.rgb(0, 145, 75)) { showJoinDialog() }.apply {
             val p = layoutParams as LinearLayout.LayoutParams
             p.topMargin = dp(10)
             layoutParams = p
         })
 
-        root.addView(label("МОИ ГРУППЫ", 16f, Color.WHITE, Gravity.START).apply {
+        root.addView(makeButton(languageButtonLabel(), Color.rgb(55, 65, 80)) { showLanguageDialog() }.apply {
+            (layoutParams as LinearLayout.LayoutParams).topMargin = dp(10)
+        })
+
+        root.addView(label(tr("MOJE SKUPINY", "МОИ ГРУППЫ"), 16f, Color.WHITE, Gravity.START).apply {
             setPadding(0, dp(22), 0, dp(8))
         })
         groupsContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(groupsContainer, LinearLayout.LayoutParams(-1, -2))
 
-        root.addView(label("СОВМЕСТИМОСТЬ С WORKALERT 1.0", 13f, Color.LTGRAY, Gravity.START).apply {
-            setPadding(0, dp(24), 0, dp(8))
-        })
-        root.addView(makeButton("СТАРОЕ СОПРЯЖЕНИЕ — СОЗДАТЬ КОД", Color.rgb(75, 80, 90)) {
-            WorkAlertBackend.createPairCode { result ->
-                runOnUiThread {
-                    result.onSuccess { (code, seconds) ->
-                        AlertDialog.Builder(this).setTitle("Код версии 1.0")
-                            .setMessage("Код: $code\nДействует ${seconds / 60} мин.")
-                            .setPositiveButton("OK", null).show()
-                    }.onFailure { showError(it) }
-                }
-            }
-        })
-        root.addView(makeButton("ОТКЛЮЧИТЬ СТАРОЕ СОПРЯЖЕНИЕ", Color.rgb(90, 60, 60)) {
-            confirm("Отключить старое сопряжение?", "Это затронет только связь версии 1.0.") {
-                WorkAlertBackend.unlinkDevice { result ->
-                    runOnUiThread { result.onSuccess { status.text = "Старое сопряжение отключено." }.onFailure { showError(it) } }
-                }
-            }
-        }.apply { (layoutParams as LinearLayout.LayoutParams).topMargin = dp(8) })
-
-        root.addView(makeButton("ТЕСТ ЗВУКА", Color.rgb(75, 80, 90)) { AlertTone.play(this) }.apply {
+        root.addView(makeButton(tr("TEST ZVUKU", "ТЕСТ ЗВУКА"), Color.rgb(75, 80, 90)) { AlertTone.play(this) }.apply {
             (layoutParams as LinearLayout.LayoutParams).topMargin = dp(12)
         })
-        root.addView(makeButton("ВЫКЛЮЧИТЬ WORKALERT", Color.rgb(55, 60, 70)) {
-            WorkAlertSession.stop(this)
-            WorkAlertNotification.cancel(this)
-            finish()
-        }.apply { (layoutParams as LinearLayout.LayoutParams).topMargin = dp(10) })
 
         val scroll = ScrollView(this).apply { isFillViewport = true; addView(root) }
         setContentView(scroll)
@@ -117,11 +138,12 @@ class MainActivity : Activity() {
         WorkAlertBackend.listGroups { result ->
             runOnUiThread {
                 result.onSuccess { groups ->
-                    status.text = if (groups.isEmpty()) "Создай группу или вступи по коду." else "Групп: ${groups.size}"
+                    status.text = if (groups.isEmpty()) tr("Vytvor skupinu alebo sa pripoj pomocou kódu.", "Создай группу или вступи по коду.") else tr("Skupiny: ${groups.size}", "Групп: ${groups.size}")
+                    currentGroups = groups
                     GroupNotifications.sync(this, groups)
                     renderGroups(groups)
                 }.onFailure {
-                    status.text = "Не удалось загрузить группы."
+                    status.text = tr("Nepodarilo sa načítať skupiny.", "Не удалось загрузить группы.")
                     showError(it)
                 }
             }
@@ -131,7 +153,7 @@ class MainActivity : Activity() {
     private fun renderGroups(groups: List<WorkGroup>) {
         groupsContainer.removeAllViews()
         if (groups.isEmpty()) {
-            groupsContainer.addView(label("Пока нет групп.", 14f, Color.LTGRAY, Gravity.CENTER))
+            groupsContainer.addView(label(tr("Zatiaľ tu nie sú žiadne skupiny.", "Пока нет групп."), 14f, Color.LTGRAY, Gravity.CENTER))
             return
         }
         groups.forEach { group ->
@@ -144,26 +166,43 @@ class MainActivity : Activity() {
                 }
             }
             card.addView(label(group.name, 18f, Color.WHITE, Gravity.START))
-            card.addView(label(if (group.isAdmin) "Администратор" else "Участник", 12f, Color.LTGRAY, Gravity.START).apply {
+            card.addView(label(if (group.isAdmin) tr("Správca", "Администратор") else tr("Člen", "Участник"), 12f, Color.LTGRAY, Gravity.START).apply {
                 setPadding(0, dp(3), 0, dp(10))
             })
-            card.addView(makeButton("SIGNÁL — ${group.name.uppercase()}", Color.rgb(185, 40, 45)) {
+            val signalStatus = GroupNotifications.signalStatus(this, group.groupId)
+            val responseEnabled = signalStatus in setOf("pending", "yes", "no")
+            val idleColor = Color.rgb(95, 105, 120)
+            val noColor = if (signalStatus == "no") Color.rgb(212, 72, 72) else idleColor
+            val yesColor = if (signalStatus == "yes") Color.rgb(46, 155, 87) else idleColor
+            val signalColor = if (signalStatus in setOf("pending", "yes", "no")) Color.rgb(230, 166, 35) else Color.rgb(185, 40, 45)
+            val controls = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            controls.addView(weightedButton(tr("NIE", "НЕТ"), noColor, 1f) {
+                if (responseEnabled) answerGroupSignal(group, "no")
+            }.apply { isEnabled = responseEnabled })
+            controls.addView(weightedButton(group.name.uppercase(), signalColor, 3f) {
                 AlertTone.vibrateOnly(this)
-                status.text = "Отправляю сигнал: ${group.name}…"
+                status.text = tr("Odosielam signál: ${group.name}…", "Отправляю сигнал: ${group.name}…")
                 WorkAlertBackend.sendGroupSignal(group.groupId) { result ->
                     runOnUiThread {
-                        result.onSuccess { status.text = "Сигнал отправлен группе «${group.name}»." }
+                        result.onSuccess { status.text = tr("Signál bol odoslaný skupine „${group.name}“.", "Сигнал отправлен группе «${group.name}».") }
                             .onFailure { showError(it) }
                     }
                 }
             })
+            controls.addView(weightedButton(tr("ÁNO", "ДА"), yesColor, 1f) {
+                if (responseEnabled) answerGroupSignal(group, "yes")
+            }.apply { isEnabled = responseEnabled })
+            card.addView(controls)
             if (group.isAdmin) {
-                card.addView(makeButton("УПРАВЛЕНИЕ ГРУППОЙ", Color.rgb(65, 85, 110)) {
+                card.addView(makeButton(tr("SPRÁVA SKUPINY", "УПРАВЛЕНИЕ ГРУППОЙ"), Color.rgb(65, 85, 110)) {
                     showAdminOptions(group)
                 }.apply { (layoutParams as LinearLayout.LayoutParams).topMargin = dp(8) })
             } else {
-                card.addView(makeButton("ПОКИНУТЬ ГРУППУ", Color.rgb(90, 60, 60)) {
-                    confirm("Покинуть группу «${group.name}»?", "Уведомление этой группы будет удалено.") {
+                card.addView(makeButton(tr("OPUSTIŤ SKUPINU", "ПОКИНУТЬ ГРУППУ"), Color.rgb(90, 60, 60)) {
+                    confirm(tr("Opustiť skupinu „${group.name}“?", "Покинуть группу «${group.name}»?"), tr("Oznámenie tejto skupiny bude odstránené.", "Уведомление этой группы будет удалено.")) {
                         WorkAlertBackend.leaveGroup(group.groupId) { result ->
                             runOnUiThread {
                                 result.onSuccess { GroupNotifications.cancel(this, group.groupId); refreshGroups() }
@@ -177,26 +216,47 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun weightedButton(text: String, color: Int, weight: Float, action: () -> Unit) =
+        makeButton(text, color, action).apply {
+            layoutParams = LinearLayout.LayoutParams(0, dp(52), weight).apply {
+                val gap = dp(4)
+                marginStart = gap
+                marginEnd = gap
+            }
+        }
+
+    private fun answerGroupSignal(group: WorkGroup, answer: String) {
+        val eventId = GroupNotifications.currentEventId(this, group.groupId) ?: return
+        status.text = if (answer == "yes") tr("Odpovedám: áno…", "Отвечаю: да…") else tr("Odpovedám: nie…", "Отвечаю: нет…")
+        GroupNotifications.answerSignal(this, group.groupId, group.name, eventId, answer) { result ->
+            runOnUiThread {
+                result.onSuccess {
+                    status.text = if (answer == "yes") tr("Odpoveď: áno.", "Ответ: да.") else tr("Odpoveď: nie.", "Ответ: нет.")
+                }.onFailure { showError(it) }
+            }
+        }
+    }
+
     private fun showCreateGroupDialog() {
-        val input = editText("Название группы", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
-        AlertDialog.Builder(this).setTitle("Новая группа").setView(input)
-            .setNegativeButton("ОТМЕНА", null)
-            .setPositiveButton("СОЗДАТЬ", null)
+        val input = editText(tr("Názov skupiny", "Название группы"), InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
+        AlertDialog.Builder(this).setTitle(tr("Nová skupina", "Новая группа")).setView(input)
+            .setNegativeButton(tr("ZRUŠIŤ", "ОТМЕНА"), null)
+            .setPositiveButton(tr("VYTVORIŤ", "СОЗДАТЬ"), null)
             .create().also { dialog ->
                 dialog.setOnShowListener {
                     dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                         val name = input.text.toString().trim()
                         if (name.isBlank() || name.length > 40) {
-                            input.error = "Введите название до 40 символов"
+                            input.error = tr("Zadajte názov s dĺžkou najviac 40 znakov", "Введите название до 40 символов")
                             return@setOnClickListener
                         }
                         dialog.dismiss()
-                        status.text = "Создаю группу…"
+                        status.text = tr("Vytváram skupinu…", "Создаю группу…")
                         WorkAlertBackend.createGroup(name) { result ->
                             runOnUiThread {
                                 result.onSuccess { (group, code) ->
-                                    AlertDialog.Builder(this).setTitle("Группа создана")
-                                        .setMessage("Группа: ${group.name}\nКод приглашения: $code\n\nСохрани код. Его можно использовать повторно, пока администратор его не изменит.")
+                                    AlertDialog.Builder(this).setTitle(tr("Skupina bola vytvorená", "Группа создана"))
+                                        .setMessage(tr("Skupina: ${group.name}\nPozývací kód: $code\n\nKód môžeš používať opakovane, kým ho správca nezmení.", "Группа: ${group.name}\nКод приглашения: $code\n\nСохрани код. Его можно использовать повторно, пока администратор его не изменит."))
                                         .setPositiveButton("OK") { _, _ -> refreshGroups() }.show()
                                 }.onFailure { showError(it) }
                             }
@@ -208,24 +268,24 @@ class MainActivity : Activity() {
     }
 
     private fun showJoinDialog() {
-        val input = editText("4 цифры", InputType.TYPE_CLASS_NUMBER)
-        AlertDialog.Builder(this).setTitle("Вступить в группу").setView(input)
-            .setNegativeButton("ОТМЕНА", null)
-            .setPositiveButton("ПРИСОЕДИНИТЬСЯ", null)
+        val input = editText(tr("4 číslice", "4 цифры"), InputType.TYPE_CLASS_NUMBER)
+        AlertDialog.Builder(this).setTitle(tr("Vstúpiť do skupiny", "Вступить в группу")).setView(input)
+            .setNegativeButton(tr("ZRUŠIŤ", "ОТМЕНА"), null)
+            .setPositiveButton(tr("PRIPOJIŤ SA", "ПРИСОЕДИНИТЬСЯ"), null)
             .create().also { dialog ->
                 dialog.setOnShowListener {
                     dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                         val code = input.text.toString().trim()
                         if (!code.matches(Regex("\\d{4}"))) {
-                            input.error = "Нужно ровно 4 цифры"
+                            input.error = tr("Zadajte presne 4 číslice", "Нужно ровно 4 цифры")
                             return@setOnClickListener
                         }
                         dialog.dismiss()
-                        status.text = "Подключаюсь к группе…"
+                        status.text = tr("Pripájam sa ku skupine…", "Подключаюсь к группе…")
                         WorkAlertBackend.joinGroup(code) { result ->
                             runOnUiThread {
                                 result.onSuccess {
-                                    status.text = "Вы вступили в группу «${it.name}»."
+                                    status.text = tr("Pripojili ste sa ku skupine „${it.name}“.", "Вы вступили в группу «${it.name}».")
                                     refreshGroups()
                                 }.onFailure { showError(it) }
                             }
@@ -237,41 +297,41 @@ class MainActivity : Activity() {
     }
 
     private fun showAdminOptions(group: WorkGroup) {
-        val options = arrayOf("Переименовать группу", "Показать код подключения", "Изменить код приглашения", "Удалить группу")
+        val options = arrayOf(tr("Premenovať skupinu", "Переименовать группу"), tr("Zobraziť pripájací kód", "Показать код подключения"), tr("Zmeniť pozývací kód", "Изменить код приглашения"), tr("Odstrániť skupinu", "Удалить группу"))
         AlertDialog.Builder(this).setTitle(group.name).setItems(options) { _, which ->
             when (which) {
                 0 -> {
                     val input = editText(group.name, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
-                    AlertDialog.Builder(this).setTitle("Новое название").setView(input)
-                        .setNegativeButton("ОТМЕНА", null).setPositiveButton("СОХРАНИТЬ") { _, _ ->
+                    AlertDialog.Builder(this).setTitle(tr("Nový názov", "Новое название")).setView(input)
+                        .setNegativeButton(tr("ZRUŠIŤ", "ОТМЕНА"), null).setPositiveButton(tr("ULOŽIŤ", "СОХРАНИТЬ")) { _, _ ->
                             val name = input.text.toString().trim()
                             if (name.isNotBlank() && name.length <= 40) {
                                 WorkAlertBackend.renameGroup(group.groupId, name) { result ->
                                     runOnUiThread { result.onSuccess { refreshGroups() }.onFailure { showError(it) } }
                                 }
-                            } else status.text = "Название должно содержать 1–40 символов."
+                            } else status.text = tr("Názov musí mať 1 až 40 znakov.", "Название должно содержать 1–40 символов.")
                         }.show()
                 }
                 1 -> WorkAlertBackend.getGroupCode(group.groupId) { result ->
                     runOnUiThread {
                         result.onSuccess { code ->
-                            AlertDialog.Builder(this).setTitle("Код подключения")
-                                .setMessage("$code\n\nКод можно использовать повторно, пока администратор его не изменит.")
+                            AlertDialog.Builder(this).setTitle(tr("Pripájací kód", "Код подключения"))
+                                .setMessage(tr("$code\n\nKód možno používať opakovane, kým ho správca nezmení.", "$code\n\nКод можно использовать повторно, пока администратор его не изменит."))
                                 .setPositiveButton("OK", null).show()
                         }.onFailure { showError(it) }
                     }
                 }
-                2 -> confirm("Изменить код приглашения?", "Старый код перестанет работать. Новый код будет показан.") {
+                2 -> confirm(tr("Zmeniť pozývací kód?", "Изменить код приглашения?"), tr("Starý kód prestane platiť. Zobrazí sa nový kód.", "Старый код перестанет работать. Новый код будет показан.")) {
                     WorkAlertBackend.regenerateGroupCode(group.groupId) { result ->
                         runOnUiThread {
                             result.onSuccess { code ->
-                                AlertDialog.Builder(this).setTitle("Новый код").setMessage(code)
+                                AlertDialog.Builder(this).setTitle(tr("Nový kód", "Новый код")).setMessage(code)
                                     .setPositiveButton("OK", null).show()
                             }.onFailure { showError(it) }
                         }
                     }
                 }
-                3 -> confirm("Удалить группу «${group.name}»?", "Все участники будут отключены, а код приглашения станет недействительным.") {
+                3 -> confirm(tr("Odstrániť skupinu „${group.name}“?", "Удалить группу «${group.name}»?"), tr("Všetci členovia budú odpojení a pozývací kód prestane platiť.", "Все участники будут отключены, а код приглашения станет недействительным.")) {
                     WorkAlertBackend.deleteGroup(group.groupId) { result ->
                         runOnUiThread {
                             result.onSuccess { GroupNotifications.cancel(this, group.groupId); refreshGroups() }
@@ -285,7 +345,7 @@ class MainActivity : Activity() {
 
     private fun confirm(title: String, message: String, action: () -> Unit) {
         AlertDialog.Builder(this).setTitle(title).setMessage(message)
-            .setNegativeButton("ОТМЕНА", null).setPositiveButton("ПОДТВЕРДИТЬ") { _, _ -> action() }.show()
+            .setNegativeButton(tr("ZRUŠIŤ", "ОТМЕНА"), null).setPositiveButton(tr("POTVRDIŤ", "ПОДТВЕРДИТЬ")) { _, _ -> action() }.show()
     }
 
     private fun editText(hintText: String, type: Int) = EditText(this).apply {
@@ -328,7 +388,7 @@ class MainActivity : Activity() {
 
     private fun showError(error: Throwable) {
         Log.e("WorkAlert", "Backend operation failed", error)
-        status.text = error.localizedMessage ?: "Ошибка соединения. Попробуй ещё раз."
+        status.text = tr("Chyba spojenia. Skús to znova.", "Ошибка соединения. Попробуй ещё раз.")
     }
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
@@ -336,35 +396,3 @@ class MainActivity : Activity() {
     companion object { private const val REQUEST_NOTIFICATIONS = 1001 }
 }
 
-object WorkAlertSession {
-    private const val PREFS = "workalert_session"
-    private const val KEY_ACTIVE = "session_active"
-    private const val KEY_ORIGINAL_VOLUME = "original_alarm_volume"
-
-    fun start(context: Context) {
-        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val audio = context.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
-        if (!prefs.getBoolean(KEY_ACTIVE, false)) {
-            prefs.edit()
-                .putInt(KEY_ORIGINAL_VOLUME, audio.getStreamVolume(android.media.AudioManager.STREAM_ALARM))
-                .putBoolean(KEY_ACTIVE, true).apply()
-        }
-        try {
-            audio.setStreamVolume(
-                android.media.AudioManager.STREAM_ALARM,
-                audio.getStreamMaxVolume(android.media.AudioManager.STREAM_ALARM), 0
-            )
-        } catch (_: SecurityException) {}
-    }
-
-    fun stop(context: Context) {
-        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val audio = context.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
-        val previous = prefs.getInt(KEY_ORIGINAL_VOLUME, -1)
-        if (previous >= 0) {
-            try { audio.setStreamVolume(android.media.AudioManager.STREAM_ALARM, previous, 0) }
-            catch (_: SecurityException) {}
-        }
-        prefs.edit().clear().apply()
-    }
-}

@@ -16,20 +16,13 @@ class WorkAlertFirebaseMessagingService : FirebaseMessagingService() {
         val data = message.data
         when (data["type"]) {
             "WORKALERT_SIGNAL" -> {
-                val groupId = data["groupId"]
-                val eventId = data["eventId"]
-                if (groupId.isNullOrBlank() || eventId.isNullOrBlank()) {
-                    // Keep the stable 2.0 paired-device signal path working.
-                    AlertTone.play(applicationContext)
-                    return
-                }
+                val groupId = data["groupId"] ?: return
+                val eventId = data["eventId"] ?: return
                 val groupName = data["groupName"] ?: "WorkAlert"
                 val status = data["status"] ?: "pending"
                 val revision = data["revision"]?.toLongOrNull() ?: 0L
                 GroupNotifications.updateSignal(applicationContext, groupId, groupName, eventId, status, revision)
-                val senderUid = data["senderUid"]
-                val currentUid = FirebaseAuth.getInstance().currentUser?.uid
-                if (senderUid != currentUid) {
+                if (data["senderUid"] != FirebaseAuth.getInstance().currentUser?.uid) {
                     Log.i("WorkAlertFCM", "Incoming group signal received")
                     AlertTone.play(applicationContext)
                 }

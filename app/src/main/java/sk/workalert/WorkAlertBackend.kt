@@ -28,35 +28,6 @@ object WorkAlertBackend {
             .addOnFailureListener { onComplete(Result.failure(it)) }
     }
 
-    fun createPairCode(onComplete: (Result<Pair<String, Int>>) -> Unit) {
-        functions.getHttpsCallable("createPairCode").call()
-            .addOnSuccessListener { result ->
-                val data = result.getData() as? Map<*, *>
-                val code = data?.get("code") as? String
-                val seconds = (data?.get("expiresInSeconds") as? Number)?.toInt() ?: 300
-                if (code.isNullOrBlank()) onComplete(Result.failure(IllegalStateException("Server returned no pairing code")))
-                else onComplete(Result.success(code to seconds))
-            }.addOnFailureListener { onComplete(Result.failure(it)) }
-    }
-
-    fun joinWithCode(code: String, onComplete: (Result<Unit>) -> Unit) {
-        functions.getHttpsCallable("joinWithCode").call(mapOf("code" to code))
-            .addOnSuccessListener { onComplete(Result.success(Unit)) }
-            .addOnFailureListener { onComplete(Result.failure(it)) }
-    }
-
-    fun unlinkDevice(onComplete: (Result<Unit>) -> Unit) {
-        functions.getHttpsCallable("unlinkDevice").call()
-            .addOnSuccessListener { onComplete(Result.success(Unit)) }
-            .addOnFailureListener { onComplete(Result.failure(it)) }
-    }
-
-    fun sendSignal(onComplete: (Result<Unit>) -> Unit = {}) {
-        functions.getHttpsCallable("sendSignal").call()
-            .addOnSuccessListener { onComplete(Result.success(Unit)) }
-            .addOnFailureListener { onComplete(Result.failure(it)) }
-    }
-
     fun createGroup(name: String, done: (Result<Pair<WorkGroup, String>>) -> Unit) {
         call("createGroup", mapOf("name" to name)) { result ->
             result.onSuccess { data ->

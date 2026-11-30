@@ -19,6 +19,7 @@ object GroupNotifications {
     private const val CHANNEL_ID = "workalert_groups"
     const val ACTION_GROUP_SIGNAL = "sk.workalert.ACTION_GROUP_SIGNAL"
     const val ACTION_GROUP_ANSWER = "sk.workalert.ACTION_GROUP_ANSWER"
+    const val ACTION_STATE_CHANGED = "sk.workalert.ACTION_GROUP_STATE_CHANGED"
     const val EXTRA_GROUP_ID = "group_id"
     const val EXTRA_GROUP_NAME = "group_name"
     const val EXTRA_EVENT_ID = "event_id"
@@ -40,10 +41,10 @@ object GroupNotifications {
             val manager = manager(context)
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "WorkAlert — уведомления групп",
+                WorkAlertLanguage.text(context, "WorkAlert — skupinové upozornenia", "WorkAlert — уведомления групп"),
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Отдельное уведомление и кнопка сигнала для каждой группы"
+                description = WorkAlertLanguage.text(context, "Samostatné upozornenie a tlačidlo signálu pre každú skupinu", "Отдельное уведомление и кнопка сигнала для каждой группы")
                 setShowBadge(false)
                 enableVibration(false)
                 setSound(null, null)
@@ -93,7 +94,8 @@ object GroupNotifications {
             )
         }
 
-        val signalColor = if (isPending) Color.rgb(230, 166, 35) else Color.rgb(185, 40, 45)
+        val hasActiveSignal = signalStatus in setOf("pending", "yes", "no") && !eventId.isNullOrBlank()
+        val signalColor = if (hasActiveSignal) Color.rgb(230, 166, 35) else Color.rgb(185, 40, 45)
         val openIntent = Intent(context, MainActivity::class.java).apply {
             data = Uri.parse("workalert://group/${Uri.encode(group.groupId)}")
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -105,6 +107,8 @@ object GroupNotifications {
 
         fun configureButtons(view: RemoteViews) {
             view.setTextViewText(R.id.action_signal, group.name.uppercase())
+            view.setTextViewText(R.id.action_no, WorkAlertLanguage.text(context, "NIE", "НЕТ"))
+            view.setTextViewText(R.id.action_yes, WorkAlertLanguage.text(context, "ÁNO", "ДА"))
             view.setInt(R.id.action_signal, "setBackgroundColor", signalColor)
             val noColor = if (signalStatus == "no") NO_BUTTON_COLOR else IDLE_BUTTON_COLOR
             val yesColor = if (signalStatus == "yes") YES_BUTTON_COLOR else IDLE_BUTTON_COLOR
@@ -129,10 +133,12 @@ object GroupNotifications {
             .setLargeIcon(largeIcon)
             .setColor(signalColor)
             .setContentTitle("WorkAlert — ${group.name}")
-            .setContentText(
-                if (isPending) "Коллега ждёт ответа · группа «${group.name}»"
-                else "Сигнал для группы «${group.name}»"
-            )
+            .setContentText(when (signalStatus) {
+                "pending" -> WorkAlertLanguage.text(context, "Čaká sa na odpoveď · skupina „${group.name}“", "Коллега ждёт ответа · группа «${group.name}»")
+                "yes" -> WorkAlertLanguage.text(context, "Odpoveď: áno · skupina „${group.name}“", "Ответ: да · группа «${group.name}»")
+                "no" -> WorkAlertLanguage.text(context, "Odpoveď: nie · skupina „${group.name}“", "Ответ: нет · группа «${group.name}»")
+                else -> WorkAlertLanguage.text(context, "Signál pre skupinu „${group.name}“", "Сигнал для группы «${group.name}»")
+            })
             .setCustomContentView(compactView)
             .setCustomBigContentView(expandedView)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
@@ -157,7 +163,7 @@ object GroupNotifications {
     }
 
     fun updateSignal(context: Context, groupId: String, groupName: String, eventId: String, status: String, revision: Long) {
-        if (groupId.isBlank() || eventId.isBlank() || status !in setOf("pending", "yes", "no")) return
+        if (groupId.isBlank() || eventId.isBlank() || status !in setOf("pending", "yes", "no", "idle")) return
         val prefs = preferences(context)
         val oldEvent = prefs.getString(KEY_EVENT_PREFIX + groupId, null)
         val oldRevision = prefs.getLong(KEY_REVISION_PREFIX + groupId, -1L)
@@ -167,22 +173,48 @@ object GroupNotifications {
             .putString(KEY_STATUS_PREFIX + groupId, status)
             .putLong(KEY_REVISION_PREFIX + groupId, revision)
             .apply()
+        context.sendBroadcast(Intent(ACTION_STATE_CHANGED).setPackage(context.packageName))
         show(context, WorkGroup(groupId, groupName.ifBlank { "WorkAlert" }, false))
     }
+
+    fun signalStatus(context: Context, groupId: String): String =
+        preferences(context).getString(KEY_STATUS_PREFIX + groupId, "idle") ?: "idle"
+
+    fun currentEventId(context: Context, groupId: String): String? =
+        preferences(context).getString(KEY_EVENT_PREFIX + groupId, null)
 
     fun canAnswer(context: Context, groupId: String, eventId: String): Boolean {
         val prefs = preferences(context)
         return prefs.getString(KEY_EVENT_PREFIX + groupId, null) == eventId &&
-            prefs.getString(KEY_STATUS_PREFIX + groupId, "idle") == "pending"
+            prefs.getString(KEY_STATUS_PREFIX + groupId, "idle") in setOf("pending", "yes", "no")
     }
 
-    fun markAnswer(context: Context, groupId: String, groupName: String, eventId: String, answer: String) {
+    fun answerSignal(
+        context: Context,
+        groupId: String,
+        groupName: String,
+        eventId: String,
+        answer: String,
+        done: (Result<Unit>) -> Unit
+    ) {
+        if (answer !in setOf("yes", "no") || !canAnswer(context, groupId, eventId)) {
+            done(Result.failure(IllegalStateException("This signal is no longer active.")))
+            return
+        }
         val prefs = preferences(context)
-        if (prefs.getString(KEY_EVENT_PREFIX + groupId, null) != eventId) return
-        updateSignal(
-            context, groupId, groupName, eventId, answer,
-            prefs.getLong(KEY_REVISION_PREFIX + groupId, 0L) + 1L
-        )
+        val isAcknowledgement = signalStatus(context, groupId) == answer
+        val nextStatus = if (isAcknowledgement) "idle" else answer
+        val backendAnswer = if (isAcknowledgement) "clear" else answer
+        AlertTone.vibrateOnly(context)
+        WorkAlertBackend.answerGroupSignal(groupId, eventId, backendAnswer) { result ->
+            result.onSuccess {
+                updateSignal(
+                    context, groupId, groupName, eventId, nextStatus,
+                    prefs.getLong(KEY_REVISION_PREFIX + groupId, 0L) + 1L
+                )
+            }
+            done(result)
+        }
     }
 
     fun cancel(context: Context, groupId: String) {
