@@ -288,4 +288,3 @@ object GroupNotifications {
         context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 }
 
-

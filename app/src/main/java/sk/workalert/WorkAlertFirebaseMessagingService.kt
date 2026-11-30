@@ -49,4 +49,3 @@ class WorkAlertFirebaseMessagingService : FirebaseMessagingService() {
     }
 }
 
-
