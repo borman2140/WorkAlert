@@ -39,6 +39,11 @@ class WorkAlertFirebaseMessagingService : FirebaseMessagingService() {
                 val status = data["status"] ?: return
                 val revision = data["revision"]?.toLongOrNull() ?: 0L
                 GroupNotifications.updateSignal(applicationContext, groupId, groupName, eventId, status, revision)
+                if (status in setOf("yes", "no") &&
+                    data["responderUid"] != FirebaseAuth.getInstance().currentUser?.uid
+                ) {
+                    AlertTone.vibrateOnly(applicationContext)
+                }
             }
             "WORKALERT_SOUND_STATUS" -> {
                 val groupId = data["groupId"] ?: return
@@ -48,4 +53,5 @@ class WorkAlertFirebaseMessagingService : FirebaseMessagingService() {
         }
     }
 }
+
 
