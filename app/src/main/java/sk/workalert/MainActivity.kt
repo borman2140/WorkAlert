@@ -13,6 +13,7 @@ import android.os.Build
 import android.os.Bundle
 import android.text.InputType
 import android.view.Gravity
+import android.view.View
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -204,7 +205,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
         }
-        titleBlock.addView(label("WorkAlert 2.1", 22f, Color.rgb(242, 245, 247), Gravity.CENTER))
+        titleBlock.addView(label("WorkAlert 1.0", 22f, Color.rgb(242, 245, 247), Gravity.CENTER))
         titleBlock.addView(label("Created by Oleksandr Nedbailo", 10f, Color.rgb(169, 183, 194), Gravity.CENTER))
         header.addView(titleBlock, LinearLayout.LayoutParams(0, dp(52), 3f))
         header.addView(weightedButton("?", Color.rgb(36, 52, 66), 1f) {
@@ -285,7 +286,22 @@ class MainActivity : Activity() {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
             }
-            header.addView(label(group.name, 18f, Color.rgb(99, 214, 155), Gravity.START), LinearLayout.LayoutParams(0, -2, 1f))
+            header.addView(makeButton("×", Color.rgb(116, 63, 67)) {
+                GroupNotifications.dismiss(this, group.groupId)
+                status.text = tr("Oznámenie skupiny bolo zatvorené.", "Уведомление группы закрыто.")
+            }.apply {
+                layoutParams = LinearLayout.LayoutParams(dp(42), dp(42))
+                contentDescription = tr("Zatvoriť oznámenie", "Закрыть уведомление")
+            })
+            val titleBlock = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+            }
+            titleBlock.addView(label(group.name, 18f, Color.rgb(99, 214, 155), Gravity.CENTER))
+            titleBlock.addView(label(if (group.isAdmin) tr("Správca", "Администратор") else tr("Člen", "Участник"), 12f, Color.rgb(169, 183, 194), Gravity.CENTER).apply {
+                setPadding(0, dp(3), 0, 0)
+            })
+            header.addView(titleBlock, LinearLayout.LayoutParams(0, -2, 1f))
             if (group.isAdmin) {
                 header.addView(makeButton("⋮", Color.rgb(36, 52, 66)) {
                     showAdminOptions(group)
@@ -294,11 +310,10 @@ class MainActivity : Activity() {
                     textSize = 24f
                     contentDescription = tr("Správa skupiny", "Управление группой")
                 })
+            } else {
+                header.addView(View(this), LinearLayout.LayoutParams(dp(42), dp(42)))
             }
             card.addView(header)
-            card.addView(label(if (group.isAdmin) tr("Správca", "Администратор") else tr("Člen", "Участник"), 12f, Color.rgb(169, 183, 194), Gravity.START).apply {
-                setPadding(0, dp(3), 0, dp(10))
-            })
             val signalStatus = GroupNotifications.signalStatus(this, group.groupId)
             val responseEnabled = signalStatus in setOf("pending", "yes", "no")
             val idleColor = Color.rgb(36, 52, 66)
@@ -309,13 +324,6 @@ class MainActivity : Activity() {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
             }
-            controls.addView(weightedButton("×", idleColor, 1f) {
-                GroupNotifications.dismiss(this, group.groupId)
-                status.text = tr("Oznámenie skupiny bolo zatvorené.", "Уведомление группы закрыто.")
-            }.apply {
-                contentDescription = tr("Zatvoriť oznámenie", "Закрыть уведомление")
-                isEnabled = true
-            })
             controls.addView(weightedButton(tr("NIE", "НЕТ"), noColor, 1f) {
                 if (responseEnabled) answerGroupSignal(group, "no")
             }.apply { isEnabled = responseEnabled })

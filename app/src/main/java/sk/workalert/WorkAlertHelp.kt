@@ -7,7 +7,7 @@ object WorkAlertHelp {
     fun text(context: Context): String = WorkAlertLanguage.text(context, SLOVAK, RUSSIAN, ENGLISH)
 
     private val SLOVAK = """
-WORKALERT 2.1 — POUŽÍVATEĽSKÁ PRÍRUČKA
+WORKALERT 1.0 — POUŽÍVATEĽSKÁ PRÍRUČKA
 
 1. Na čo slúži WorkAlert
 WorkAlert umožňuje rýchlo upozorniť kolegov v skupine. Člen môže odoslať signál, ostatní môžu odpovedať ÁNO alebo NIE. Aplikácia môže zostať zatvorená; skupinové oznámenia a doručovanie upozornení fungujú na pozadí, ak má telefón internet a povolené oznámenia.
@@ -62,7 +62,7 @@ Pripájací kód zdieľajte len s kolegami, ktorých chcete pozvať. Správca ho
     """.trimIndent()
 
     private val RUSSIAN = """
-WORKALERT 2.1 — ПОЛНОЕ РУКОВОДСТВО
+WORKALERT 1.0 — ПОЛНОЕ РУКОВОДСТВО
 
 1. Для чего нужен WorkAlert
 WorkAlert помогает быстро позвать коллег в группе. Участник отправляет сигнал, остальные отвечают «ДА» или «НЕТ». Приложение можно закрыть: групповые уведомления и доставка сигналов продолжают работать в фоне, если у телефона есть интернет и системе разрешены уведомления.
@@ -117,7 +117,7 @@ WorkAlert помогает быстро позвать коллег в груп�
     """.trimIndent()
 
     private val ENGLISH = """
-        WORKALERT 2.1 — USER GUIDE
+        WORKALERT 1.0 — USER GUIDE
         
         1. What WorkAlert does
         WorkAlert lets you quickly alert colleagues in a group. A member can send a signal, and other members can answer YES or NO. Group notifications can remain active when the app is closed, provided the phone has internet access and notifications are allowed.
