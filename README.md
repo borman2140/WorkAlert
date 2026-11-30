@@ -1,18 +1,18 @@
-# WorkAlert
+# WorkAlert 1.0
 
-WorkAlert is a minimal native Android app for a two-person alert system.
+WorkAlert is an Android app for sending quick signals to colleagues in shared groups. A signal appears in a persistent group notification; members can answer **Yes** or **No**. Each group can use its own alert sound, and the app includes synchronized vibration patterns.
 
-## Included in this first scaffold
-- Kotlin Android application
-- Two-second local test tone and vibration
-- Android Quick Settings tile
-- GitHub Actions workflow that builds a debug APK
+The **Close All** button hides notifications for every group, restores the alarm volume saved when the app was opened, and closes the app. It does not remove the user from any group. A later signal can show that group's notification again.
 
-## Not yet included
-Remote delivery to the coworker's phone is not enabled yet. The next stage adds Firebase Cloud Messaging and device pairing. This initial APK is only for testing the local tone and Quick Settings tile.
+## Stable release
 
-## Build
-Push the repository to GitHub. Open **Actions → Android APK** and download the `WorkAlert-1.0-debug` artifact.
+This is the first stable release, **WorkAlert 1.0**.
 
-## Android notes
-For reliable background notifications in the later remote-alert version, allow notifications and exempt WorkAlert from battery optimization. Android volume and Do Not Disturb settings remain in control of actual playback volume.
+- Android application version: 1.0
+- Version code: 4
+- Build: GitHub Actions workflow **WorkAlert 1.0 Android Build**
+- APK artifact: `WorkAlert-1.0-debug`
+
+## Author
+
+Created by **Oleksandr Nedbailo**.

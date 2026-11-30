@@ -1,4 +1,4 @@
-name: WorkAlert Android Build
+name: WorkAlert 1.0 Android Build
 
 on:
   workflow_dispatch:
@@ -63,6 +63,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: WorkAlert-2.1-debug
+          name: WorkAlert-1.0-debug
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
