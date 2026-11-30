@@ -249,7 +249,21 @@ class MainActivity : Activity() {
                     cornerRadius = dp(14).toFloat()
                 }
             }
-            card.addView(label(group.name, 18f, Color.WHITE, Gravity.START))
+            val header = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            header.addView(label(group.name, 18f, Color.WHITE, Gravity.START), LinearLayout.LayoutParams(0, -2, 1f))
+            if (group.isAdmin) {
+                header.addView(makeButton("⋮", Color.rgb(65, 85, 110)) {
+                    showAdminOptions(group)
+                }.apply {
+                    layoutParams = LinearLayout.LayoutParams(dp(42), dp(42))
+                    textSize = 24f
+                    contentDescription = tr("Správa skupiny", "Управление группой")
+                })
+            }
+            card.addView(header)
             card.addView(label(if (group.isAdmin) tr("Správca", "Администратор") else tr("Člen", "Участник"), 12f, Color.LTGRAY, Gravity.START).apply {
                 setPadding(0, dp(3), 0, dp(10))
             })
@@ -398,8 +412,25 @@ class MainActivity : Activity() {
 
     private fun showAdminOptions(group: WorkGroup) {
         val currentSound = AlertTone.selectedSound(this, group.groupId)
-        val options = arrayOf(tr("Premenovať skupinu", "Переименовать группу"), tr("Zobraziť pripájací kód", "Показать код подключения"), tr("Zmeniť pozývací kód", "Изменить код приглашения"), tr("Odstrániť skupinu", "Удалить группу"), tr("Zvuk signálu: ${AlertTone.soundLabel(this, currentSound)}", "Звук сигнала: ${AlertTone.soundLabel(this, currentSound)}"))
-        AlertDialog.Builder(this).setTitle(group.name).setItems(options) { _, which ->
+        val options = arrayOf(
+            tr("Premenovať skupinu", "Переименовать группу"),
+            tr("Zmeniť pozývací kód", "Изменить код приглашения"),
+            tr("Odstrániť skupinu", "Удалить группу"),
+            tr("Zvuk signálu: ${AlertTone.soundLabel(this, currentSound)}", "Звук сигнала: ${AlertTone.soundLabel(this, currentSound)}")
+        )
+        val titleBar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(20), dp(10), dp(16), dp(8))
+        }
+        titleBar.addView(label(group.name, 20f, Color.WHITE, Gravity.START), LinearLayout.LayoutParams(0, -2, 1f))
+        val codeLabel = label(tr("KÓD: …", "КОД: …"), 12f, Color.rgb(155, 195, 255), Gravity.END).apply {
+            maxLines = 1
+            contentDescription = tr("Pripájací kód skupiny", "Код подключения группы")
+        }
+        titleBar.addView(codeLabel, LinearLayout.LayoutParams(-2, -2))
+
+        val dialog = AlertDialog.Builder(this).setCustomTitle(titleBar).setItems(options) { _, which ->
             when (which) {
                 0 -> {
                     val input = editText(group.name, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
@@ -413,16 +444,7 @@ class MainActivity : Activity() {
                             } else status.text = tr("Názov musí mať 1 až 40 znakov.", "Название должно содержать 1–40 символов.")
                         }.show()
                 }
-                1 -> WorkAlertBackend.getGroupCode(group.groupId) { result ->
-                    runOnUiThread {
-                        result.onSuccess { code ->
-                            AlertDialog.Builder(this).setTitle(tr("Pripájací kód", "Код подключения"))
-                                .setMessage(tr("$code\n\nKód možno používať opakovane, kým ho správca nezmení.", "$code\n\nКод можно использовать повторно, пока администратор его не изменит."))
-                                .setPositiveButton("OK", null).show()
-                        }.onFailure { showError(it) }
-                    }
-                }
-                2 -> confirm(tr("Zmeniť pozývací kód?", "Изменить код приглашения?"), tr("Starý kód prestane platiť. Zobrazí sa nový kód.", "Старый код перестанет работать. Новый код будет показан.")) {
+                1 -> confirm(tr("Zmeniť pozývací kód?", "Изменить код приглашения?"), tr("Starý kód prestane platiť. Zobrazí sa nový kód.", "Старый код перестанет работать. Новый код будет показан.")) {
                     WorkAlertBackend.regenerateGroupCode(group.groupId) { result ->
                         runOnUiThread {
                             result.onSuccess { code ->
@@ -432,8 +454,7 @@ class MainActivity : Activity() {
                         }
                     }
                 }
-                4 -> showSignalSoundPicker(group)
-                3 -> confirm(tr("Odstrániť skupinu „${group.name}“?", "Удалить группу «${group.name}»?"), tr("Všetci členovia budú odpojení a pozývací kód prestane platiť.", "Все участники будут отключены, а код приглашения станет недействительным.")) {
+                2 -> confirm(tr("Odstrániť skupinu „${group.name}“?", "Удалить группу «${group.name}»?"), tr("Všetci členovia budú odpojení a pozývací kód prestane platiť.", "Все участники будут отключены, а код приглашения станет недействительным.")) {
                     WorkAlertBackend.deleteGroup(group.groupId) { result ->
                         runOnUiThread {
                             result.onSuccess { GroupNotifications.cancel(this, group.groupId); refreshGroups() }
@@ -441,10 +462,19 @@ class MainActivity : Activity() {
                         }
                     }
                 }
+                3 -> showSignalSoundPicker(group)
             }
-        }.show()
+        }.create()
+        dialog.setOnShowListener {
+            WorkAlertBackend.getGroupCode(group.groupId) { result ->
+                runOnUiThread {
+                    result.onSuccess { code -> codeLabel.text = tr("KÓD: $code", "КОД: $code") }
+                        .onFailure { codeLabel.text = tr("KÓD: —", "КОД: —") }
+                }
+            }
+        }
+        dialog.show()
     }
-
     private fun confirm(title: String, message: String, action: () -> Unit) {
         AlertDialog.Builder(this).setTitle(title).setMessage(message)
             .setNegativeButton(tr("ZRUŠIŤ", "ОТМЕНА"), null).setPositiveButton(tr("POTVRDIŤ", "ПОДТВЕРДИТЬ")) { _, _ -> action() }.show()
