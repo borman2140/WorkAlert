@@ -38,14 +38,10 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Extract ZIP update
+      - name: Use repository source
         run: |
-          if [ -f "WorkAlert_update.zip" ]; then
-            echo "Extracting WorkAlert update..."
-            unzip -o WorkAlert_update.zip -d .
-          else
-            echo "No ZIP update found. Building current project."
-          fi
+          test -f app/src/main/java/sk/workalert/MainActivity.kt
+          echo "Building the committed WorkAlert sources."
 
       - name: Save updated source files
         run: |
