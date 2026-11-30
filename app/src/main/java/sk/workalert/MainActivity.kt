@@ -286,11 +286,10 @@ class MainActivity : Activity() {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
             }
-            header.addView(makeButton("×", Color.rgb(116, 63, 67)) {
+            header.addView(weightedButton("×", Color.rgb(116, 63, 67), 1f) {
                 GroupNotifications.dismiss(this, group.groupId)
                 status.text = tr("Oznámenie skupiny bolo zatvorené.", "Уведомление группы закрыто.")
             }.apply {
-                layoutParams = LinearLayout.LayoutParams(dp(42), dp(42))
                 contentDescription = tr("Zatvoriť oznámenie", "Закрыть уведомление")
             })
             val titleBlock = LinearLayout(this).apply {
@@ -301,17 +300,22 @@ class MainActivity : Activity() {
             titleBlock.addView(label(if (group.isAdmin) tr("Správca", "Администратор") else tr("Člen", "Участник"), 12f, Color.rgb(169, 183, 194), Gravity.CENTER).apply {
                 setPadding(0, dp(3), 0, 0)
             })
-            header.addView(titleBlock, LinearLayout.LayoutParams(0, -2, 1f))
+            header.addView(titleBlock, LinearLayout.LayoutParams(0, -2, 3f).apply {
+                marginStart = dp(4)
+                marginEnd = dp(4)
+            })
             if (group.isAdmin) {
-                header.addView(makeButton("⋮", Color.rgb(36, 52, 66)) {
+                header.addView(weightedButton("⋮", Color.rgb(36, 52, 66), 1f) {
                     showAdminOptions(group)
                 }.apply {
-                    layoutParams = LinearLayout.LayoutParams(dp(42), dp(42))
                     textSize = 24f
                     contentDescription = tr("Správa skupiny", "Управление группой")
                 })
             } else {
-                header.addView(View(this), LinearLayout.LayoutParams(dp(42), dp(42)))
+                header.addView(View(this), LinearLayout.LayoutParams(0, dp(52), 1f).apply {
+                    marginStart = dp(4)
+                    marginEnd = dp(4)
+                })
             }
             card.addView(header)
             val signalStatus = GroupNotifications.signalStatus(this, group.groupId)
@@ -340,7 +344,7 @@ class MainActivity : Activity() {
             controls.addView(weightedButton(tr("ÁNO", "ДА"), yesColor, 1f) {
                 if (responseEnabled) answerGroupSignal(group, "yes")
             }.apply { isEnabled = responseEnabled })
-            card.addView(controls)
+            card.addView(controls, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
             if (!group.isAdmin) {
                 card.addView(makeButton(tr("OPUSTIŤ SKUPINU", "ПОКИНУТЬ ГРУППУ"), Color.rgb(116, 63, 67)) {
                     confirm(tr("Opustiť skupinu „${group.name}“?", "Покинуть группу «${group.name}»?"), tr("Oznámenie tejto skupiny bude odstránené.", "Уведомление этой группы будет удалено.")) {
