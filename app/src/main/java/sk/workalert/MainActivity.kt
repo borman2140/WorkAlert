@@ -77,13 +77,12 @@ class MainActivity : Activity() {
         val body = TextView(this).apply {
             text = WorkAlertHelp.text(this@MainActivity)
             textSize = 14f
-            setTextColor(Color.rgb(25, 30, 38))
+            setTextColor(Color.WHITE)
             setLineSpacing(dp(3).toFloat(), 1f)
             setPadding(dp(16), dp(8), dp(16), dp(16))
         }
         val scroll = ScrollView(this).apply {
             isFillViewport = false
-            setBackgroundColor(Color.WHITE)
             addView(body)
         }
         val maxHeight = (resources.displayMetrics.heightPixels * 0.72f).toInt()
@@ -186,7 +185,7 @@ class MainActivity : Activity() {
         }.apply {
             textSize = 30f
             contentDescription = tr("Zatvoriť oznámenia všetkých skupín", "Закрыть уведомления всех групп")
-            layoutParams = LinearLayout.LayoutParams(dp(26), dp(52)).apply { marginEnd = dp(6) }
+            layoutParams = LinearLayout.LayoutParams(dp(52), dp(52)).apply { marginEnd = dp(6) }
         }
         groupsPanel.addView(dismissAllButton)
         groupsContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -203,7 +202,7 @@ class MainActivity : Activity() {
         groupsPanel.addView(groupsContainer, LinearLayout.LayoutParams(0, -2, 1f))
         root.addView(groupsPanel, LinearLayout.LayoutParams(-1, -2))
 
-        root.addView(makeButton(tr("TEST ZVUKU", "ТЕСТ ЗВУКА"), Color.rgb(75, 80, 90)) { AlertTone.play(this, currentGroups.firstOrNull()?.groupId) }.apply {
+        root.addView(makeButton(tr("TEST ZVUKU", "ТЕСТ ЗВУКА"), Color.rgb(75, 80, 90)) { AlertTone.play(this) }.apply {
             (layoutParams as LinearLayout.LayoutParams).topMargin = dp(12)
         })
 
@@ -492,6 +491,5 @@ class MainActivity : Activity() {
 
     companion object { private const val REQUEST_NOTIFICATIONS = 1001 }
 }
-
 
 
