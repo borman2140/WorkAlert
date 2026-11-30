@@ -37,36 +37,25 @@ object AlertTone {
     fun soundLabel(context: Context, soundId: String): String {
         val index = SOUND_IDS.indexOf(soundId).coerceAtLeast(0)
         if (soundId.startsWith("morse_")) {
-            val number = soundId.removePrefix("morse_").toIntOrNull()?.coerceIn(1, 10) ?: 1
-            val label = if (number == 10) "Morse 10 (1 + 0)" else "Morse $number"
-            return WorkAlertLanguage.text(context, label, label)
-        }
-        return when (index) {
-            0 -> WorkAlertLanguage.text(context, "3841 Hz — WorkAlert (predvolené)", "3841 Гц — WorkAlert (по умолчанию)")
-            1 -> WorkAlertLanguage.text(context, "Pôvodný zvuk WorkAlert", "Исходный звук WorkAlert")
-            else -> WorkAlertLanguage.text(
-                context, "Pípnutie ${index - 1}", "Сигнал ${index - 1}"
-            )
-        }
-    }
-
-    fun play(context: Context, groupId: String? = null) {
-        val soundId = groupId?.let { selectedSound(context, it) } ?: "custom_3841"
-        playWithVibration(context, soundId)
-    }
-
-    fun playWithVibration(context: Context, soundId: String) {
-        playSound(context, soundId)
-        vibratePattern(context.applicationContext, soundVibration(soundId))
-    }
-
-    fun playSound(context: Context, soundId: String) {
-        if (soundId == "silent") return
-        if (soundId == "workalert_original") {
-            playFourPulses()
+            val number = soundId.removePrefix("morse_").toIntOrNull()?.takeIf { it in 1..10 } ?: return
+            playMorse(context.applicationContext, number)
             return
-        }
-        val resource = when (soundId) {
+        }        val resource = when (soundId) {
+                "morse_1" -> R.raw.workalert_morse_01
+                "morse_2" -> R.raw.workalert_morse_02
+                "morse_3" -> R.raw.workalert_morse_03
+                "morse_4" -> R.raw.workalert_morse_04
+                "morse_5" -> R.raw.workalert_morse_05
+                "morse_6" -> R.raw.workalert_morse_06
+                "morse_7" -> R.raw.workalert_morse_07
+                "morse_8" -> R.raw.workalert_morse_08
+                "morse_9" -> R.raw.workalert_morse_09
+                "morse_10" -> R.raw.workalert_morse_10
+                else -> return
+            }
+            playPcmWav(context.applicationContext, resource)
+            return
+        }        val resource = when (soundId) {
             "custom_3841" -> R.raw.workalert_beep_3841hz
             "beep_01" -> R.raw.workalert_beep_01
             "beep_02" -> R.raw.workalert_beep_02
@@ -110,6 +99,68 @@ object AlertTone {
         }
     }
 
+
+    /** Synthesizes Morse digits as PCM and plays them directly through AudioTrack. */
+    private fun playMorse(context: Context, number: Int) {
+        val code = when (number) {
+            1 -> ".----"; 2 -> "..---"; 3 -> "...--"; 4 -> "....-"; 5 -> "....."
+            6 -> "-...."; 7 -> "--..."; 8 -> "---.."; 9 -> "----."; else -> ".---- -----"
+        }
+        val sampleRate = 44100
+        val dotMs = 80
+        val dashMs = 240
+        val gapMs = 80
+        val digitGapMs = 240
+        val marks = ArrayList<Pair<Boolean, Int>>()
+        val symbols = code.filter { it == '.' || it == '-' }
+        var symbolIndex = 0
+        for (i in code.indices) {
+            val symbol = code[i]
+            if (symbol == ' ') continue
+            marks += true to if (symbol == '.') dotMs else dashMs
+            symbolIndex++
+            if (symbolIndex < symbols.length) {
+                val nextIndex = code.indexOfFirstFrom(i + 1) { it != ' ' }
+                val acrossDigits = nextIndex >= 0 && code.substring(i + 1, nextIndex).contains(' ')
+                marks += false to if (acrossDigits) digitGapMs else gapMs
+            }
+        }
+        val sampleCount = marks.sumOf { it.second } * sampleRate / 1000
+        val samples = ShortArray(sampleCount)
+        var cursor = 0
+        val fadeSamples = sampleRate / 2000
+        for ((tone, durationMs) in marks) {
+            val count = durationMs * sampleRate / 1000
+            if (tone) for (i in 0 until count) {
+                val fade = min(1.0, min((i + 1).toDouble() / fadeSamples, (count - i).toDouble() / fadeSamples))
+                samples[cursor + i] = (sin(2.0 * PI * 1200.0 * i / sampleRate) * 0.95 * fade * Short.MAX_VALUE).toInt().toShort()
+            }
+            cursor += count
+        }
+        Thread({
+            var track: android.media.AudioTrack? = null
+            try {
+                val format = android.media.AudioFormat.Builder().setSampleRate(sampleRate)
+                    .setEncoding(android.media.AudioFormat.ENCODING_PCM_16BIT)
+                    .setChannelMask(android.media.AudioFormat.CHANNEL_OUT_MONO).build()
+                val attributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+                track = android.media.AudioTrack.Builder().setAudioAttributes(attributes)
+                    .setAudioFormat(format).setTransferMode(android.media.AudioTrack.MODE_STATIC)
+                    .setBufferSizeInBytes(samples.size * 2).build()
+                val written = track.write(samples, 0, samples.size)
+                check(written == samples.size) { "Could not queue complete Morse signal" }
+                track.setVolume(1.0f)
+                track.play()
+                while (track.playbackHeadPosition < samples.size && track.playState == android.media.AudioTrack.PLAYSTATE_PLAYING) Thread.sleep(10L)
+            } catch (error: Exception) {
+                Log.e("WorkAlertAudio", "Morse PCM playback failed", error)
+            } finally {
+                try { track?.stop() } catch (_: Exception) { }
+                track?.release()
+            }
+        }, "WorkAlert-Morse-Audio").start()
+    }
     fun vibrateOnly(context: Context) {
         vibratePattern(context.applicationContext, longArrayOf(115, 385, 115, 385, 115, 385, 115))
     }
