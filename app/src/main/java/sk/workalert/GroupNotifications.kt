@@ -33,6 +33,7 @@ object GroupNotifications {
     private const val KEY_STATUS_PREFIX = "signal_status_"
     private const val KEY_REVISION_PREFIX = "signal_revision_"
     private const val KEY_SOUND_PREFIX = "signal_sound_"
+    private const val KEY_HIDDEN_PREFIX = "notification_hidden_"
     private val IDLE_BUTTON_COLOR = Color.rgb(95, 105, 120)
     private val NO_BUTTON_COLOR = Color.rgb(212, 72, 72)
     private val YES_BUTTON_COLOR = Color.rgb(46, 155, 87)
@@ -56,6 +57,7 @@ object GroupNotifications {
     }
 
     fun show(context: Context, group: WorkGroup) {
+        if (preferences(context).getBoolean(KEY_HIDDEN_PREFIX + group.groupId, false)) return
         if (Build.VERSION.SDK_INT >= 33 &&
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return
@@ -163,13 +165,18 @@ object GroupNotifications {
         preferences(context).edit().putStringSet(KEY_GROUP_IDS, current).apply()
     }
 
-    fun updateSignal(context: Context, groupId: String, groupName: String, eventId: String, status: String, revision: Long) {
+    fun updateSignal(context: Context, groupId: String, groupName: String, eventId: String, status: String, revision: Long, soundId: String? = null) {
         if (groupId.isBlank() || eventId.isBlank() || status !in setOf("pending", "yes", "no", "idle")) return
         val prefs = preferences(context)
         val oldEvent = prefs.getString(KEY_EVENT_PREFIX + groupId, null)
         val oldRevision = prefs.getLong(KEY_REVISION_PREFIX + groupId, -1L)
         if (oldEvent == eventId && revision < oldRevision) return
-        prefs.edit()
+        val edit = prefs.edit()
+        if (oldEvent != eventId) edit.remove(KEY_HIDDEN_PREFIX + groupId)
+        if (!soundId.isNullOrBlank() && AlertTone.isKnownSoundId(soundId)) {
+            edit.putString(KEY_SOUND_PREFIX + groupId, soundId)
+        }
+        edit
             .putString(KEY_EVENT_PREFIX + groupId, eventId)
             .putString(KEY_STATUS_PREFIX + groupId, status)
             .putLong(KEY_REVISION_PREFIX + groupId, revision)
@@ -241,6 +248,13 @@ object GroupNotifications {
         prefs.edit().putStringSet(KEY_GROUP_IDS, groups).remove(KEY_ID_PREFIX + groupId).apply()
     }
 
+    /** Hide this group's persistent shade notification until its next new signal arrives. */
+    fun dismiss(context: Context, groupId: String) {
+        preferences(context).edit().putBoolean(KEY_HIDDEN_PREFIX + groupId, true).apply()
+        val id = preferences(context).getInt(KEY_ID_PREFIX + groupId, stableFallbackId(groupId))
+        manager(context).cancel(id)
+    }
+
     private fun notificationId(context: Context, groupId: String): Int {
         val prefs = preferences(context)
         val key = KEY_ID_PREFIX + groupId
@@ -273,4 +287,5 @@ object GroupNotifications {
     private fun manager(context: Context) =
         context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 }
+
 

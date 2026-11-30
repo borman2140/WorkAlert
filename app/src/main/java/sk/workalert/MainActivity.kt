@@ -204,6 +204,13 @@ class MainActivity : Activity() {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
             }
+            controls.addView(weightedButton("×", idleColor, 1f) {
+                GroupNotifications.dismiss(this, group.groupId)
+                status.text = tr("Oznámenie skupiny bolo zatvorené.", "Уведомление группы закрыто.")
+            }.apply {
+                contentDescription = tr("Zatvoriť oznámenie", "Закрыть уведомление")
+                isEnabled = true
+            })
             controls.addView(weightedButton(tr("NIE", "НЕТ"), noColor, 1f) {
                 if (responseEnabled) answerGroupSignal(group, "no")
             }.apply { isEnabled = responseEnabled })
@@ -422,5 +429,6 @@ class MainActivity : Activity() {
 
     companion object { private const val REQUEST_NOTIFICATIONS = 1001 }
 }
+
 
 
