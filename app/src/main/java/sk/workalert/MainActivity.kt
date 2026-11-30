@@ -89,8 +89,6 @@ class MainActivity : Activity() {
                 setLineSpacing(dp(3).toFloat(), 1f)
                 setPadding(dp(16), dp(8), dp(16), dp(16))
             }
-            dialog.findViewById<ScrollView>(android.R.id.scrollView)
-                ?.setBackgroundColor(Color.WHITE)
         }
         dialog.show()
     }
