@@ -11,17 +11,16 @@
     android:background="#202631">
 
     <TextView
-        android:id="@+id/action_stop"
+        android:id="@+id/action_no"
         android:layout_width="56dp"
         android:layout_height="56dp"
-        android:layout_marginEnd="8dp"
-        android:background="@drawable/workalert_button_grey"
+        android:layout_marginEnd="6dp"
+        android:background="#5F6978"
         android:gravity="center"
-        android:text="×"
+        android:text="НЕТ"
         android:textColor="#FFFFFF"
-        android:textSize="34sp"
-        android:fontFamily="sans"
-        android:includeFontPadding="false" />
+        android:textStyle="bold"
+        android:textSize="12sp" />
 
     <TextView
         android:id="@+id/action_signal"
@@ -30,7 +29,7 @@
         android:layout_weight="1"
         android:background="@drawable/workalert_button_red"
         android:gravity="center"
-        android:text="SIGNÁL"
+        android:text="GROUP"
         android:textColor="#FFFFFF"
         android:textSize="19sp"
         android:textStyle="bold"
@@ -43,23 +42,11 @@
         android:layout_width="56dp"
         android:layout_height="56dp"
         android:layout_marginStart="6dp"
-        android:background="#2E9B57"
+        android:background="#5F6978"
         android:gravity="center"
         android:text="ДА"
         android:textColor="#FFFFFF"
         android:textStyle="bold"
-        android:visibility="gone" />
-
-    <TextView
-        android:id="@+id/action_no"
-        android:layout_width="56dp"
-        android:layout_height="56dp"
-        android:layout_marginStart="6dp"
-        android:background="#D44848"
-        android:gravity="center"
-        android:text="НЕТ"
-        android:textColor="#FFFFFF"
-        android:textStyle="bold"
-        android:visibility="gone" />
+        android:textSize="12sp" />
 
 </LinearLayout>
