@@ -153,7 +153,7 @@ class MainActivity : Activity() {
         header.addView(weightedButton("SK / RU / EN", languageColor, 1f) {
             toggleLanguage()
         }.apply {
-            contentDescription = WorkAlertLanguage.languageButtonDescription(this)
+            contentDescription = WorkAlertLanguage.languageButtonDescription(this@MainActivity)
         })
         val titleBlock = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -563,7 +563,8 @@ dialog.setOnShowListener {
                     }
                 }
                 false
-            }            setOnClickListener { action() }
+            }
+            setOnClickListener { action() }
             layoutParams = LinearLayout.LayoutParams(-1, dp(52))
         }
 
