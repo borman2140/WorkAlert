@@ -18,6 +18,11 @@ class AlertActionReceiver : BroadcastReceiver() {
                 }
             }
 
+            GroupNotifications.ACTION_GROUP_DISMISS -> {
+                val groupId = intent.getStringExtra(GroupNotifications.EXTRA_GROUP_ID) ?: return
+                GroupNotifications.cancel(context, groupId)
+            }
+
             WorkAlertNotification.ACTION_SIGNAL -> {
                 AlertTone.vibrateOnly(context)
                 val pendingResult = goAsync()

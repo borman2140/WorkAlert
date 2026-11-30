@@ -33,6 +33,9 @@
         android:text="SIGNÁL"
         android:textColor="#FFFFFF"
         android:textSize="19sp"
-        android:textStyle="bold" />
+        android:textStyle="bold"
+        android:maxLines="1"
+        android:singleLine="true"
+        android:ellipsize="end" />
 
 </LinearLayout>
