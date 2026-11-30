@@ -114,10 +114,10 @@ object GroupNotifications {
             view.setOnClickPendingIntent(R.id.action_yes, answerPendingIntent("yes"))
         }
 
-        val compactView = RemoteViews(context.packageName, R.layout.notification_workalert).apply {
+        val compactView = RemoteViews(context.packageName, R.layout.notification_group_workalert).apply {
             configureButtons(this)
         }
-        val expandedView = RemoteViews(context.packageName, R.layout.notification_workalert_expanded).apply {
+        val expandedView = RemoteViews(context.packageName, R.layout.notification_group_workalert_expanded).apply {
             configureButtons(this)
         }
         val largeIcon = BitmapFactory.decodeResource(
