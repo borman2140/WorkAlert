@@ -21,7 +21,9 @@ import android.util.Log
 class MainActivity : Activity() {
     private lateinit var root: LinearLayout
     private lateinit var status: TextView
+    private lateinit var groupsPanel: LinearLayout
     private lateinit var groupsContainer: LinearLayout
+    private lateinit var dismissAllButton: TextView
     private var currentGroups: List<WorkGroup> = emptyList()
     private var stateReceiverRegistered = false
     private val groupStateReceiver = object : android.content.BroadcastReceiver() {
@@ -65,20 +67,30 @@ class MainActivity : Activity() {
 
     private fun tr(slovak: String, russian: String) = WorkAlertLanguage.text(this, slovak, russian)
 
-    private fun languageButtonLabel() = if (WorkAlertLanguage.isRussian(this)) "Язык: Русский" else "Jazyk: Slovenčina"
+    private fun toggleLanguage() {
+        WorkAlertLanguage.set(this, if (WorkAlertLanguage.isRussian(this)) "sk" else "ru")
+        buildScreen()
+        refreshGroups()
+    }
 
-    private fun showLanguageDialog() {
-        val options = arrayOf("Slovenčina", "Русский")
-        val selected = if (WorkAlertLanguage.isRussian(this)) 1 else 0
+    private fun showHelpDialog() {
+        val body = TextView(this).apply {
+            text = WorkAlertHelp.text(this@MainActivity)
+            textSize = 14f
+            setTextColor(Color.WHITE)
+            setLineSpacing(dp(3).toFloat(), 1f)
+            setPadding(dp(16), dp(8), dp(16), dp(16))
+        }
+        val scroll = ScrollView(this).apply {
+            isFillViewport = false
+            addView(body)
+        }
+        val maxHeight = (resources.displayMetrics.heightPixels * 0.72f).toInt()
+        scroll.layoutParams = LinearLayout.LayoutParams(-1, maxHeight)
         AlertDialog.Builder(this)
-            .setTitle(tr("Vyberte jazyk", "Выберите язык"))
-            .setSingleChoiceItems(options, selected) { dialog, which ->
-                WorkAlertLanguage.set(this, if (which == 1) "ru" else "sk")
-                dialog.dismiss()
-                buildScreen()
-                refreshGroups()
-            }
-            .setNegativeButton(tr("ZRUŠIŤ", "ОТМЕНА"), null)
+            .setTitle(tr("WorkAlert — pomocník", "WorkAlert — справка"))
+            .setView(scroll)
+            .setPositiveButton("OK", null)
             .show()
     }
 
@@ -129,7 +141,26 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.rgb(18, 22, 29))
         }
 
-        root.addView(label("WorkAlert 2.1", 27f, Color.WHITE, Gravity.CENTER))
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val languageColor = if (WorkAlertLanguage.isRussian(this)) Color.rgb(0, 145, 75) else Color.rgb(0, 125, 190)
+        header.addView(weightedButton("SK / RU", languageColor, 1f) {
+            toggleLanguage()
+        }.apply {
+            contentDescription = tr("Jazyk Slovenčina. Ťuknutím zmeniť na ruštinu.", "Язык русский. Нажмите, чтобы переключить на словацкий.")
+        })
+        header.addView(label("WorkAlert 2.1", 22f, Color.WHITE, Gravity.CENTER).apply {
+            layoutParams = LinearLayout.LayoutParams(0, dp(52), 3f)
+        })
+        header.addView(weightedButton("?", Color.rgb(55, 65, 80), 1f) {
+            showHelpDialog()
+        }.apply {
+            contentDescription = tr("Pomocník", "Справка")
+            textSize = 20f
+        })
+        root.addView(header)
         status = label(tr("Pripájam sa k serveru…", "Подключение к серверу…"), 14f, Color.LTGRAY, Gravity.CENTER)
         status.setPadding(0, dp(8), 0, dp(14))
         root.addView(status)
@@ -141,15 +172,35 @@ class MainActivity : Activity() {
             layoutParams = p
         })
 
-        root.addView(makeButton(languageButtonLabel(), Color.rgb(55, 65, 80)) { showLanguageDialog() }.apply {
-            (layoutParams as LinearLayout.LayoutParams).topMargin = dp(10)
-        })
-
         root.addView(label(tr("MOJE SKUPINY", "МОИ ГРУППЫ"), 16f, Color.WHITE, Gravity.START).apply {
             setPadding(0, dp(22), 0, dp(8))
         })
+        groupsPanel = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.TOP
+        }
+        dismissAllButton = makeButton("×", Color.rgb(75, 80, 90)) {
+            currentGroups.forEach { group -> GroupNotifications.dismiss(this, group.groupId) }
+            status.text = tr("Oznámenia všetkých skupín boli zatvorené.", "Уведомления всех групп закрыты.")
+        }.apply {
+            textSize = 30f
+            contentDescription = tr("Zatvoriť oznámenia všetkých skupín", "Закрыть уведомления всех групп")
+            layoutParams = LinearLayout.LayoutParams(dp(52), dp(52)).apply { marginEnd = dp(6) }
+        }
+        groupsPanel.addView(dismissAllButton)
         groupsContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        root.addView(groupsContainer, LinearLayout.LayoutParams(-1, -2))
+        groupsContainer.addOnLayoutChangeListener { _, _, top, _, bottom, _, _, _, _ ->
+            if (dismissAllButton.visibility == android.view.View.VISIBLE) {
+                val params = dismissAllButton.layoutParams as LinearLayout.LayoutParams
+                val targetHeight = bottom - top
+                if (targetHeight > 0 && params.height != targetHeight) {
+                    params.height = targetHeight
+                    dismissAllButton.layoutParams = params
+                }
+            }
+        }
+        groupsPanel.addView(groupsContainer, LinearLayout.LayoutParams(0, -2, 1f))
+        root.addView(groupsPanel, LinearLayout.LayoutParams(-1, -2))
 
         root.addView(makeButton(tr("TEST ZVUKU", "ТЕСТ ЗВУКА"), Color.rgb(75, 80, 90)) { AlertTone.play(this) }.apply {
             (layoutParams as LinearLayout.LayoutParams).topMargin = dp(12)
@@ -178,9 +229,11 @@ class MainActivity : Activity() {
     private fun renderGroups(groups: List<WorkGroup>) {
         groupsContainer.removeAllViews()
         if (groups.isEmpty()) {
+            dismissAllButton.visibility = android.view.View.GONE
             groupsContainer.addView(label(tr("Zatiaľ tu nie sú žiadne skupiny.", "Пока нет групп."), 14f, Color.LTGRAY, Gravity.CENTER))
             return
         }
+        dismissAllButton.visibility = android.view.View.VISIBLE
         groups.forEach { group ->
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -245,6 +298,15 @@ class MainActivity : Activity() {
                 }.apply { (layoutParams as LinearLayout.LayoutParams).topMargin = dp(8) })
             }
             groupsContainer.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
+        }
+        groupsContainer.post {
+            if (!::dismissAllButton.isInitialized || !::groupsContainer.isInitialized || groups.isEmpty()) return@post
+            val params = dismissAllButton.layoutParams as LinearLayout.LayoutParams
+            val targetHeight = groupsContainer.height
+            if (targetHeight > 0 && params.height != targetHeight) {
+                params.height = targetHeight
+                dismissAllButton.layoutParams = params
+            }
         }
     }
 
