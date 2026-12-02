@@ -297,10 +297,10 @@ class MainActivity : Activity() {
         }
         disableAllButton.visibility = View.VISIBLE
         enableAllButton.visibility = View.VISIBLE
-        val anyEnabled = groups.any { GroupNotifications.isEnabled(this, it.groupId) }
-        val anyDisabled = groups.any { !GroupNotifications.isEnabled(this, it.groupId) }
-        styleNotificationToggle(disableAllButton, anyEnabled, false)
-        styleNotificationToggle(enableAllButton, anyDisabled, true)
+        val allEnabled = groups.all { GroupNotifications.isEnabled(this, it.groupId) }
+        val allDisabled = groups.none { GroupNotifications.isEnabled(this, it.groupId) }
+        styleNotificationToggle(disableAllButton, allDisabled, false)
+        styleNotificationToggle(enableAllButton, allEnabled, true)
         groups.forEachIndexed { index, group ->
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -667,6 +667,7 @@ dialog.setOnShowListener {
         private const val KEY_ALARM_VOLUME_ORIGINAL = "alarm_volume_original"
     }
 }
+
 
 
 
