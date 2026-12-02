@@ -103,6 +103,17 @@ class MainActivity : Activity() {
         super.onStop()
     }
 
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (::groupsContainer.isInitialized) refreshGroups()
+    }
+
+    private fun consumePendingMessageIntent() {
+        val groupId = intent?.getStringExtra(GroupNotifications.EXTRA_OPEN_MESSAGE_GROUP) ?: return
+        intent.removeExtra(GroupNotifications.EXTRA_OPEN_MESSAGE_GROUP)
+        currentGroups.firstOrNull { it.groupId == groupId && it.cardType == "message" }?.let { showMessageComposer(it) }
+    }
     override fun onResume() {
         super.onResume()
         if (::groupsContainer.isInitialized) refreshGroups()
@@ -370,6 +381,7 @@ class MainActivity : Activity() {
                     currentGroups = groups
                     GroupNotifications.sync(this, groups)
                     renderGroups(groups)
+                    consumePendingMessageIntent()
                 }.onFailure {
                     status.text = tr("Nepodarilo sa načítať skupiny.", "Не удалось загрузить группы.")
                     showError(it)
@@ -635,9 +647,11 @@ class MainActivity : Activity() {
         controls.addView(fixedActionButton(tr("NIE", "НЕТ"), noColor) {
             if (responseEnabled) answerGroupSignal(group, "no")
         }.apply { isEnabled = responseEnabled })
-        controls.addView(weightedButton(group.name.uppercase(), signalColor, 1f) {
+        val messageText = if (group.cardType == "message" && responseEnabled) GroupNotifications.currentMessage(this, group.groupId) else null
+        val centralLabel = messageText?.takeIf { it.isNotBlank() } ?: group.name.uppercase()
+        controls.addView(weightedButton(centralLabel, signalColor, 1f) {
             handleSignalButtonTap(group)
-        })
+        }.apply { isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.END; textSize = if (messageText != null && messageText.length > 18) 12f else 14f })
         controls.addView(fixedActionButton(tr("ÁNO", "ДА"), yesColor) {
             if (responseEnabled) answerGroupSignal(group, "yes")
         }.apply { isEnabled = responseEnabled })
@@ -1168,6 +1182,10 @@ class MainActivity : Activity() {
     private fun handleSignalButtonTap(group: WorkGroup) {
         val isActive = GroupNotifications.signalStatus(this, group.groupId) in setOf("pending", "yes", "no")
         val activeEventId = GroupNotifications.currentEventId(this, group.groupId)
+        if (group.cardType == "message" && (!isActive || activeEventId.isNullOrBlank())) {
+            showMessageComposer(group)
+            return
+        }
         if (!isActive || activeEventId.isNullOrBlank()) {
             sendGroupSignal(group)
             return
@@ -1185,28 +1203,49 @@ class MainActivity : Activity() {
         val task = Runnable {
             if (pendingSignalTaps[group.groupId] !== tap) return@Runnable
             pendingSignalTaps.remove(group.groupId)
-            sendGroupSignal(group)
+            if (group.cardType == "message") showMessageComposer(group) else sendGroupSignal(group)
         }
         tap = PendingSignalTap(activeEventId, task)
         pendingSignalTaps[group.groupId] = tap
         signalTapHandler.postDelayed(task, ViewConfiguration.getDoubleTapTimeout().toLong())
     }
 
-    private fun sendGroupSignal(group: WorkGroup) {
+    private fun showMessageComposer(group: WorkGroup) {
+        val input = editText(tr("Krátka správa", "Короткое сообщение", "Short message"), InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT)
+        input.filters = arrayOf(android.text.InputFilter.LengthFilter(100))
+        val dialog = AlertDialog.Builder(this).setTitle(tr("Správa pre skupinu „${group.name}“", "Сообщение для группы «${group.name}»", "Message for group “${group.name}”"))
+            .setView(dialogInputView(input))
+            .setNegativeButton(tr("ZRUŠIŤ", "ОТМЕНА", "CANCEL"), null)
+            .setPositiveButton(tr("ODOSLAŤ", "ОТПРАВИТЬ", "SEND"), null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val message = input.text.toString().trim()
+                if (message.isBlank()) {
+                    input.error = tr("Zadajte správu", "Введите сообщение", "Enter a message")
+                    return@setOnClickListener
+                }
+                dialog.dismiss()
+                sendGroupSignal(group, message)
+            }
+        }
+        dialog.show()
+    }
+    private fun sendGroupSignal(group: WorkGroup, message: String? = null) {
         if (!GroupNotifications.isEnabled(this, group.groupId)) {
             GroupNotifications.setEnabled(this, group.groupId, true, group.name)
             renderGroups(currentGroups)
         }
-        AlertTone.vibrateOnly(this)
-        status.text = tr("Odosielam signál: ${group.name}…", "Отправляю сигнал: ${group.name}…")
-        WorkAlertBackend.sendGroupSignal(group.groupId) { result ->
+        if (message != null) AlertTone.playWithVibration(this, AlertTone.selectedSound(this, group.groupId)) else AlertTone.vibrateOnly(this)
+        status.text = if (message == null) tr("Odosielam signál: ${group.name}…", "Отправляю сигнал: ${group.name}…") else tr("Odosielam správu…", "Отправляю сообщение…", "Sending message…")
+        WorkAlertBackend.sendGroupSignal(group.groupId, message) { result ->
             runOnUiThread {
-                result.onSuccess { status.text = tr("Signál bol odoslaný skupine „${group.name}“.", "Сигнал отправлен группе «${group.name}».") }
-                    .onFailure { showError(it) }
+                result.onSuccess {
+                    status.text = if (message == null) tr("Signál bol odoslaný skupine „${group.name}“.", "Сигнал отправлен группе «${group.name}».") else tr("Správa bola odoslaná skupine „${group.name}“.", "Сообщение отправлено группе «${group.name}».", "Message sent to group “${group.name}”.")
+                }.onFailure { showError(it) }
             }
         }
     }
-
     private fun clearGroupSignal(group: WorkGroup, eventId: String) {
         status.text = tr("Ruším signál skupiny „${group.name}“…", "Сбрасываю сигнал группы «${group.name}»…")
         GroupNotifications.clearSignal(this, group.groupId, group.name, eventId) { result ->
@@ -1218,37 +1257,49 @@ class MainActivity : Activity() {
     }
 
     private fun showCreateGroupDialog() {
-        val destinationFolderId = activeFolderId
-        val input = editText(tr("Názov skupiny", "Название группы"), InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
-        AlertDialog.Builder(this).setTitle(tr("Nová skupina", "Новая группа")).setView(dialogInputView(input))
-            .setNegativeButton(tr("ZRUŠIŤ", "ОТМЕНА"), null)
-            .setPositiveButton(tr("VYTVORIŤ", "СОЗДАТЬ"), null)
-            .create().also { dialog ->
-                dialog.setOnShowListener {
-                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                        val name = input.text.toString().trim()
-                        if (name.isBlank() || name.length > 40) {
-                            input.error = tr("Zadajte názov s dĺžkou najviac 40 znakov", "Введите название до 40 символов")
-                            return@setOnClickListener
-                        }
-                        dialog.dismiss()
-                        status.text = tr("Vytváram skupinu…", "Создаю группу…")
-                        WorkAlertBackend.createGroup(name) { result ->
-                            runOnUiThread {
-                                result.onSuccess { (group, code) ->
-                                    WorkAlertFolders.moveGroup(this, group.groupId, destinationFolderId)
-                                    AlertDialog.Builder(this).setTitle(tr("Skupina bola vytvorená", "Группа создана"))
-                                        .setMessage(tr("Skupina: ${group.name}\nPozývací kód: $code\n\nKód môžeš používať opakovane, kým ho správca nezmení.", "Группа: ${group.name}\nКод приглашения: $code\n\nСохрани код. Его можно использовать повторно, пока администратор его не изменит."))
-                                        .setPositiveButton("OK") { _, _ -> refreshGroups() }.show()
-                                }.onFailure { showError(it) }
-                            }
-                        }
-                    }
-                }
-                dialog.show()
-            }
+        val types = arrayOf(
+            tr("Karta signálu", "Карточка сигнала", "Signal card"),
+            tr("Karta správy", "Карточка сообщения", "Message card")
+        )
+        AlertDialog.Builder(this).setTitle(tr("Vyberte typ karty", "Выберите тип карточки", "Choose card type"))
+            .setItems(types) { _, selected -> showCreateGroupNameDialog(if (selected == 1) "message" else "signal") }
+            .setNegativeButton(tr("ZRUŠIŤ", "ОТМЕНА", "CANCEL"), null)
+            .show()
     }
 
+    private fun showCreateGroupNameDialog(cardType: String) {
+        val destinationFolderId = activeFolderId
+        val input = editText(tr("Názov skupiny", "Название группы", "Group name"), InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(if (cardType == "message") tr("Nová karta správy", "Новая карточка сообщения", "New message card") else tr("Nová karta signálu", "Новая карточка сигнала", "New signal card"))
+            .setView(dialogInputView(input))
+            .setNegativeButton(tr("ZRUŠIŤ", "ОТМЕНА", "CANCEL"), null)
+            .setPositiveButton(tr("VYTVORIŤ", "СОЗДАТЬ", "CREATE"), null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val name = input.text.toString().trim()
+                if (name.isBlank() || name.length > 40) {
+                    input.error = tr("Zadajte názov s dĺžkou najviac 40 znakov", "Введите название до 40 символов", "Enter a name up to 40 characters")
+                    return@setOnClickListener
+                }
+                dialog.dismiss()
+                status.text = tr("Vytváram skupinu…", "Создаю группу…", "Creating group…")
+                WorkAlertBackend.createGroup(name, cardType) { result ->
+                    runOnUiThread {
+                        result.onSuccess { (group, code) ->
+                            WorkAlertFolders.moveGroup(this, group.groupId, destinationFolderId)
+                            val typeLabel = if (cardType == "message") tr("Karta správy", "Карточка сообщения", "Message card") else tr("Karta signálu", "Карточка сигнала", "Signal card")
+                            AlertDialog.Builder(this).setTitle(tr("Skupina bola vytvorená", "Группа создана", "Group created"))
+                                .setMessage(tr("$typeLabel: ${group.name}\nPozývací kód: $code\n\nKód môžeš používať opakovane, kým ho správca nezmení.", "$typeLabel: ${group.name}\nКод приглашения: $code\n\nСохрани код. Его можно использовать повторно, пока администратор его не изменит.", "$typeLabel: ${group.name}\nJoin code: $code\n\nSave this code. It can be reused until the administrator changes it."))
+                                .setPositiveButton("OK") { _, _ -> refreshGroups() }.show()
+                        }.onFailure { showError(it) }
+                    }
+                }
+            }
+        }
+        dialog.show()
+    }
     private fun showJoinDialog() {
         val input = editText(tr("4 číslice", "4 цифры"), InputType.TYPE_CLASS_NUMBER)
         AlertDialog.Builder(this).setTitle(tr("Vstúpiť do skupiny", "Вступить в группу")).setView(dialogInputView(input))
