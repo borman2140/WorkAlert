@@ -431,8 +431,8 @@ class MainActivity : Activity() {
         val visibleGroups = WorkAlertFolders.groupsDirectlyIn(this, activeFolderId, groups)
         val itemCount = folders.size + visibleGroups.size
         if (itemCount == 0) {
-            disableAllButton.visibility = View.GONE
-            enableAllButton.visibility = View.GONE
+            disableAllButton.visibility = View.INVISIBLE
+            enableAllButton.visibility = View.INVISIBLE
             val emptyMessage = if (activeFolderId == null) {
                 tr("Zatiaľ tu nie sú žiadne skupiny ani priečinky.", "Пока нет групп и папок.", "There are no groups or folders yet.")
             } else {
@@ -443,8 +443,9 @@ class MainActivity : Activity() {
         }
         val scopedGroups = groupsInCurrentScope(groups)
         val showGlobalControls = scopedGroups.isNotEmpty()
-        disableAllButton.visibility = if (showGlobalControls) View.VISIBLE else View.GONE
-        enableAllButton.visibility = if (showGlobalControls) View.VISIBLE else View.GONE
+        val showSideControls = showGlobalControls && itemCount > 1
+        disableAllButton.visibility = if (showSideControls) View.VISIBLE else View.INVISIBLE
+        enableAllButton.visibility = if (showSideControls) View.VISIBLE else View.INVISIBLE
         if (showGlobalControls) {
             val allEnabled = scopedGroups.all { GroupNotifications.isEnabled(this, it.groupId) }
             val allDisabled = scopedGroups.none { GroupNotifications.isEnabled(this, it.groupId) }
