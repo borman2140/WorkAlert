@@ -31,7 +31,7 @@ Každý člen môže odpoveď zmeniť. Opätovným stlačením aktívnej odpoved
 
 6. Zapnutie a vypnutie oznámení skupín
 Každá skupina má samostatné trvalé oznámenie. Oznámenie obsahuje tlačidlá NIE, názov skupiny a ÁNO a môže zostať zobrazené aj po zatvorení aplikácie.
-Na karte skupiny je × vľavo hore a + vpravo hore. Keď sú oznámenia skupiny zapnuté, + je jemne zeleno zvýraznený. Stlačením × vypnete oznámenie aj budúce upozornenia, zvuk a vibrácie tejto skupiny iba na tomto telefóne. × sa zvýrazní načerveno. Stlačením + upozornenia skupiny znovu zapnete; zobrazí sa aj jej aktuálny stav. Vzhľad tlačidiel ukazuje, či je skupina zapnutá. Členstvo v skupine sa tým nemení.
+Na karte skupiny je × vľavo hore a + vpravo hore. Keď sú oznámenia skupiny zapnuté, + je jemne zeleno zvýraznený. Stlačením × vypnete oznámenie aj budúce upozornenia, zvuk a vibrácie tejto skupiny iba na tomto telefóne. × sa zvýrazní načerveno. Stlačením + upozornenia skupiny znovu zapnete; zobrazí sa aj jej aktuálny stav. Vzhľad tlačidiel ukazuje, či je skupina zapnutá. Členstvo v skupine sa tým nemení. Karta priečinka má tiež × a +: ovládajú oznámenia všetkých skupín v priečinku aj v jeho podpriečinkoch. Tlačidlo × sa zvýrazní, keď sú všetky tieto skupiny vypnuté; + sa zvýrazní, keď sú všetky zapnuté. Pri zmiešanom stave nie je zvýraznené ani jedno.
 Úzke vysoké tlačidlo × naľavo od zoznamu vypne oznámenia všetkých skupín. Zelené + napravo ich všetky zapne. Obe tlačidlá kopírujú výšku zoznamu kariet. Tieto voľby platia len pre tento telefón.
 Tlačidlo ZATVORIŤ VŠETKO naspodku vypne oznámenia, obnoví pôvodnú hlasitosť budíka a zatvorí aplikáciu. Členstvo v skupinách zostane zachované.
 
@@ -81,7 +81,7 @@ WorkAlert помогает быстро позвать коллег в груп�
 
 6. Включение и отключение уведомлений групп
 У каждой группы своё постоянное уведомление с кнопками «НЕТ», названием группы и «ДА». Оно может оставаться в панели уведомлений после закрытия приложения.
-На карточке группы есть × слева вверху и + справа вверху. Когда уведомления группы включены, «+» слегка подсвечен зелёным. Нажатие «×» отключает уведомление и будущие сигналы, звук и вибрацию этой группы только на этом телефоне; «×» подсвечивается красным. Нажатие «+» снова включает уведомления и показывает актуальное состояние группы. Подсветка показывает, включены ли уведомления. Членство в группе не меняется.
+На карточке группы есть × слева вверху и + справа вверху. Когда уведомления группы включены, «+» слегка подсвечен зелёным. Нажатие «×» отключает уведомление и будущие сигналы, звук и вибрацию этой группы только на этом телефоне; «×» подсвечивается красным. Нажатие «+» снова включает уведомления и показывает актуальное состояние группы. Подсветка показывает, включены ли уведомления. Членство в группе не меняется. У папки тоже есть × и +: они отключают или включают уведомления всех групп в этой папке и её вложенных папках. Крестик подсвечивается, когда выключены все эти группы, плюс — когда включены все; при смешанном состоянии не подсвечивается ни одна кнопка.
 Узкая высокая кнопка × слева от списка отключает уведомления всех групп. Зелёная кнопка + справа включает их для всех групп. Высота обеих кнопок соответствует списку карточек. Эти настройки действуют только на этом телефоне.
 Кнопка ЗАКРЫТЬ ВСЁ внизу отключает уведомления, возвращает исходную громкость будильника и закрывает приложение. Вы останетесь участником групп.
 
@@ -131,7 +131,7 @@ Any member can change a response. Tapping the active answer again clears it: bot
 
 6. Enabling and disabling group notifications
 Each group has its own persistent notification with NO, the group name, and YES controls. It can remain in the notification shade after the app is closed.
-Each group card has × at the upper left and + at the upper right. When the group’s notifications are enabled, + has a subtle green highlight. Tapping × disables that group’s notification and future alerts, sound and vibration on this phone; × receives a subtle red highlight. Tapping + enables notifications again and shows the group’s current state. The highlights indicate whether notifications are enabled. Your group membership is unchanged.
+Each group card has × at the upper left and + at the upper right. When the group’s notifications are enabled, + has a subtle green highlight. Tapping × disables that group’s notification and future alerts, sound and vibration on this phone; × receives a subtle red highlight. Tapping + enables notifications again and shows the group’s current state. The highlights indicate whether notifications are enabled. Your group membership is unchanged. Folder cards also have × and + controls for all groups inside that folder, including nested folders. × is highlighted when every contained group is disabled; + is highlighted when every contained group is enabled. Neither is highlighted when the state is mixed.
 The narrow tall × on the left of the group list disables notifications for every group. The green + on the right enables them all. Both controls follow the height of the group cards. These settings apply only to this phone.
 The CLOSE ALL button at the bottom disables notifications, restores the original alarm volume and closes the app. You remain a member of your groups.
 
