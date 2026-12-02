@@ -708,6 +708,7 @@ class MainActivity : Activity() {
         content.addView(breadcrumbScroll, LinearLayout.LayoutParams(-1, dp(40)))
 
         val folderRows = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val expandedFolderIds = mutableSetOf<String>()
         val folderScroll = ScrollView(this).apply {
             isFillViewport = false
             addView(folderRows)
@@ -732,32 +733,58 @@ class MainActivity : Activity() {
         }.apply { textSize = 12f }
         content.addView(createFolderButton, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(8) })
 
+        fun addFolderRows(parentId: String?, depth: Int) {
+            WorkAlertFolders.children(this, parentId).forEach { folder ->
+                val children = WorkAlertFolders.children(this, folder.id)
+                val isExpanded = folder.id in expandedFolderIds
+                val isSelected = pickerFolderId == folder.id
+                val marker = when {
+                    children.isEmpty() -> "  "
+                    isExpanded -> "▾"
+                    else -> "▸"
+                }
+                folderRows.addView(makeButton("$marker  📁  ${folder.name}", Color.rgb(36, 52, 66)) {
+                    val wasSelected = pickerFolderId == folder.id
+                    pickerFolderId = folder.id
+                    if (children.isNotEmpty()) {
+                        if (wasSelected && isExpanded) expandedFolderIds.remove(folder.id)
+                        else expandedFolderIds.add(folder.id)
+                    }
+                    refreshPicker()
+                }.apply {
+                    gravity = Gravity.CENTER_VERTICAL or Gravity.START
+                    setPadding(dp(14), dp(6), dp(12), dp(6))
+                    setTextColor(if (isSelected) Color.rgb(99, 214, 155) else Color.rgb(242, 245, 247))
+                    background = GradientDrawable().apply {
+                        setColor(if (isSelected) Color.rgb(43, 69, 66) else Color.rgb(36, 52, 66))
+                        setStroke(dp(1), if (isSelected) Color.rgb(99, 214, 155) else Color.rgb(64, 84, 99))
+                        cornerRadius = dp(13).toFloat()
+                    }
+                }, LinearLayout.LayoutParams(-1, dp(52)).apply {
+                    marginStart = dp(depth * 18)
+                    bottomMargin = dp(8)
+                })
+                if (isExpanded) addFolderRows(folder.id, depth + 1)
+            }
+        }
+
         fun refreshPicker() {
             if (WorkAlertFolders.find(this, pickerFolderId) == null) pickerFolderId = null
             breadcrumb.text = folderBreadcrumb(pickerFolderId) { destination ->
                 pickerFolderId = destination
+                WorkAlertFolders.path(this, destination).forEach { expandedFolderIds.add(it.id) }
                 refreshPicker()
             }
             breadcrumb.movementMethod = android.text.method.LinkMovementMethod.getInstance()
             folderRows.removeAllViews()
-            val children = WorkAlertFolders.children(this, pickerFolderId)
-            if (children.isEmpty()) {
+            addFolderRows(null, 0)
+            if (WorkAlertFolders.children(this, null).isEmpty()) {
                 folderRows.addView(label(
-                    tr("V tomto mieste nie sú podpriečinky.", "Здесь нет вложенных папок.", "There are no subfolders here."),
+                    tr("Zatiaľ tu nie sú žiadne priečinky.", "Пока нет папок.", "There are no folders yet."),
                     13f,
                     Color.rgb(169, 183, 194),
                     Gravity.CENTER
                 ).apply { setPadding(dp(8), dp(14), dp(8), dp(14)) })
-            } else {
-                children.forEach { folder ->
-                    folderRows.addView(makeButton("📁  ${folder.name}   ›", Color.rgb(36, 52, 66)) {
-                        pickerFolderId = folder.id
-                        refreshPicker()
-                    }.apply {
-                        gravity = Gravity.CENTER_VERTICAL or Gravity.START
-                        setPadding(dp(16), dp(6), dp(12), dp(6))
-                    }, LinearLayout.LayoutParams(-1, dp(52)).apply { bottomMargin = dp(8) })
-                }
             }
             moveHereButton.text = if (pickerFolderId == null) {
                 tr("PRESUNÚŤ NA HLAVNÚ OBRAZOVKU", "ПЕРЕМЕСТИТЬ НА ГЛАВНЫЙ ЭКРАН", "MOVE TO MAIN SCREEN")

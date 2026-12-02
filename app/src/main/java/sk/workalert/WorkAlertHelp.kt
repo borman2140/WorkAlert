@@ -41,6 +41,7 @@ Správca môže v ponuke SPRÁVA SKUPINY vybrať zvuk signálu pre svoju skupinu
 
 8. Správa skupiny a odchod
 Všetky karty majú dole tlačidlo SPRÁVA SKUPINY. Správca môže skupinu premenovať, zmeniť kód, vybrať zvuk alebo ju odstrániť. Správca aj člen môžu skupinu presunúť do iného priečinka. Člen môže v tomto menu aj opustiť skupinu. Presun mení len vaše miestne usporiadanie; opustenie skupiny odpojí vás od nej.
+V ponuke presunu sa priečinky zobrazujú ako strom: ťuknutím vyberiete priečinok a rozbalíte jeho podpriečinky. Vybraný priečinok je zvýraznený; vytvorenie priečinka ho vytvorí v aktuálne vybranom umiestnení.
 
 9. Riešenie problémov
 • Ak sa oznámenia nezobrazujú, najprv skontrolujte zvýraznenie + na karte a potom povoľte oznámenia WorkAlert v nastaveniach Androidu.
@@ -92,6 +93,7 @@ WorkAlert помогает быстро позвать коллег в груп�
 
 8. Управление группой и выход
 На каждой карточке внизу есть кнопка УПРАВЛЕНИЕ ГРУППОЙ. Администратор может переименовать группу, сменить код, выбрать звук или удалить её. Администратор и участник могут переместить группу в папку. Участник также может покинуть группу из этого меню. Перемещение меняет только порядок на вашем телефоне; выход отключает вас от группы.
+В окне перемещения папки показаны в виде дерева: нажмите на папку, чтобы выбрать её и раскрыть вложенные папки. Выбранная папка подсвечивается; новая папка создаётся внутри выбранного расположения.
 
 9. Если что-то не работает
 • Если уведомления не появляются, проверьте, подсвечена ли «+» на карточке, затем разрешите уведомления WorkAlert в настройках Android.
@@ -143,6 +145,7 @@ An administrator chooses the group signal sound from GROUP MANAGEMENT. The defau
 
 8. Group management and leaving
 Every card has GROUP MANAGEMENT at the bottom. Administrators can rename or delete a group, change its joining code, or choose its signal sound. Both administrators and members can move the group to a folder. A member can also leave the group from this menu. Moving changes only the local organization; leaving disconnects you from the group.
+The move dialog shows folders as a tree: tap a folder to select it and expand its subfolders. The selected folder is highlighted, and a new folder is created inside the selected location.
 
 9. Troubleshooting
 • If notifications are missing, check whether + is highlighted on the card, then allow WorkAlert notifications in Android settings.
