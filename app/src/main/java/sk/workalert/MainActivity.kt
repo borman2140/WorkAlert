@@ -734,6 +734,7 @@ class MainActivity : Activity() {
         }.apply { textSize = 12f }
         content.addView(createFolderButton, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(8) })
 
+        lateinit var refreshPicker: () -> Unit
         fun addFolderRows(parentId: String?, depth: Int) {
             WorkAlertFolders.children(this, parentId).forEach { folder ->
                 val children = WorkAlertFolders.children(this, folder.id)
@@ -769,7 +770,7 @@ class MainActivity : Activity() {
             }
         }
 
-        fun refreshPicker() {
+        refreshPicker = {
             if (WorkAlertFolders.find(this, pickerFolderId) == null) pickerFolderId = null
             breadcrumb.text = folderBreadcrumb(pickerFolderId) { destination ->
                 pickerFolderId = destination
