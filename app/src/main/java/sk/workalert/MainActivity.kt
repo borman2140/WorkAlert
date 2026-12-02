@@ -545,7 +545,10 @@ class MainActivity : Activity() {
                 marginEnd = dp(4)
             }
         })
-        card.addView(header)
+        card.addView(header, LinearLayout.LayoutParams(-1, dp(52)).apply {
+            marginStart = -dp(4)
+            marginEnd = -dp(4)
+        })
         card.setOnClickListener {
             activeFolderId = folder.id
             renderGroups(currentGroups)
@@ -594,7 +597,10 @@ class MainActivity : Activity() {
                 marginEnd = dp(4)
             }
         })
-        card.addView(header)
+        card.addView(header, LinearLayout.LayoutParams(-1, dp(52)).apply {
+            marginStart = -dp(4)
+            marginEnd = -dp(4)
+        })
         val signalStatus = GroupNotifications.signalStatus(this, group.groupId)
         val responseEnabled = signalStatus in setOf("pending", "yes", "no")
         val idleColor = Color.rgb(36, 52, 66)
@@ -621,7 +627,11 @@ class MainActivity : Activity() {
         controls.addView(fixedActionButton(tr("ÁNO", "ДА"), yesColor) {
             if (responseEnabled) answerGroupSignal(group, "yes")
         }.apply { isEnabled = responseEnabled })
-        card.addView(controls, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(8) })
+        card.addView(controls, LinearLayout.LayoutParams(-1, dp(52)).apply {
+            marginStart = -dp(4)
+            marginEnd = -dp(4)
+            topMargin = dp(8)
+        })
         card.addView(makeButton(tr("SPRÁVA SKUPINY", "УПРАВЛЕНИЕ ГРУППОЙ", "GROUP MANAGEMENT"), Color.rgb(36, 52, 66)) {
             if (group.isAdmin) showAdminOptions(group) else showMemberOptions(group)
         }.apply {
