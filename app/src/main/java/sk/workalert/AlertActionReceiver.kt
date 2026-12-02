@@ -37,4 +37,3 @@ class AlertActionReceiver : BroadcastReceiver() {
         }
     }
 }
-

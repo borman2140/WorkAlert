@@ -56,4 +56,3 @@ class WorkAlertFirebaseMessagingService : FirebaseMessagingService() {
     }
 }
 
-
