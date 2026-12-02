@@ -275,7 +275,7 @@ class MainActivity : Activity() {
         }
         val locationScroll = HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
-            addView(locationLabel, HorizontalScrollView.LayoutParams(-2, -1))
+            addView(locationLabel, FrameLayout.LayoutParams(-2, -1))
         }
         root.addView(locationScroll, LinearLayout.LayoutParams(-1, dp(36)).apply {
             topMargin = dp(22)
