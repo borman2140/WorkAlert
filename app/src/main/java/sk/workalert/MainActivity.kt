@@ -615,6 +615,10 @@ class MainActivity : Activity() {
             if (responseEnabled) answerGroupSignal(group, "no")
         }.apply { isEnabled = responseEnabled })
         controls.addView(weightedButton(group.name.uppercase(), signalColor, 1f) {
+            if (!GroupNotifications.isEnabled(this, group.groupId)) {
+                GroupNotifications.setEnabled(this, group.groupId, true, group.name)
+                renderGroups(currentGroups)
+            }
             AlertTone.vibrateOnly(this)
             status.text = tr("Odosielam signál: ${group.name}…", "Отправляю сигнал: ${group.name}…")
             WorkAlertBackend.sendGroupSignal(group.groupId) { result ->
