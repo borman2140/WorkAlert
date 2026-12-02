@@ -252,7 +252,7 @@ object GroupNotifications {
     }
 
     fun enableAll(context: Context, groups: List<WorkGroup>) {
-        groups.forEach { setEnabled(context, it, true, it.name) }
+        groups.forEach { setEnabled(context, it.groupId, true, it.name) }
     }
 
     fun isEnabled(context: Context, groupId: String): Boolean =
@@ -320,6 +320,7 @@ object GroupNotifications {
     private fun manager(context: Context) =
         context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 }
+
 
 
 

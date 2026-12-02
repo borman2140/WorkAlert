@@ -147,3 +147,4 @@ A regular member has LEAVE GROUP at the bottom of the card. It disconnects them 
 Share the joining code only with invited colleagues. An administrator can change the code to block new joins with the old one. Disabling notifications does not affect membership. To leave a group, use LEAVE GROUP.
     """.trimIndent()
 }
+
