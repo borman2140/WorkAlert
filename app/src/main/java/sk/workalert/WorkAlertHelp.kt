@@ -16,13 +16,13 @@ WorkAlert umožňuje rýchlo upozorniť kolegov v skupine. Ktokoľvek zo skupiny
 Tlačidlo SK / RU / EN vľavo hore prepína slovenčinu, ruštinu a angličtinu. Voľba sa uloží v tomto telefóne. Tlačidlo ? vpravo hore otvorí túto príručku v zvolenom jazyku; text môžete posúvať.
 
 3. Vytvorenie skupiny a pozvanie kolegov
-1) Stlačte VYTVORIŤ SKUPINU a zadajte názov skupiny.
+1) Stlačte VYTVORIŤ SKUPINU a zadajte názov skupiny. Nová skupina sa zaradí do priečinka, ktorý práve prezeráte; na hlavnej obrazovke sa vytvorí v hlavnom zozname.
 2) Po vytvorení sa zobrazí štvormiestny pripájací kód. Pošlite ho kolegom, ktorých chcete pozvať.
 3) Kód nájdete aj neskôr: správca otvorí SPRÁVU SKUPINY v spodnej časti karty; kód sa zobrazí vpravo hore v ponuke.
 4) V ponuke môžete zmeniť pozývací kód. Starý kód potom prestane fungovať, existujúci členovia však zostanú pripojení.
 
 4. Pripojenie ku skupine
-Stlačte VSTÚPIŤ POMOCOU KÓDU, zadajte všetky štyri číslice a potvrďte. Ak kód nefunguje, požiadajte správcu o aktuálny kód.
+Stlačte VSTÚPIŤ POMOCOU KÓDU, zadajte všetky štyri číslice a potvrďte. Nová skupina sa zaradí do priečinka, ktorý práve prezeráte. Ak kód nefunguje, požiadajte správcu o aktuálny kód.
 
 5. Signál a odpovede
 Každá karta má tri tlačidlá: NIE vľavo, názov skupiny uprostred a ÁNO vpravo. Stredné tlačidlo odošle nový signál. Bočné tlačidlá odpovedajú na aktuálny signál.
@@ -39,8 +39,7 @@ Tlačidlo ZATVORIŤ VŠETKO naspodku vypne oznámenia, obnoví pôvodnú hlasito
 Správca môže v ponuke SPRÁVA SKUPINY vybrať zvuk signálu pre svoju skupinu. Dostupné zvuky sú zabudované v aplikácii a výber sa zdieľa s členmi cez server, keď je spojenie dostupné. Pri prijatí signálu sa prehrá vybraný zvuk a vibrácia. Pri odpovedi sa telefón zavibruje; prijatie odpovede vyvolá vibráciu bez zvuku. Fungovanie vibrácií ovplyvňujú aj nastavenia Androidu.
 
 8. Správa skupiny a odchod
-Správca otvorí SPRÁVU SKUPINY v spodnej časti karty. Môže skupinu premenovať, zmeniť kód, vybrať zvuk signálu alebo ju odstrániť. Odstránením sa odpoja všetci členovia a kód prestane platiť.
-Člen má na spodnej časti karty tlačidlo OPUSTIŤ SKUPINU. Odpojí ho zo skupiny a odstráni jej oznámenie. Vypnutie oznámení pomocou × člena zo skupiny neodpojí.
+Všetky karty majú dole tlačidlo SPRÁVA SKUPINY. Správca môže skupinu premenovať, zmeniť kód, vybrať zvuk alebo ju odstrániť. Správca aj člen môžu skupinu presunúť do iného priečinka. Člen môže v tomto menu aj opustiť skupinu. Presun mení len vaše miestne usporiadanie; opustenie skupiny odpojí vás od nej.
 
 9. Riešenie problémov
 • Ak sa oznámenia nezobrazujú, najprv skontrolujte zvýraznenie + na karte a potom povoľte oznámenia WorkAlert v nastaveniach Androidu.
@@ -50,7 +49,11 @@ Správca otvorí SPRÁVU SKUPINY v spodnej časti karty. Môže skupinu premenov
 • Zmena zvuku sa synchronizuje cez serverovú funkciu. Ak sa neprejaví u členov, skontrolujte pripojenie a dostupnosť serverovej časti.
 
 10. Bezpečné používanie
-Pripájací kód zdieľajte len s pozvanými kolegami. Správca môže kód zmeniť, čím zablokuje nové pripojenia cez starý kód. Vypnutie oznámenia nemení členstvo v skupine. Ak chcete odísť, použite OPUSTIŤ SKUPINU.
+Pripájací kód zdieľajte len s pozvanými kolegami. Správca môže kód zmeniť, čím zablokuje nové pripojenia cez starý kód. Vypnutie oznámenia nemení členstvo v skupine. Ak chcete odísť, použite OPUSTIŤ SKUPINU v správe skupiny.
+
+11. Priečinky a navigácia
+Tlačidlo VYTVORIŤ PRIEČINOK vytvorí priečinok v aktuálnom mieste. Priečinky môžu obsahovať skupiny aj ďalšie priečinky. Karty priečinkov sa otvárajú ťuknutím; v riadku nad kartami vidíte cestu, napríklad „Práca / Zmena A“. Ťuknutím na časť cesty sa vrátite na danú úroveň. Tlačidlo Späť na telefóne tiež prejde o úroveň vyššie.
+V menu SPRÁVA SKUPINY vyberte PRESUNÚŤ a potom cieľový priečinok. Skupinu možno presunúť aj na hlavnú obrazovku alebo pri presune vytvoriť nový priečinok. Vytvorenie alebo vstup do skupiny ju uloží do práve otvoreného priečinka. Priečinky a ich obsah sú uložené iba v tomto telefóne; nemenia skupinu ani jej členov.
     """.trimIndent()
 
     private val RUSSIAN = """
@@ -63,13 +66,13 @@ WorkAlert помогает быстро позвать коллег в груп�
 Кнопка SK / RU / EN вверху слева переключает словацкий, русский и английский языки. Выбор сохраняется на этом телефоне. Кнопка ? вверху справа открывает это руководство на выбранном языке; текст можно прокручивать.
 
 3. Создание группы и приглашение коллег
-1) Нажмите СОЗДАТЬ ГРУППУ и введите её название.
+1) Нажмите СОЗДАТЬ ГРУППУ и введите её название. Новая группа попадёт в открытую папку; если вы на главном экране — в корень.
 2) После создания появится четырёхзначный код подключения. Передайте его коллегам, которых хотите пригласить.
 3) Код можно посмотреть позже: администратор открывает УПРАВЛЕНИЕ ГРУППОЙ внизу карточки; код отображается справа вверху меню.
 4) В меню можно изменить код приглашения. Старый код перестанет работать, а уже вступившие участники останутся в группе.
 
 4. Вступление в группу
-Нажмите ВСТУПИТЬ ПО КОДУ, введите все четыре цифры и подтвердите. Если код не подошёл, попросите администратора прислать актуальный.
+Нажмите ВСТУПИТЬ ПО КОДУ, введите все четыре цифры и подтвердите. Новая группа попадёт в папку, открытую в этот момент. Если код не подошёл, попросите администратора прислать актуальный.
 
 5. Сигнал и ответы
 На карточке группы три кнопки: «НЕТ» слева, название группы посередине и «ДА» справа. Центральная кнопка отправляет новый сигнал. Боковые кнопки отвечают на текущий сигнал.
@@ -86,8 +89,7 @@ WorkAlert помогает быстро позвать коллег в груп�
 Администратор выбирает звук сигнала для своей группы через УПРАВЛЕНИЕ ГРУППОЙ. Звуки встроены в приложение, а выбор передаётся участникам через сервер при наличии связи. При получении сигнала проигрывается выбранный звук и вибрация. При отправке ответа телефон вибрирует; полученный ответ вызывает вибрацию без звука. На вибрацию также влияют настройки Android.
 
 8. Управление группой и выход
-Администратор нажимает УПРАВЛЕНИЕ ГРУППОЙ внизу карточки. Там можно переименовать группу, сменить код, выбрать звук сигнала или удалить группу. При удалении отключаются все участники, а код перестаёт действовать.
-У участника внизу карточки есть кнопка ПОКИНУТЬ ГРУППУ. Она отключает его от группы и удаляет её уведомление. Отключение уведомлений кнопкой × не выводит вас из группы.
+На каждой карточке внизу есть кнопка УПРАВЛЕНИЕ ГРУППОЙ. Администратор может переименовать группу, сменить код, выбрать звук или удалить её. Администратор и участник могут переместить группу в папку. Участник также может покинуть группу из этого меню. Перемещение меняет только порядок на вашем телефоне; выход отключает вас от группы.
 
 9. Если что-то не работает
 • Если уведомления не появляются, проверьте, подсвечена ли «+» на карточке, затем разрешите уведомления WorkAlert в настройках Android.
@@ -97,7 +99,11 @@ WorkAlert помогает быстро позвать коллег в груп�
 • Выбор звука передаётся серверной функцией. Если он не появился у участников, проверьте подключение и доступность серверной части.
 
 10. Безопасное использование
-Передавайте код подключения только приглашённым коллегам. Администратор может сменить код, чтобы запретить новые подключения по старому. Отключение уведомлений не меняет членство. Чтобы выйти, нажмите ПОКИНУТЬ ГРУППУ.
+Передавайте код подключения только приглашённым коллегам. Администратор может сменить код, чтобы запретить новые подключения по старому. Отключение уведомлений не меняет членство. Чтобы выйти, выберите ПОКИНУТЬ ГРУППУ в меню управления.
+
+11. Папки и навигация
+Кнопка СОЗДАТЬ ПАПКУ создаёт папку в текущем месте. Папки могут содержать группы и другие папки. Нажмите карточку папки, чтобы открыть её. Строка над карточками показывает путь, например «Работа / Смена А»; нажмите часть пути, чтобы вернуться на этот уровень. Кнопка «Назад» на телефоне также поднимает на один уровень.
+В меню УПРАВЛЕНИЕ ГРУППОЙ выберите ПЕРЕМЕСТИТЬ и укажите папку. Группу можно переместить на главный экран или создать новую папку прямо во время перемещения. Создание группы и вступление по коду помещают её в открытую папку. Папки и расположение групп хранятся только на этом телефоне и не меняют данные группы или расположение у коллег.
     """.trimIndent()
 
     private val ENGLISH = """
@@ -110,13 +116,13 @@ WorkAlert lets colleagues quickly alert one another in a group. Any member can s
 The SK / RU / EN button at the upper left switches between Slovak, Russian and English. The choice is saved on this phone. The ? button at the upper right opens this guide in the selected language; the guide can be scrolled.
 
 3. Create a group and invite colleagues
-1) Tap CREATE GROUP and enter a group name.
+1) Tap CREATE GROUP and enter a group name. The new group is placed in the folder currently open, or at the root when you are on the home screen.
 2) A four-digit joining code appears after creation. Share it with the colleagues you want to invite.
 3) To see it later, the administrator taps GROUP MANAGEMENT at the bottom of the card. The code appears at the upper right of the menu.
 4) The menu can generate a new invitation code. The old code stops working, while existing members remain in the group.
 
 4. Join a group
-Tap JOIN WITH CODE, enter all four digits and confirm. If the code fails, ask the administrator for the current code.
+Tap JOIN WITH CODE, enter all four digits and confirm. The joined group is placed in the folder currently open. If the code fails, ask the administrator for the current code.
 
 5. Signals and responses
 Each group card has three buttons: NO on the left, the group name in the middle, and YES on the right. The center sends a new signal. The side buttons answer the current signal.
@@ -133,8 +139,7 @@ The CLOSE ALL button at the bottom disables notifications, restores the original
 An administrator chooses the group signal sound from GROUP MANAGEMENT. Sounds are built into the app, and the choice is shared with members through the server when connected. Receiving a signal plays the selected sound and vibration. Sending a response vibrates the phone; receiving a response vibrates without sound. Android vibration settings also apply.
 
 8. Group management and leaving
-The administrator taps GROUP MANAGEMENT at the bottom of the card to rename or delete the group, change its joining code, or choose its signal sound. Deleting a group disconnects all members and invalidates the code.
-A regular member has LEAVE GROUP at the bottom of the card. It disconnects them and removes that group’s notification. Disabling notifications with × does not remove you from the group.
+Every card has GROUP MANAGEMENT at the bottom. Administrators can rename or delete a group, change its joining code, or choose its signal sound. Both administrators and members can move the group to a folder. A member can also leave the group from this menu. Moving changes only the local organization; leaving disconnects you from the group.
 
 9. Troubleshooting
 • If notifications are missing, check whether + is highlighted on the card, then allow WorkAlert notifications in Android settings.
@@ -144,6 +149,10 @@ A regular member has LEAVE GROUP at the bottom of the card. It disconnects them 
 • Group sound choices are shared through a server function. If other members do not receive a change, check the connection and server availability.
 
 10. Safe use
-Share the joining code only with invited colleagues. An administrator can change the code to block new joins with the old one. Disabling notifications does not affect membership. To leave a group, use LEAVE GROUP.
+Share the joining code only with invited colleagues. An administrator can change the code to block new joins with the old one. Disabling notifications does not affect membership. To leave a group, choose LEAVE GROUP in group management.
+
+11. Folders and navigation
+CREATE FOLDER adds a folder at the current location. Folders can contain groups and subfolders. Tap a folder card to open it. The row above the cards shows the current path, such as “Work / Shift A”; tap a path segment to return to that level. The phone’s Back button also moves up one level.
+In GROUP MANAGEMENT, choose MOVE and select a destination folder. You can move a group to the home screen or create a new folder while moving it. Creating or joining a group places it in the currently open folder. Folders and group locations are saved only on this phone; they do not change group data or what colleagues see.
     """.trimIndent()
 }

@@ -255,6 +255,10 @@ object GroupNotifications {
         groups.forEach { setEnabled(context, it.groupId, true, it.name) }
     }
 
+    fun setEnabledForGroups(context: Context, groups: List<WorkGroup>, enabled: Boolean) {
+        groups.forEach { setEnabled(context, it.groupId, enabled, it.name) }
+    }
+
     fun isEnabled(context: Context, groupId: String): Boolean =
         preferences(context).getBoolean(KEY_ENABLED_PREFIX + groupId, true)
 
