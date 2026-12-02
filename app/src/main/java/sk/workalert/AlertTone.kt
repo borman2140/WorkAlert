@@ -42,7 +42,7 @@ object AlertTone {
             return WorkAlertLanguage.text(context, label, label)
         }
         return when (index) {
-            0 -> WorkAlertLanguage.text(context, "3841 Hz — WorkAlert (predvolené)", "3841 Гц — WorkAlert (по умолчанию)")
+            0 -> WorkAlertLanguage.text(context, "WorkAlert", "WorkAlert")
             1 -> WorkAlertLanguage.text(context, "Pôvodný zvuk WorkAlert", "Исходный звук WorkAlert")
             else -> WorkAlertLanguage.text(
                 context, "Pípnutie ${index - 1}", "Сигнал ${index - 1}"

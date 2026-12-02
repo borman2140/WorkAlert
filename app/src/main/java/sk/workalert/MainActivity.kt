@@ -7,6 +7,7 @@ import android.content.IntentFilter
 import android.app.AlertDialog
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.media.AudioManager
 import android.os.Build
@@ -22,9 +23,12 @@ import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ListView
 import android.widget.ScrollView
 import android.widget.TextView
 import android.util.Log
+import org.json.JSONArray
+import org.json.JSONObject
 
 class MainActivity : Activity() {
     private lateinit var root: LinearLayout
@@ -133,7 +137,7 @@ class MainActivity : Activity() {
         val soundIds = AlertTone.soundIds()
         val labels = soundIds.map { AlertTone.soundLabel(this, it) }.toTypedArray()
         val selected = soundIds.indexOf(AlertTone.selectedSound(this, group.groupId)).coerceAtLeast(0)
-        AlertDialog.Builder(this)
+        val dialog = AlertDialog.Builder(this)
             .setTitle(tr("Zvuk signálu: ${group.name}", "Звук сигнала: ${group.name}"))
             .setSingleChoiceItems(labels, selected) { dialog, which ->
                 val soundId = soundIds[which]
@@ -151,7 +155,16 @@ class MainActivity : Activity() {
                 }
             }
             .setNegativeButton(tr("ZRUŠIŤ", "ОТМЕНА"), null)
-            .show()
+            .create()
+        dialog.setOnShowListener {
+            dialog.window?.setBackgroundDrawable(GradientDrawable().apply {
+                setColor(Color.rgb(27, 40, 51))
+                setStroke(dp(1), Color.rgb(64, 84, 99))
+                cornerRadius = dp(16).toFloat()
+            })
+            styleDarkChoiceList(dialog.listView)
+        }
+        dialog.show()
     }
 
     private fun maximizeAlarmVolumeOnOpen() {
@@ -288,26 +301,52 @@ class MainActivity : Activity() {
         }
         groupsFrame.addView(groupsContainer, FrameLayout.LayoutParams(-1, -2))
         disableAllButton = makeNotificationToggle("×", false, false) {
-            GroupNotifications.disableAll(this, currentGroups)
-            status.text = tr("Oznámenia všetkých skupín sú vypnuté.", "Уведомления всех групп отключены.")
+            val scopedGroups = groupsInCurrentScope()
+            GroupNotifications.setEnabledForGroups(this, scopedGroups, false)
+            status.text = if (activeFolderId == null) {
+                tr("Oznámenia všetkých skupín a priečinkov sú vypnuté.", "Уведомления всех групп и папок отключены.", "Notifications in all groups and folders are off.")
+            } else {
+                val folderName = WorkAlertFolders.find(this, activeFolderId)?.name.orEmpty()
+                tr("Oznámenia v priečinku „$folderName“ sú vypnuté.", "Уведомления в папке «$folderName» отключены.", "Notifications in folder “$folderName” are off.")
+            }
             renderGroups(currentGroups)
-        }.apply { contentDescription = tr("Vypnúť oznámenia všetkých skupín", "Отключить уведомления всех групп") }
+        }.apply { contentDescription = tr("Vypnúť oznámenia v tomto priečinku a podpriečinkoch", "Отключить уведомления в этой папке и подпапках", "Disable notifications in this folder and subfolders") }
         enableAllButton = makeNotificationToggle("＋", true, true) {
-            GroupNotifications.enableAll(this, currentGroups)
-            status.text = tr("Oznámenia všetkých skupín sú zapnuté.", "Уведомления всех групп включены.")
+            val scopedGroups = groupsInCurrentScope()
+            GroupNotifications.setEnabledForGroups(this, scopedGroups, true)
+            status.text = if (activeFolderId == null) {
+                tr("Oznámenia všetkých skupín a priečinkov sú zapnuté.", "Уведомления всех групп и папок включены.", "Notifications in all groups and folders are on.")
+            } else {
+                val folderName = WorkAlertFolders.find(this, activeFolderId)?.name.orEmpty()
+                tr("Oznámenia v priečinku „$folderName“ sú zapnuté.", "Уведомления в папке «$folderName» включены.", "Notifications in folder “$folderName” are on.")
+            }
             renderGroups(currentGroups)
-        }.apply { contentDescription = tr("Zapnúť oznámenia všetkých skupín", "Включить уведомления всех групп") }
+        }.apply { contentDescription = tr("Zapnúť oznámenia v tomto priečinku a podpriečinkoch", "Включить уведомления в этой папке и подпапках", "Enable notifications in this folder and subfolders") }
         groupsFrame.addView(disableAllButton, FrameLayout.LayoutParams(dp(32), -1, Gravity.START))
         groupsFrame.addView(enableAllButton, FrameLayout.LayoutParams(dp(32), -1, Gravity.END))
         root.addView(groupsFrame, LinearLayout.LayoutParams(-1, -2))
 
 
-        root.addView(makeButton(tr("ZATVORIŤ VŠETKO", "ЗАКРЫТЬ ВСЁ", "CLOSE ALL"), Color.rgb(116, 63, 67)) {
-            GroupNotifications.dismissAll(this)
+        root.addView(makeButton(
+            tr("ZAVRIEŤ VŠETKY UPOZORNENIA A UKONČIŤ", "ЗАКРЫТЬ ВСЕ УВЕДОМЛЕНИЯ И ВЫЙТИ", "CLOSE ALL NOTIFICATIONS & EXIT"),
+            Color.rgb(116, 63, 67)
+        ) {
+            saveNotificationSelection()
+            GroupNotifications.disableAll(this, currentGroups)
             restoreAlarmVolume()
             finishAffinity()
         }.apply {
             (layoutParams as LinearLayout.LayoutParams).topMargin = dp(12)
+            textSize = 12f
+        })
+        root.addView(makeButton(
+            tr("OBNOVIŤ PREDCHÁDZAJÚCI VÝBER", "ВОССТАНОВИТЬ ПРЕДЫДУЩИЙ НАБОР", "RESTORE PREVIOUS SELECTION"),
+            Color.rgb(36, 52, 66)
+        ) {
+            restoreNotificationSelection()
+        }.apply {
+            (layoutParams as LinearLayout.LayoutParams).topMargin = dp(8)
+            textSize = 12f
         })
 
         val scroll = ScrollView(this).apply { isFillViewport = true; addView(root) }
@@ -330,6 +369,53 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun saveNotificationSelection() {
+        val prefs = getSharedPreferences(PREFS_NOTIFICATION_SELECTION, Context.MODE_PRIVATE)
+        if (currentGroups.isEmpty() && prefs.getBoolean(KEY_HAS_NOTIFICATION_SELECTION, false)) return
+        val snapshot = JSONArray()
+        currentGroups.forEach { group ->
+            snapshot.put(JSONObject()
+                .put("groupId", group.groupId)
+                .put("enabled", GroupNotifications.isEnabled(this, group.groupId)))
+        }
+        prefs.edit()
+            .putString(KEY_NOTIFICATION_SELECTION, snapshot.toString())
+            .putBoolean(KEY_HAS_NOTIFICATION_SELECTION, true)
+            .apply()
+    }
+
+    private fun restoreNotificationSelection() {
+        val prefs = getSharedPreferences(PREFS_NOTIFICATION_SELECTION, Context.MODE_PRIVATE)
+        if (!prefs.getBoolean(KEY_HAS_NOTIFICATION_SELECTION, false)) {
+            status.text = tr("Zatiaľ nebol uložený výber oznámení.", "Предыдущий набор уведомлений ещё не сохранён.", "No notification selection has been saved yet.")
+            return
+        }
+        val states = try {
+            val array = JSONArray(prefs.getString(KEY_NOTIFICATION_SELECTION, "[]") ?: "[]")
+            buildMap<String, Boolean> {
+                for (index in 0 until array.length()) {
+                    val item = array.optJSONObject(index) ?: continue
+                    val groupId = item.optString("groupId").takeIf { it.isNotBlank() } ?: continue
+                    put(groupId, item.optBoolean("enabled", false))
+                }
+            }
+        } catch (_: Exception) {
+            emptyMap()
+        }
+        var restoredCount = 0
+        currentGroups.forEach { group ->
+            val enabled = states[group.groupId] ?: return@forEach
+            GroupNotifications.setEnabled(this, group.groupId, enabled, group.name)
+            restoredCount++
+        }
+        status.text = if (restoredCount == 0) {
+            tr("Z uloženého výberu sa nenašli žiadne aktuálne skupiny.", "В сохранённом наборе нет текущих групп.", "No current groups were found in the saved selection.")
+        } else {
+            tr("Predchádzajúci výber oznámení bol obnovený.", "Предыдущий набор уведомлений восстановлен.", "The previous notification selection has been restored.")
+        }
+        renderGroups(currentGroups)
+    }
+
     private fun renderGroups(groups: List<WorkGroup>) {
         if (WorkAlertFolders.find(this, activeFolderId) == null) activeFolderId = null
         updateLocationLabel()
@@ -348,12 +434,13 @@ class MainActivity : Activity() {
             groupsContainer.addView(label(emptyMessage, 14f, Color.rgb(169, 183, 194), Gravity.CENTER))
             return
         }
-        val showGlobalControls = groups.isNotEmpty()
+        val scopedGroups = groupsInCurrentScope(groups)
+        val showGlobalControls = scopedGroups.isNotEmpty()
         disableAllButton.visibility = if (showGlobalControls) View.VISIBLE else View.GONE
         enableAllButton.visibility = if (showGlobalControls) View.VISIBLE else View.GONE
         if (showGlobalControls) {
-            val allEnabled = groups.all { GroupNotifications.isEnabled(this, it.groupId) }
-            val allDisabled = groups.none { GroupNotifications.isEnabled(this, it.groupId) }
+            val allEnabled = scopedGroups.all { GroupNotifications.isEnabled(this, it.groupId) }
+            val allDisabled = scopedGroups.none { GroupNotifications.isEnabled(this, it.groupId) }
             styleNotificationToggle(disableAllButton, allDisabled, false)
             styleNotificationToggle(enableAllButton, allEnabled, true)
         }
@@ -366,6 +453,9 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun groupsInCurrentScope(groups: List<WorkGroup> = currentGroups): List<WorkGroup> =
+        activeFolderId?.let { WorkAlertFolders.groupsInTree(this, it, groups) } ?: groups
+
     private fun updateLocationLabel() {
         val path = WorkAlertFolders.path(this, activeFolderId)
         if (path.isEmpty()) {
@@ -374,26 +464,39 @@ class MainActivity : Activity() {
             locationLabel.movementMethod = null
             return
         }
+        locationLabel.text = folderBreadcrumb(activeFolderId) { destination ->
+            activeFolderId = destination
+            renderGroups(currentGroups)
+        }
+        locationLabel.movementMethod = android.text.method.LinkMovementMethod.getInstance()
+        locationLabel.setTextColor(Color.rgb(169, 183, 194))
+    }
+
+    private fun folderBreadcrumb(folderId: String?, onNavigate: (String?) -> Unit): SpannableStringBuilder {
+        val path = WorkAlertFolders.path(this, folderId)
+        val segments = mutableListOf(tr("Hlavné", "Главное", "Home") to null)
+        path.forEach { segments.add(it.name to it.id) }
         val text = SpannableStringBuilder()
-        path.forEachIndexed { index, folder ->
+        segments.forEachIndexed { index, (name, destinationId) ->
             if (index > 0) text.append(" / ")
             val start = text.length
-            text.append(folder.name)
+            text.append(name)
             text.setSpan(object : ClickableSpan() {
                 override fun onClick(widget: View) {
-                    activeFolderId = folder.id
-                    renderGroups(currentGroups)
+                    onNavigate(destinationId)
                 }
 
                 override fun updateDrawState(ds: TextPaint) {
-                    ds.color = if (index == path.lastIndex) Color.rgb(227, 180, 78) else Color.rgb(169, 183, 194)
+                    ds.color = if (destinationId != null && destinationId == folderId) {
+                        Color.rgb(227, 180, 78)
+                    } else {
+                        Color.rgb(169, 183, 194)
+                    }
                     ds.isUnderlineText = false
                 }
             }, start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
-        locationLabel.text = text
-        locationLabel.movementMethod = android.text.method.LinkMovementMethod.getInstance()
-        locationLabel.setTextColor(Color.rgb(169, 183, 194))
+        return text
     }
 
     private fun addFolderCard(folder: WorkAlertFolder, groups: List<WorkGroup>, isLast: Boolean) {
@@ -412,7 +515,10 @@ class MainActivity : Activity() {
             isEnabled = folderGroups.isNotEmpty()
             alpha = if (folderGroups.isEmpty()) 0.55f else 1f
             contentDescription = tr("Vypnúť oznámenia priečinka", "Отключить уведомления папки", "Disable folder notifications")
-            layoutParams = LinearLayout.LayoutParams(dp(52), dp(52)).apply { marginEnd = dp(4) }
+            layoutParams = LinearLayout.LayoutParams(dp(52), dp(52)).apply {
+                marginStart = dp(4)
+                marginEnd = dp(4)
+            }
         })
         val title = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -434,7 +540,10 @@ class MainActivity : Activity() {
             isEnabled = folderGroups.isNotEmpty()
             alpha = if (folderGroups.isEmpty()) 0.55f else 1f
             contentDescription = tr("Zapnúť oznámenia priečinka", "Включить уведомления папки", "Enable folder notifications")
-            layoutParams = LinearLayout.LayoutParams(dp(52), dp(52)).apply { marginStart = dp(4) }
+            layoutParams = LinearLayout.LayoutParams(dp(52), dp(52)).apply {
+                marginStart = dp(4)
+                marginEnd = dp(4)
+            }
         })
         card.addView(header)
         card.setOnClickListener {
@@ -457,7 +566,10 @@ class MainActivity : Activity() {
             renderGroups(currentGroups)
         }.apply {
             contentDescription = tr("Zatvoriť oznámenie", "Закрыть уведомление")
-            layoutParams = LinearLayout.LayoutParams(dp(52), dp(52)).apply { marginEnd = dp(4) }
+            layoutParams = LinearLayout.LayoutParams(dp(52), dp(52)).apply {
+                marginStart = dp(4)
+                marginEnd = dp(4)
+            }
         })
         val titleBlock = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -477,7 +589,10 @@ class MainActivity : Activity() {
             renderGroups(currentGroups)
         }.apply {
             contentDescription = tr("Zapnúť oznámenie skupiny", "Включить уведомления группы")
-            layoutParams = LinearLayout.LayoutParams(dp(52), dp(52)).apply { marginStart = dp(4) }
+            layoutParams = LinearLayout.LayoutParams(dp(52), dp(52)).apply {
+                marginStart = dp(4)
+                marginEnd = dp(4)
+            }
         })
         card.addView(header)
         val signalStatus = GroupNotifications.signalStatus(this, group.groupId)
@@ -538,13 +653,10 @@ class MainActivity : Activity() {
             }
         }
 
-    private fun moveToFolderLabel(folder: WorkAlertFolder) =
-        WorkAlertFolders.path(this, folder.id).joinToString(" / ") { it.name }
-
     private fun showCreateFolderDialog(parentId: String?, groupToMove: WorkGroup? = null) {
         val input = editText(tr("Názov priečinka", "Название папки", "Folder name"), InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
         val dialog = AlertDialog.Builder(this).setTitle(tr("Nový priečinok", "Новая папка", "New folder"))
-            .setView(input)
+            .setView(dialogInputView(input))
             .setNegativeButton(tr("ZRUŠIŤ", "ОТМЕНА", "CANCEL"), null)
             .setPositiveButton(tr("VYTVORIŤ", "СОЗДАТЬ", "CREATE"), null)
             .create()
@@ -569,30 +681,95 @@ class MainActivity : Activity() {
     }
 
     private fun showMoveGroupDialog(group: WorkGroup) {
-        val sourceFolderId = WorkAlertFolders.groupFolder(this, group.groupId)
-        val labels = mutableListOf<String>()
-        val destinations = mutableListOf<String?>()
-        if (sourceFolderId != null) {
-            labels.add(tr("Na hlavnú obrazovku", "На главный экран", "Main screen"))
-            destinations.add(null)
+        var pickerFolderId: String? = null
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(8), dp(16), dp(16))
         }
-        WorkAlertFolders.all(this).filter { it.id != sourceFolderId }.forEach { folder ->
-            labels.add(moveToFolderLabel(folder))
-            destinations.add(folder.id)
+        val breadcrumb = label("", 14f, Color.rgb(169, 183, 194), Gravity.CENTER_VERTICAL or Gravity.START).apply {
+            isSingleLine = true
+            highlightColor = Color.TRANSPARENT
+            setPadding(0, dp(4), dp(4), dp(8))
         }
-        val createFolderLabel = tr("＋ Vytvoriť nový priečinok", "＋ Создать новую папку", "＋ Create a new folder")
-        labels.add(createFolderLabel)
-        destinations.add(null)
-        showDarkChoiceDialog(
-            tr("Presunúť skupinu „${group.name}“", "Переместить группу «${group.name}»", "Move group \"${group.name}\""),
-            labels.toTypedArray()
-        ) { which ->
-            if (which == labels.lastIndex) showCreateFolderDialog(activeFolderId, group)
-            else {
-                WorkAlertFolders.moveGroup(this, group.groupId, destinations[which])
-                renderGroups(currentGroups)
+        val breadcrumbScroll = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(breadcrumb, FrameLayout.LayoutParams(-2, -1))
+        }
+        content.addView(breadcrumbScroll, LinearLayout.LayoutParams(-1, dp(40)))
+
+        val folderRows = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val folderScroll = ScrollView(this).apply {
+            isFillViewport = false
+            addView(folderRows)
+        }
+        content.addView(folderScroll, LinearLayout.LayoutParams(-1, dp(220)))
+
+        var moveDialog: AlertDialog? = null
+        val moveHereButton = makeButton("", Color.rgb(99, 214, 155)) {
+            WorkAlertFolders.moveGroup(this, group.groupId, pickerFolderId)
+            moveDialog?.dismiss()
+            renderGroups(currentGroups)
+        }.apply { setTextColor(Color.rgb(16, 35, 26)) }
+        content.addView(moveHereButton, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(10) })
+
+        val createFolderButton = makeButton(
+            tr("＋ VYTVORIŤ PRIEČINOK TU", "＋ СОЗДАТЬ ПАПКУ ЗДЕСЬ", "＋ CREATE FOLDER HERE"),
+            Color.rgb(36, 52, 66)
+        ) {
+            val parentFolderId = pickerFolderId
+            moveDialog?.dismiss()
+            showCreateFolderDialog(parentFolderId, group)
+        }.apply { textSize = 12f }
+        content.addView(createFolderButton, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(8) })
+
+        fun refreshPicker() {
+            if (WorkAlertFolders.find(this, pickerFolderId) == null) pickerFolderId = null
+            breadcrumb.text = folderBreadcrumb(pickerFolderId) { destination ->
+                pickerFolderId = destination
+                refreshPicker()
+            }
+            breadcrumb.movementMethod = android.text.method.LinkMovementMethod.getInstance()
+            folderRows.removeAllViews()
+            val children = WorkAlertFolders.children(this, pickerFolderId)
+            if (children.isEmpty()) {
+                folderRows.addView(label(
+                    tr("V tomto mieste nie sú podpriečinky.", "Здесь нет вложенных папок.", "There are no subfolders here."),
+                    13f,
+                    Color.rgb(169, 183, 194),
+                    Gravity.CENTER
+                ).apply { setPadding(dp(8), dp(14), dp(8), dp(14) })
+            } else {
+                children.forEach { folder ->
+                    folderRows.addView(makeButton("📁  ${folder.name}   ›", Color.rgb(36, 52, 66)) {
+                        pickerFolderId = folder.id
+                        refreshPicker()
+                    }.apply {
+                        gravity = Gravity.CENTER_VERTICAL or Gravity.START
+                        setPadding(dp(16), dp(6), dp(12), dp(6))
+                    }, LinearLayout.LayoutParams(-1, dp(52)).apply { bottomMargin = dp(8) })
+                }
+            }
+            moveHereButton.text = if (pickerFolderId == null) {
+                tr("PRESUNÚŤ NA HLAVNÚ OBRAZOVKU", "ПЕРЕМЕСТИТЬ НА ГЛАВНЫЙ ЭКРАН", "MOVE TO MAIN SCREEN")
+            } else {
+                tr("PRESUNÚŤ SEM", "ПЕРЕМЕСТИТЬ СЮДА", "MOVE HERE")
             }
         }
+
+        moveDialog = AlertDialog.Builder(this)
+            .setTitle(tr("Presunúť skupinu „${group.name}“", "Переместить группу «${group.name}»", "Move group \"${group.name}\""))
+            .setView(content)
+            .setNegativeButton(tr("ZRUŠIŤ", "ОТМЕНА", "CANCEL"), null)
+            .create()
+        moveDialog?.setOnShowListener {
+            moveDialog?.window?.setBackgroundDrawable(GradientDrawable().apply {
+                setColor(Color.rgb(27, 40, 51))
+                setStroke(dp(1), Color.rgb(64, 84, 99))
+                cornerRadius = dp(16).toFloat()
+            })
+            refreshPicker()
+        }
+        moveDialog?.show()
     }
 
     private fun showGroupLeaveConfirmation(group: WorkGroup) {
@@ -632,29 +809,36 @@ class MainActivity : Activity() {
                 setStroke(dp(1), Color.rgb(64, 84, 99))
                 cornerRadius = dp(14).toFloat()
             })
-            dialog.listView.apply {
-                setBackgroundColor(Color.rgb(27, 40, 51))
-                divider = null
-                dividerHeight = 0
-                setPadding(dp(12), dp(6), dp(12), dp(8))
-                post {
-                    for (index in 0 until childCount) {
-                        (getChildAt(index) as? TextView)?.apply {
-                            setTextColor(Color.rgb(242, 245, 247))
-                            textSize = 15f
-                            minHeight = dp(48)
-                            setPadding(dp(14), dp(8), dp(14), dp(8))
-                            background = GradientDrawable().apply {
-                                setColor(Color.rgb(36, 52, 66))
-                                setStroke(dp(1), Color.rgb(64, 84, 99))
-                                cornerRadius = dp(10).toFloat()
-                            }
+            styleDarkChoiceList(dialog.listView)
+        }
+        dialog.show()
+    }
+
+    private fun styleDarkChoiceList(listView: ListView) {
+        listView.apply {
+            setBackgroundColor(Color.rgb(27, 40, 51))
+            divider = ColorDrawable(Color.rgb(27, 40, 51))
+            dividerHeight = dp(8)
+            setPadding(dp(12), dp(12), dp(12), dp(16))
+            clipToPadding = false
+            setCacheColorHint(Color.TRANSPARENT)
+            post {
+                for (index in 0 until childCount) {
+                    (getChildAt(index) as? TextView)?.apply {
+                        setTextColor(Color.rgb(242, 245, 247))
+                        textSize = 15f
+                        gravity = Gravity.CENTER_VERTICAL
+                        minHeight = dp(50)
+                        setPadding(dp(16), dp(10), dp(16), dp(10))
+                        background = GradientDrawable().apply {
+                            setColor(Color.rgb(36, 52, 66))
+                            setStroke(dp(1), Color.rgb(64, 84, 99))
+                            cornerRadius = dp(10).toFloat()
                         }
                     }
                 }
             }
         }
-        dialog.show()
     }
 
     private fun makeNotificationToggle(symbol: String, highlighted: Boolean, plus: Boolean, action: () -> Unit) =
@@ -707,7 +891,7 @@ class MainActivity : Activity() {
     private fun showCreateGroupDialog() {
         val destinationFolderId = activeFolderId
         val input = editText(tr("Názov skupiny", "Название группы"), InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
-        AlertDialog.Builder(this).setTitle(tr("Nová skupina", "Новая группа")).setView(input)
+        AlertDialog.Builder(this).setTitle(tr("Nová skupina", "Новая группа")).setView(dialogInputView(input))
             .setNegativeButton(tr("ZRUŠIŤ", "ОТМЕНА"), null)
             .setPositiveButton(tr("VYTVORIŤ", "СОЗДАТЬ"), null)
             .create().also { dialog ->
@@ -738,7 +922,7 @@ class MainActivity : Activity() {
 
     private fun showJoinDialog() {
         val input = editText(tr("4 číslice", "4 цифры"), InputType.TYPE_CLASS_NUMBER)
-        AlertDialog.Builder(this).setTitle(tr("Vstúpiť do skupiny", "Вступить в группу")).setView(input)
+        AlertDialog.Builder(this).setTitle(tr("Vstúpiť do skupiny", "Вступить в группу")).setView(dialogInputView(input))
             .setNegativeButton(tr("ZRUŠIŤ", "ОТМЕНА"), null)
             .setPositiveButton(tr("PRIPOJIŤ SA", "ПРИСОЕДИНИТЬСЯ"), null)
             .create().also { dialog ->
@@ -792,7 +976,7 @@ class MainActivity : Activity() {
             when (which) {
                 0 -> {
                     val input = editText(group.name, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
-                    AlertDialog.Builder(this).setTitle(tr("Nový názov", "Новое название")).setView(input)
+                    AlertDialog.Builder(this).setTitle(tr("Nový názov", "Новое название")).setView(dialogInputView(input))
                         .setNegativeButton(tr("ZRUŠIŤ", "ОТМЕНА"), null).setPositiveButton(tr("ULOŽIŤ", "СОХРАНИТЬ")) { _, _ ->
                             val name = input.text.toString().trim()
                             if (name.isNotBlank() && name.length <= 40) {
@@ -830,30 +1014,7 @@ dialog.setOnShowListener {
                 setStroke(dp(1), Color.rgb(64, 84, 99))
                 cornerRadius = dp(16).toFloat()
             })
-            dialog.listView.apply {
-                setBackgroundColor(Color.rgb(27, 40, 51))
-                divider = null
-                dividerHeight = 0
-                setPadding(dp(12), dp(4), dp(12), dp(10))
-                clipToPadding = false
-                setCacheColorHint(Color.TRANSPARENT)
-                post {
-                    for (index in 0 until childCount) {
-                        (getChildAt(index) as? TextView)?.apply {
-                            setTextColor(Color.rgb(242, 245, 247))
-                            textSize = 15f
-                            gravity = Gravity.CENTER_VERTICAL
-                            setPadding(dp(16), dp(10), dp(16), dp(10))
-                            minHeight = dp(48)
-                            background = GradientDrawable().apply {
-                                setColor(Color.rgb(36, 52, 66))
-                                setStroke(dp(1), Color.rgb(64, 84, 99))
-                                cornerRadius = dp(10).toFloat()
-                            }
-                        }
-                    }
-                }
-            }
+            styleDarkChoiceList(dialog.listView)
             WorkAlertBackend.getGroupCode(group.groupId) { result ->
                 runOnUiThread {
                     result.onSuccess { code -> codeLabel.text = tr("KÓD: $code", "КОД: $code") }
@@ -863,9 +1024,29 @@ dialog.setOnShowListener {
         }
         dialog.show()
     }
+    private fun dialogInputView(input: EditText) = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(18), dp(10), dp(18), dp(8))
+        addView(input, LinearLayout.LayoutParams(-1, -2))
+    }
+
     private fun confirm(title: String, message: String, action: () -> Unit) {
-        AlertDialog.Builder(this).setTitle(title).setMessage(message)
-            .setNegativeButton(tr("ZRUŠIŤ", "ОТМЕНА"), null).setPositiveButton(tr("POTVRDIŤ", "ПОДТВЕРДИТЬ")) { _, _ -> action() }.show()
+        val dialog = AlertDialog.Builder(this).setTitle(title).setMessage(message)
+            .setNegativeButton(tr("ZRUŠIŤ", "ОТМЕНА"), null)
+            .setPositiveButton(tr("POTVRDIŤ", "ПОДТВЕРДИТЬ")) { _, _ -> action() }
+            .create()
+        dialog.setOnShowListener {
+            dialog.window?.setBackgroundDrawable(GradientDrawable().apply {
+                setColor(Color.rgb(27, 40, 51))
+                setStroke(dp(1), Color.rgb(64, 84, 99))
+                cornerRadius = dp(16).toFloat()
+            })
+            dialog.findViewById<TextView>(android.R.id.message)?.apply {
+                setTextColor(Color.rgb(242, 245, 247))
+                setPadding(dp(20), dp(10), dp(20), dp(16))
+            }
+        }
+        dialog.show()
     }
 
     private fun editText(hintText: String, type: Int) = EditText(this).apply {
@@ -931,6 +1112,9 @@ dialog.setOnShowListener {
     companion object {
         private const val REQUEST_NOTIFICATIONS = 1001
         private const val KEY_ACTIVE_FOLDER = "active_folder_id"
+        private const val PREFS_NOTIFICATION_SELECTION = "workalert_notification_selection"
+        private const val KEY_NOTIFICATION_SELECTION = "group_states"
+        private const val KEY_HAS_NOTIFICATION_SELECTION = "has_group_states"
         private const val PREFS_ALARM_VOLUME = "workalert_alarm_volume"
         private const val KEY_ALARM_VOLUME_ACTIVE = "alarm_volume_active"
         private const val KEY_ALARM_VOLUME_ORIGINAL = "alarm_volume_original"

@@ -134,7 +134,7 @@ object WorkAlertLanguage {
         "Všetci členovia budú odpojení a pozývací kód prestane platiť." to "All members will be disconnected and the invitation code will stop working.",
         "POTVRDIŤ" to "CONFIRM",
         "Chyba spojenia. Skús to znova." to "Connection error. Please try again.",
-        "3841 Hz — WorkAlert (predvolené)" to "3841 Hz — WorkAlert (default)",
+        "WorkAlert" to "WorkAlert",
         "Pôvodný zvuk WorkAlert" to "Original WorkAlert sound",
         "WorkAlert — skupinové upozornenia" to "WorkAlert — group notifications",
         "Samostatné upozornenie a tlačidlo signálu pre každú skupinu" to "A separate persistent notification and signal button for each group"

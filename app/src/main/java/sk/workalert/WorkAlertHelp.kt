@@ -32,11 +32,11 @@ Každý člen môže odpoveď zmeniť. Opätovným stlačením aktívnej odpoved
 6. Zapnutie a vypnutie oznámení skupín
 Každá skupina má samostatné trvalé oznámenie. Oznámenie obsahuje tlačidlá NIE, názov skupiny a ÁNO a môže zostať zobrazené aj po zatvorení aplikácie.
 Na karte skupiny je × vľavo hore a + vpravo hore. Keď sú oznámenia skupiny zapnuté, + je jemne zeleno zvýraznený. Stlačením × vypnete oznámenie aj budúce upozornenia, zvuk a vibrácie tejto skupiny iba na tomto telefóne. × sa zvýrazní načerveno. Stlačením + upozornenia skupiny znovu zapnete; zobrazí sa aj jej aktuálny stav. Vzhľad tlačidiel ukazuje, či je skupina zapnutá. Členstvo v skupine sa tým nemení. Karta priečinka má tiež × a +: ovládajú oznámenia všetkých skupín v priečinku aj v jeho podpriečinkoch. Tlačidlo × sa zvýrazní, keď sú všetky tieto skupiny vypnuté; + sa zvýrazní, keď sú všetky zapnuté. Pri zmiešanom stave nie je zvýraznené ani jedno.
-Úzke vysoké tlačidlo × naľavo od zoznamu vypne oznámenia všetkých skupín. Zelené + napravo ich všetky zapne. Obe tlačidlá kopírujú výšku zoznamu kariet. Tieto voľby platia len pre tento telefón.
-Tlačidlo ZATVORIŤ VŠETKO naspodku vypne oznámenia, obnoví pôvodnú hlasitosť budíka a zatvorí aplikáciu. Členstvo v skupinách zostane zachované.
+Vysoké bočné tlačidlá × a + ovládajú oznámenia podľa otvoreného miesta. Na hlavnej obrazovke sa týkajú všetkých skupín vrátane priečinkov; vo vnútri priečinka len skupín v ňom a jeho podpriečinkoch. Zvýraznenie ukazuje stav tejto oblasti: × svieti, keď sú všetky skupiny vypnuté, + keď sú všetky zapnuté; pri zmiešanom stave nesvieti ani jedno. Nastavenia platia len pre tento telefón.
+Tlačidlo ZAVRIEŤ VŠETKY UPOZORNENIA A UKONČIŤ uloží aktuálny výber zapnutých skupín, vypne všetky oznámenia, obnoví pôvodnú hlasitosť budíka a zatvorí aplikáciu. Tlačidlom OBNOVIŤ PREDCHÁDZAJÚCI VÝBER neskôr vrátite uložený stav skupín. Členstvo v skupinách zostane zachované.
 
 7. Zvuk a vibrácie
-Správca môže v ponuke SPRÁVA SKUPINY vybrať zvuk signálu pre svoju skupinu. Dostupné zvuky sú zabudované v aplikácii a výber sa zdieľa s členmi cez server, keď je spojenie dostupné. Pri prijatí signálu sa prehrá vybraný zvuk a vibrácia. Pri odpovedi sa telefón zavibruje; prijatie odpovede vyvolá vibráciu bez zvuku. Fungovanie vibrácií ovplyvňujú aj nastavenia Androidu.
+Správca môže v ponuke SPRÁVA SKUPINY vybrať zvuk signálu pre svoju skupinu. Predvolený zvuk sa volá WorkAlert. Dostupné zvuky sú zabudované v aplikácii a výber sa zdieľa s členmi cez server, keď je spojenie dostupné. Pri prijatí signálu sa prehrá vybraný zvuk a vibrácia. Pri odpovedi sa telefón zavibruje; prijatie odpovede vyvolá vibráciu bez zvuku. Fungovanie vibrácií ovplyvňujú aj nastavenia Androidu.
 
 8. Správa skupiny a odchod
 Všetky karty majú dole tlačidlo SPRÁVA SKUPINY. Správca môže skupinu premenovať, zmeniť kód, vybrať zvuk alebo ju odstrániť. Správca aj člen môžu skupinu presunúť do iného priečinka. Člen môže v tomto menu aj opustiť skupinu. Presun mení len vaše miestne usporiadanie; opustenie skupiny odpojí vás od nej.
@@ -52,8 +52,8 @@ Všetky karty majú dole tlačidlo SPRÁVA SKUPINY. Správca môže skupinu prem
 Pripájací kód zdieľajte len s pozvanými kolegami. Správca môže kód zmeniť, čím zablokuje nové pripojenia cez starý kód. Vypnutie oznámenia nemení členstvo v skupine. Ak chcete odísť, použite OPUSTIŤ SKUPINU v správe skupiny.
 
 11. Priečinky a navigácia
-Tlačidlo VYTVORIŤ PRIEČINOK vytvorí priečinok v aktuálnom mieste. Priečinky môžu obsahovať skupiny aj ďalšie priečinky. Karty priečinkov sa otvárajú ťuknutím; v riadku nad kartami vidíte cestu, napríklad „Práca / Zmena A“. Ťuknutím na časť cesty sa vrátite na danú úroveň. Tlačidlo Späť na telefóne tiež prejde o úroveň vyššie.
-V menu SPRÁVA SKUPINY vyberte PRESUNÚŤ a potom cieľový priečinok. Skupinu možno presunúť aj na hlavnú obrazovku alebo pri presune vytvoriť nový priečinok. Vytvorenie alebo vstup do skupiny ju uloží do práve otvoreného priečinka. Priečinky a ich obsah sú uložené iba v tomto telefóne; nemenia skupinu ani jej členov.
+Tlačidlo VYTVORIŤ PRIEČINOK vytvorí priečinok v aktuálnom mieste. Priečinky môžu obsahovať skupiny aj ďalšie priečinky. Karty priečinkov sa otvárajú ťuknutím; cesta nad kartami vždy začína koreňom, napríklad „Hlavné / Práca / Zmena A“. Ťuknutím na časť cesty sa vrátite na danú úroveň. Tlačidlo Späť na telefóne tiež prejde o úroveň vyššie.
+V menu SPRÁVA SKUPINY vyberte PRESUNÚŤ. Otvorí sa výber priečinka, ktorý zobrazuje iba podpriečinky aktuálnej úrovne. Cestu môžete použiť na návrat vyššie; tlačidlom PRESUNÚŤ SEM vyberiete otvorený priečinok a na hlavnej úrovni PRESUNÚŤ NA HLAVNÚ OBRAZOVKU. Tlačidlo VYTVORIŤ PRIEČINOK TU vytvorí priečinok v otvorenom mieste a presunie doň skupinu. Vytvorenie alebo vstup do skupiny ju uloží do práve otvoreného priečinka. Priečinky a ich obsah sú uložené iba v tomto telefóne; nemenia skupinu ani jej členov.
     """.trimIndent()
 
     private val RUSSIAN = """
@@ -82,11 +82,11 @@ WorkAlert помогает быстро позвать коллег в груп�
 6. Включение и отключение уведомлений групп
 У каждой группы своё постоянное уведомление с кнопками «НЕТ», названием группы и «ДА». Оно может оставаться в панели уведомлений после закрытия приложения.
 На карточке группы есть × слева вверху и + справа вверху. Когда уведомления группы включены, «+» слегка подсвечен зелёным. Нажатие «×» отключает уведомление и будущие сигналы, звук и вибрацию этой группы только на этом телефоне; «×» подсвечивается красным. Нажатие «+» снова включает уведомления и показывает актуальное состояние группы. Подсветка показывает, включены ли уведомления. Членство в группе не меняется. У папки тоже есть × и +: они отключают или включают уведомления всех групп в этой папке и её вложенных папках. Крестик подсвечивается, когда выключены все эти группы, плюс — когда включены все; при смешанном состоянии не подсвечивается ни одна кнопка.
-Узкая высокая кнопка × слева от списка отключает уведомления всех групп. Зелёная кнопка + справа включает их для всех групп. Высота обеих кнопок соответствует списку карточек. Эти настройки действуют только на этом телефоне.
-Кнопка ЗАКРЫТЬ ВСЁ внизу отключает уведомления, возвращает исходную громкость будильника и закрывает приложение. Вы останетесь участником групп.
+Высокие боковые кнопки × и + управляют уведомлениями в зависимости от открытого места. На главном экране они действуют на все группы, в том числе в папках; внутри папки — только на группы в ней и во вложенных папках. Подсветка показывает состояние этой области: × горит, когда отключены все группы, + — когда включены все; при смешанном состоянии не горит ни одна. Настройки действуют только на этом телефоне.
+Кнопка ЗАКРЫТЬ ВСЕ УВЕДОМЛЕНИЯ И ВЫЙТИ сохраняет текущий набор включённых групп, отключает все уведомления, возвращает исходную громкость будильника и закрывает приложение. Кнопка ВОССТАНОВИТЬ ПРЕДЫДУЩИЙ НАБОР позже возвращает сохранённое состояние групп. Членство в группах сохраняется.
 
 7. Звук и вибрация
-Администратор выбирает звук сигнала для своей группы через УПРАВЛЕНИЕ ГРУППОЙ. Звуки встроены в приложение, а выбор передаётся участникам через сервер при наличии связи. При получении сигнала проигрывается выбранный звук и вибрация. При отправке ответа телефон вибрирует; полученный ответ вызывает вибрацию без звука. На вибрацию также влияют настройки Android.
+Администратор выбирает звук сигнала для своей группы через УПРАВЛЕНИЕ ГРУППОЙ. Предустановленный звук называется WorkAlert. Звуки встроены в приложение, а выбор передаётся участникам через сервер при наличии связи. При получении сигнала проигрывается выбранный звук и вибрация. При отправке ответа телефон вибрирует; полученный ответ вызывает вибрацию без звука. На вибрацию также влияют настройки Android.
 
 8. Управление группой и выход
 На каждой карточке внизу есть кнопка УПРАВЛЕНИЕ ГРУППОЙ. Администратор может переименовать группу, сменить код, выбрать звук или удалить её. Администратор и участник могут переместить группу в папку. Участник также может покинуть группу из этого меню. Перемещение меняет только порядок на вашем телефоне; выход отключает вас от группы.
@@ -102,8 +102,8 @@ WorkAlert помогает быстро позвать коллег в груп�
 Передавайте код подключения только приглашённым коллегам. Администратор может сменить код, чтобы запретить новые подключения по старому. Отключение уведомлений не меняет членство. Чтобы выйти, выберите ПОКИНУТЬ ГРУППУ в меню управления.
 
 11. Папки и навигация
-Кнопка СОЗДАТЬ ПАПКУ создаёт папку в текущем месте. Папки могут содержать группы и другие папки. Нажмите карточку папки, чтобы открыть её. Строка над карточками показывает путь, например «Работа / Смена А»; нажмите часть пути, чтобы вернуться на этот уровень. Кнопка «Назад» на телефоне также поднимает на один уровень.
-В меню УПРАВЛЕНИЕ ГРУППОЙ выберите ПЕРЕМЕСТИТЬ и укажите папку. Группу можно переместить на главный экран или создать новую папку прямо во время перемещения. Создание группы и вступление по коду помещают её в открытую папку. Папки и расположение групп хранятся только на этом телефоне и не меняют данные группы или расположение у коллег.
+Кнопка СОЗДАТЬ ПАПКУ создаёт папку в текущем месте. Папки могут содержать группы и другие папки. Нажмите карточку папки, чтобы открыть её. Строка над карточками всегда показывает путь от корня, например «Главное / Работа / Смена А»; нажмите часть пути, чтобы вернуться на этот уровень. Кнопка «Назад» на телефоне также поднимает на один уровень.
+В меню УПРАВЛЕНИЕ ГРУППОЙ выберите ПЕРЕМЕСТИТЬ. Откроется выбор папки с путём сверху и только вложенными папками текущего уровня. Нажмите папку, чтобы войти в неё, затем выберите ПЕРЕМЕСТИТЬ СЮДА; в корне можно переместить группу на главный экран. Кнопка СОЗДАТЬ ПАПКУ ЗДЕСЬ создаёт папку в текущем месте и помещает туда группу. Создание группы и вступление по коду помещают её в открытую папку. Папки и расположение групп хранятся только на этом телефоне и не меняют данные группы или расположение у коллег.
     """.trimIndent()
 
     private val ENGLISH = """
@@ -132,11 +132,11 @@ Any member can change a response. Tapping the active answer again clears it: bot
 6. Enabling and disabling group notifications
 Each group has its own persistent notification with NO, the group name, and YES controls. It can remain in the notification shade after the app is closed.
 Each group card has × at the upper left and + at the upper right. When the group’s notifications are enabled, + has a subtle green highlight. Tapping × disables that group’s notification and future alerts, sound and vibration on this phone; × receives a subtle red highlight. Tapping + enables notifications again and shows the group’s current state. The highlights indicate whether notifications are enabled. Your group membership is unchanged. Folder cards also have × and + controls for all groups inside that folder, including nested folders. × is highlighted when every contained group is disabled; + is highlighted when every contained group is enabled. Neither is highlighted when the state is mixed.
-The narrow tall × on the left of the group list disables notifications for every group. The green + on the right enables them all. Both controls follow the height of the group cards. These settings apply only to this phone.
-The CLOSE ALL button at the bottom disables notifications, restores the original alarm volume and closes the app. You remain a member of your groups.
+The tall side × and + buttons apply to the currently open area. On the home screen they affect all groups, including those in folders; inside a folder they affect only groups in that folder and its subfolders. Their highlight reflects that area: × lights when every group is off, + when every group is on, and neither lights for a mixed state. These settings apply only to this phone.
+CLOSE ALL NOTIFICATIONS & EXIT saves which groups are enabled, disables all notifications, restores the original alarm volume and closes the app. RESTORE PREVIOUS SELECTION later restores the saved group states. Your group membership remains unchanged.
 
 7. Sound and vibration
-An administrator chooses the group signal sound from GROUP MANAGEMENT. Sounds are built into the app, and the choice is shared with members through the server when connected. Receiving a signal plays the selected sound and vibration. Sending a response vibrates the phone; receiving a response vibrates without sound. Android vibration settings also apply.
+An administrator chooses the group signal sound from GROUP MANAGEMENT. The default sound is named WorkAlert. Sounds are built into the app, and the choice is shared with members through the server when connected. Receiving a signal plays the selected sound and vibration. Sending a response vibrates the phone; receiving a response vibrates without sound. Android vibration settings also apply.
 
 8. Group management and leaving
 Every card has GROUP MANAGEMENT at the bottom. Administrators can rename or delete a group, change its joining code, or choose its signal sound. Both administrators and members can move the group to a folder. A member can also leave the group from this menu. Moving changes only the local organization; leaving disconnects you from the group.
@@ -152,7 +152,7 @@ Every card has GROUP MANAGEMENT at the bottom. Administrators can rename or dele
 Share the joining code only with invited colleagues. An administrator can change the code to block new joins with the old one. Disabling notifications does not affect membership. To leave a group, choose LEAVE GROUP in group management.
 
 11. Folders and navigation
-CREATE FOLDER adds a folder at the current location. Folders can contain groups and subfolders. Tap a folder card to open it. The row above the cards shows the current path, such as “Work / Shift A”; tap a path segment to return to that level. The phone’s Back button also moves up one level.
-In GROUP MANAGEMENT, choose MOVE and select a destination folder. You can move a group to the home screen or create a new folder while moving it. Creating or joining a group places it in the currently open folder. Folders and group locations are saved only on this phone; they do not change group data or what colleagues see.
+CREATE FOLDER adds a folder at the current location. Folders can contain groups and subfolders. Tap a folder card to open it. The row above the cards always shows the path from the root, such as “Home / Work / Shift A”; tap a path segment to return to that level. The phone’s Back button also moves up one level.
+In GROUP MANAGEMENT, choose MOVE. The folder picker shows the current path and only the subfolders at that level. Tap a folder to enter it, then choose MOVE HERE; at the root, choose MOVE TO MAIN SCREEN. CREATE FOLDER HERE creates a folder at the current level and places the group inside it. Creating or joining a group places it in the currently open folder. Folders and group locations are saved only on this phone; they do not change group data or what colleagues see.
     """.trimIndent()
 }
