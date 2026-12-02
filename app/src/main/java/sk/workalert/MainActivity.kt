@@ -474,7 +474,7 @@ class MainActivity : Activity() {
 
     private fun folderBreadcrumb(folderId: String?, onNavigate: (String?) -> Unit): SpannableStringBuilder {
         val path = WorkAlertFolders.path(this, folderId)
-        val segments = mutableListOf(tr("Hlavné", "Главное", "Home") to null)
+        val segments = mutableListOf<Pair<String, String?>>(tr("Hlavné", "Главное", "Home") to null)
         path.forEach { segments.add(it.name to it.id) }
         val text = SpannableStringBuilder()
         segments.forEachIndexed { index, (name, destinationId) ->
