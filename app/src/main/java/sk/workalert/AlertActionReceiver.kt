@@ -10,6 +10,7 @@ class AlertActionReceiver : BroadcastReceiver() {
         when (intent.action) {
             GroupNotifications.ACTION_GROUP_SIGNAL -> {
                 val groupId = intent.getStringExtra(GroupNotifications.EXTRA_GROUP_ID) ?: return
+                if (!GroupNotifications.isEnabled(context, groupId)) return
                 AlertTone.vibrateOnly(context)
                 val pendingResult = goAsync()
                 WorkAlertBackend.sendGroupSignal(groupId) { result ->
@@ -23,6 +24,7 @@ class AlertActionReceiver : BroadcastReceiver() {
                 val groupName = intent.getStringExtra(GroupNotifications.EXTRA_GROUP_NAME) ?: "WorkAlert"
                 val eventId = intent.getStringExtra(GroupNotifications.EXTRA_EVENT_ID) ?: return
                 val answer = intent.getStringExtra(GroupNotifications.EXTRA_ANSWER) ?: return
+                if (!GroupNotifications.isEnabled(context, groupId)) return
                 if (answer !in setOf("yes", "no") ||
                     !GroupNotifications.canAnswer(context, groupId, eventId)
                 ) return
@@ -35,3 +37,4 @@ class AlertActionReceiver : BroadcastReceiver() {
         }
     }
 }
+

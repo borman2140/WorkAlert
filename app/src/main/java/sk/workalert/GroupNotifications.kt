@@ -33,7 +33,7 @@ object GroupNotifications {
     private const val KEY_STATUS_PREFIX = "signal_status_"
     private const val KEY_REVISION_PREFIX = "signal_revision_"
     private const val KEY_SOUND_PREFIX = "signal_sound_"
-    private const val KEY_HIDDEN_PREFIX = "notification_hidden_"
+    private const val KEY_ENABLED_PREFIX = "notification_enabled_"
     private val IDLE_BUTTON_COLOR = Color.rgb(36, 52, 66)
     private val NO_BUTTON_COLOR = Color.rgb(116, 63, 67)
     private val YES_BUTTON_COLOR = Color.rgb(99, 214, 155)
@@ -57,7 +57,7 @@ object GroupNotifications {
     }
 
     fun show(context: Context, group: WorkGroup) {
-        if (preferences(context).getBoolean(KEY_HIDDEN_PREFIX + group.groupId, false)) return
+        if (!isEnabled(context, group.groupId)) return
         if (Build.VERSION.SDK_INT >= 33 &&
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return
@@ -175,7 +175,6 @@ object GroupNotifications {
         val oldRevision = prefs.getLong(KEY_REVISION_PREFIX + groupId, -1L)
         if (oldEvent == eventId && revision < oldRevision) return
         val edit = prefs.edit()
-        if (oldEvent != eventId) edit.remove(KEY_HIDDEN_PREFIX + groupId)
         if (!soundId.isNullOrBlank() && AlertTone.isKnownSoundId(soundId)) {
             edit.putString(KEY_SOUND_PREFIX + groupId, soundId)
         }
@@ -247,20 +246,46 @@ object GroupNotifications {
         groupIds.forEach { dismiss(context, it) }
     }
 
+    fun disableAll(context: Context, groups: List<WorkGroup>) {
+        val groupIds = (preferences(context).getStringSet(KEY_GROUP_IDS, emptySet())?.toSet() ?: emptySet()) + groups.map { it.groupId }
+        groupIds.forEach { setEnabled(context, it, false) }
+    }
+
+    fun enableAll(context: Context, groups: List<WorkGroup>) {
+        groups.forEach { setEnabled(context, it, true, it.name) }
+    }
+
+    fun isEnabled(context: Context, groupId: String): Boolean =
+        preferences(context).getBoolean(KEY_ENABLED_PREFIX + groupId, true)
+
+    fun setEnabled(context: Context, groupId: String, enabled: Boolean, groupName: String = "WorkAlert") {
+        val prefs = preferences(context)
+        prefs.edit().putBoolean(KEY_ENABLED_PREFIX + groupId, enabled).apply()
+        if (enabled) {
+            remember(context, groupId)
+            show(context, WorkGroup(groupId, groupName.ifBlank { "WorkAlert" }, false))
+        } else {
+            val id = prefs.getInt(KEY_ID_PREFIX + groupId, stableFallbackId(groupId))
+            manager(context).cancel(id)
+        }
+        context.sendBroadcast(Intent(ACTION_STATE_CHANGED).setPackage(context.packageName))
+    }
+
     fun cancel(context: Context, groupId: String) {
         val prefs = preferences(context)
         val id = prefs.getInt(KEY_ID_PREFIX + groupId, stableFallbackId(groupId))
         manager(context).cancel(id)
         val groups = prefs.getStringSet(KEY_GROUP_IDS, emptySet())?.toMutableSet() ?: mutableSetOf()
         groups.remove(groupId)
-        prefs.edit().putStringSet(KEY_GROUP_IDS, groups).remove(KEY_ID_PREFIX + groupId).apply()
+        prefs.edit().putStringSet(KEY_GROUP_IDS, groups)
+            .remove(KEY_ID_PREFIX + groupId)
+            .remove(KEY_ENABLED_PREFIX + groupId)
+            .apply()
     }
 
-    /** Hide this group's persistent shade notification until its next new signal arrives. */
+    /** Disable this group's notification and all future alerts on this phone until enabled again. */
     fun dismiss(context: Context, groupId: String) {
-        preferences(context).edit().putBoolean(KEY_HIDDEN_PREFIX + groupId, true).apply()
-        val id = preferences(context).getInt(KEY_ID_PREFIX + groupId, stableFallbackId(groupId))
-        manager(context).cancel(id)
+        setEnabled(context, groupId, false)
     }
 
     private fun notificationId(context: Context, groupId: String): Int {
@@ -295,6 +320,7 @@ object GroupNotifications {
     private fun manager(context: Context) =
         context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 }
+
 
 
 

@@ -14,6 +14,7 @@ import android.os.Bundle
 import android.text.InputType
 import android.view.Gravity
 import android.view.View
+import android.widget.FrameLayout
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -24,6 +25,9 @@ class MainActivity : Activity() {
     private lateinit var root: LinearLayout
     private lateinit var status: TextView
     private lateinit var groupsContainer: LinearLayout
+    private lateinit var groupsFrame: FrameLayout
+    private lateinit var disableAllButton: TextView
+    private lateinit var enableAllButton: TextView
     private var currentGroups: List<WorkGroup> = emptyList()
     private var stateReceiverRegistered = false
     private val groupStateReceiver = object : android.content.BroadcastReceiver() {
@@ -234,8 +238,25 @@ class MainActivity : Activity() {
         root.addView(label(tr("MOJE SKUPINY", "МОИ ГРУППЫ"), 16f, Color.rgb(242, 245, 247), Gravity.START).apply {
             setPadding(0, dp(22), 0, dp(8))
         })
-        groupsContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        root.addView(groupsContainer, LinearLayout.LayoutParams(-1, -2))
+        groupsFrame = FrameLayout(this)
+        groupsContainer = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(40), 0, dp(40), 0)
+        }
+        groupsFrame.addView(groupsContainer, FrameLayout.LayoutParams(-1, -2))
+        disableAllButton = makeNotificationToggle("×", false, false) {
+            GroupNotifications.disableAll(this, currentGroups)
+            status.text = tr("Oznámenia všetkých skupín sú vypnuté.", "Уведомления всех групп отключены.")
+            renderGroups(currentGroups)
+        }.apply { contentDescription = tr("Vypnúť oznámenia všetkých skupín", "Отключить уведомления всех групп") }
+        enableAllButton = makeNotificationToggle("＋", true, true) {
+            GroupNotifications.enableAll(this, currentGroups)
+            status.text = tr("Oznámenia všetkých skupín sú zapnuté.", "Уведомления всех групп включены.")
+            renderGroups(currentGroups)
+        }.apply { contentDescription = tr("Zapnúť oznámenia všetkých skupín", "Включить уведомления всех групп") }
+        groupsFrame.addView(disableAllButton, FrameLayout.LayoutParams(dp(32), -1, Gravity.START))
+        groupsFrame.addView(enableAllButton, FrameLayout.LayoutParams(dp(32), -1, Gravity.END))
+        root.addView(groupsFrame, LinearLayout.LayoutParams(-1, -2))
 
 
         root.addView(makeButton(tr("ZATVORIŤ VŠETKO", "ЗАКРЫТЬ ВСЁ", "CLOSE ALL"), Color.rgb(116, 63, 67)) {
@@ -269,9 +290,17 @@ class MainActivity : Activity() {
     private fun renderGroups(groups: List<WorkGroup>) {
         groupsContainer.removeAllViews()
         if (groups.isEmpty()) {
+            disableAllButton.visibility = View.GONE
+            enableAllButton.visibility = View.GONE
             groupsContainer.addView(label(tr("Zatiaľ tu nie sú žiadne skupiny.", "Пока нет групп."), 14f, Color.rgb(169, 183, 194), Gravity.CENTER))
             return
         }
+        disableAllButton.visibility = View.VISIBLE
+        enableAllButton.visibility = View.VISIBLE
+        val anyEnabled = groups.any { GroupNotifications.isEnabled(this, it.groupId) }
+        val anyDisabled = groups.any { !GroupNotifications.isEnabled(this, it.groupId) }
+        styleNotificationToggle(disableAllButton, anyEnabled, false)
+        styleNotificationToggle(enableAllButton, anyDisabled, true)
         groups.forEachIndexed { index, group ->
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -286,11 +315,14 @@ class MainActivity : Activity() {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
             }
-            header.addView(weightedButton("×", Color.rgb(116, 63, 67), 1f) {
+            val notificationsEnabled = GroupNotifications.isEnabled(this, group.groupId)
+            header.addView(makeNotificationToggle("×", !notificationsEnabled, false) {
                 GroupNotifications.dismiss(this, group.groupId)
-                status.text = tr("Oznámenie skupiny bolo zatvorené.", "Уведомление группы закрыто.")
+                status.text = tr("Oznámenia skupiny sú vypnuté.", "Уведомления группы отключены.")
+                renderGroups(currentGroups)
             }.apply {
                 contentDescription = tr("Zatvoriť oznámenie", "Закрыть уведомление")
+                layoutParams = LinearLayout.LayoutParams(dp(52), dp(52)).apply { marginEnd = dp(4) }
             })
             val titleBlock = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -304,19 +336,14 @@ class MainActivity : Activity() {
                 marginStart = dp(4)
                 marginEnd = dp(4)
             })
-            if (group.isAdmin) {
-                header.addView(weightedButton("⋮", Color.rgb(36, 52, 66), 1f) {
-                    showAdminOptions(group)
-                }.apply {
-                    textSize = 24f
-                    contentDescription = tr("Správa skupiny", "Управление группой")
-                })
-            } else {
-                header.addView(View(this), LinearLayout.LayoutParams(0, dp(52), 1f).apply {
-                    marginStart = dp(4)
-                    marginEnd = dp(4)
-                })
-            }
+            header.addView(makeNotificationToggle("＋", notificationsEnabled, true) {
+                GroupNotifications.setEnabled(this, group.groupId, true, group.name)
+                status.text = tr("Oznámenia skupiny sú zapnuté.", "Уведомления группы включены.")
+                renderGroups(currentGroups)
+            }.apply {
+                contentDescription = tr("Zapnúť oznámenie skupiny", "Включить уведомления группы")
+                layoutParams = LinearLayout.LayoutParams(dp(52), dp(52)).apply { marginStart = dp(4) }
+            })
             card.addView(header)
             val signalStatus = GroupNotifications.signalStatus(this, group.groupId)
             val responseEnabled = signalStatus in setOf("pending", "yes", "no")
@@ -356,9 +383,42 @@ class MainActivity : Activity() {
                         }
                     }
                 }.apply { (layoutParams as LinearLayout.LayoutParams).topMargin = dp(8) })
+            } else {
+                card.addView(makeButton(tr("SPRÁVA SKUPINY", "УПРАВЛЕНИЕ ГРУППОЙ"), Color.rgb(36, 52, 66)) {
+                    showAdminOptions(group)
+                }.apply {
+                    contentDescription = tr("Správa skupiny", "Управление группой")
+                    (layoutParams as LinearLayout.LayoutParams).topMargin = dp(8)
+                })
             }
             groupsContainer.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = if (index == groups.lastIndex) 0 else dp(12) })
         }
+    }
+
+    private fun makeNotificationToggle(symbol: String, highlighted: Boolean, plus: Boolean, action: () -> Unit) =
+        TextView(this).apply {
+            text = symbol
+            textSize = if (plus) 21f else 23f
+            gravity = Gravity.CENTER
+            setTextColor(Color.rgb(242, 245, 247))
+            isClickable = true
+            isFocusable = true
+            setPadding(dp(2), dp(4), dp(2), dp(4))
+            styleNotificationToggle(this, highlighted, plus)
+            setOnClickListener { performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP); action() }
+        }
+
+    private fun styleNotificationToggle(button: TextView, highlighted: Boolean, plus: Boolean) {
+        val accent = if (plus) Color.rgb(99, 214, 155) else Color.rgb(212, 72, 72)
+        val base = if (highlighted) {
+            Color.argb(if (plus) 74 else 78, Color.red(accent), Color.green(accent), Color.blue(accent))
+        } else Color.rgb(36, 52, 66)
+        button.background = GradientDrawable().apply {
+            setColor(base)
+            setStroke(dp(if (highlighted) 2 else 1), if (highlighted) accent else Color.rgb(64, 84, 99))
+            cornerRadius = dp(13).toFloat()
+        }
+        button.elevation = if (highlighted) dp(4).toFloat() else 0f
     }
 
     private fun weightedButton(text: String, color: Int, weight: Float, action: () -> Unit) =
@@ -607,6 +667,7 @@ dialog.setOnShowListener {
         private const val KEY_ALARM_VOLUME_ORIGINAL = "alarm_volume_original"
     }
 }
+
 
 
 

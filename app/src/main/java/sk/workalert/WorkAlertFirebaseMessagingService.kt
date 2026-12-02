@@ -23,7 +23,9 @@ class WorkAlertFirebaseMessagingService : FirebaseMessagingService() {
                 val revision = data["revision"]?.toLongOrNull() ?: 0L
                 val soundId = data["soundId"]
                 GroupNotifications.updateSignal(applicationContext, groupId, groupName, eventId, status, revision, soundId)
-                if (data["senderUid"] != FirebaseAuth.getInstance().currentUser?.uid) {
+                if (GroupNotifications.isEnabled(applicationContext, groupId) &&
+                    data["senderUid"] != FirebaseAuth.getInstance().currentUser?.uid
+                ) {
                     Log.i("WorkAlertFCM", "Incoming group signal received")
                     AlertTone.playWithVibration(
                         applicationContext,
@@ -39,6 +41,7 @@ class WorkAlertFirebaseMessagingService : FirebaseMessagingService() {
                 val revision = data["revision"]?.toLongOrNull() ?: 0L
                 GroupNotifications.updateSignal(applicationContext, groupId, groupName, eventId, status, revision)
                 if (status in setOf("yes", "no") &&
+                    GroupNotifications.isEnabled(applicationContext, groupId) &&
                     data["responderUid"] != FirebaseAuth.getInstance().currentUser?.uid
                 ) {
                     AlertTone.vibrateOnly(applicationContext)
@@ -52,4 +55,5 @@ class WorkAlertFirebaseMessagingService : FirebaseMessagingService() {
         }
     }
 }
+
 

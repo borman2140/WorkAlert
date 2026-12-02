@@ -10,164 +10,141 @@ object WorkAlertHelp {
 WORKALERT 1.0 — POUŽÍVATEĽSKÁ PRÍRUČKA
 
 1. Na čo slúži WorkAlert
-WorkAlert umožňuje rýchlo upozorniť kolegov v skupine. Člen môže odoslať signál, ostatní môžu odpovedať ÁNO alebo NIE. Aplikácia môže zostať zatvorená; skupinové oznámenia a doručovanie upozornení fungujú na pozadí, ak má telefón internet a povolené oznámenia.
+WorkAlert umožňuje rýchlo upozorniť kolegov v skupine. Ktokoľvek zo skupiny môže odoslať signál a členovia môžu odpovedať ÁNO alebo NIE. Signály a odpovede sa doručujú cez internet. Oznámenia môžu fungovať aj po zatvorení aplikácie, ak má telefón internet a povolené oznámenia.
 
 2. Jazyk a pomocník
-Vľavo hore stlačte „SK / RU / EN“ a prepnete medzi slovenčinou, ruštinou a angličtinou. Voľba sa uloží v telefóne. Tlačidlo „?“ vpravo hore otvorí túto príručku v zvolenom jazyku. Príručka sa dá posúvať.
+Tlačidlo SK / RU / EN vľavo hore prepína slovenčinu, ruštinu a angličtinu. Voľba sa uloží v tomto telefóne. Tlačidlo ? vpravo hore otvorí túto príručku v zvolenom jazyku; text môžete posúvať.
 
 3. Vytvorenie skupiny a pozvanie kolegov
-1) Stlačte „VYTVORIŤ SKUPINU“ a zadajte názov (1 až 40 znakov).
-2) Po vytvorení sa zobrazí štvormiestny pripájací kód. Pošlite ho kolegovi.
-3) Kód sa zobrazuje vpravo hore po otvorení ponuky ⋮ v karte skupiny.
-4) Ak chcete zneplatniť starý kód, zvoľte „Zmeniť kód pozvánky“. Zobrazí sa nový kód a starý prestane fungovať. Členovia, ktorí už sú v skupine, zostanú pripojení.
+1) Stlačte VYTVORIŤ SKUPINU a zadajte názov skupiny.
+2) Po vytvorení sa zobrazí štvormiestny pripájací kód. Pošlite ho kolegom, ktorých chcete pozvať.
+3) Kód nájdete aj neskôr: správca otvorí SPRÁVU SKUPINY v spodnej časti karty; kód sa zobrazí vpravo hore v ponuke.
+4) V ponuke môžete zmeniť pozývací kód. Starý kód potom prestane fungovať, existujúci členovia však zostanú pripojení.
 
 4. Pripojenie ku skupine
-Stlačte „VSTÚPIŤ POMOCOU KÓDU“, zadajte všetky štyri číslice a potvrďte. Skontrolujte, či vám správca poslal aktuálny kód.
+Stlačte VSTÚPIŤ POMOCOU KÓDU, zadajte všetky štyri číslice a potvrďte. Ak kód nefunguje, požiadajte správcu o aktuálny kód.
 
-5. Ovládanie signálu v skupine
-Každá skupina má tri tlačidlá:
-• „NIE“ vľavo — odpoveď na aktuálny signál.
-• Názov skupiny uprostred — odošle nový signál všetkým členom.
-• „ÁNO“ vpravo — odpoveď na aktuálny signál.
+5. Signál a odpovede
+Každá karta má tri tlačidlá: NIE vľavo, názov skupiny uprostred a ÁNO vpravo. Stredné tlačidlo odošle nový signál. Bočné tlačidlá odpovedajú na aktuálny signál.
+Keď nie je aktívny signál, stredné tlačidlo je červené a odpovede sú sivé. Po novom signáli stredné tlačidlo zožltne; ÁNO a NIE zostávajú sivé až do odpovede. ÁNO sa rozsvieti nazeleno a NIE načerveno. Stredné tlačidlo zostáva žlté.
+Každý člen môže odpoveď zmeniť. Opätovným stlačením aktívnej odpovede ju vynuluje: odpovede zosivejú a stredné tlačidlo sa vráti na červenú. Tým člen potvrdí, že predchádzajúcu odpoveď zaznamenal.
 
-Keď signál nie je aktívny, stredné tlačidlo je červené a odpovede ÁNO/NIE sú sivé. Po novom signáli sa stredné tlačidlo zmení na žlté a obe odpovede zostanú sivé, kým niekto neodpovie. Odpoveď ÁNO sa rozsvieti nazeleno, odpoveď NIE načerveno; stredné tlačidlo zostáva žlté.
-
-Odpoveď môže zmeniť ktorýkoľvek člen. Opätovným stlačením práve aktívnej odpovede ju člen potvrdí/zruší: odpoveď sa vynuluje, bočné tlačidlá zošednú a stredné tlačidlo sa vráti na červenú. Ďalší nový signál začne nový cyklus odpovedí.
-
-6. Oznámenia a ich zatváranie
-Každá skupina má vlastné trvalé oznámenie. Oznámenie zostáva aj po zatvorení aplikácie. Obsahuje rovnaké tri tlačidlá ako karta skupiny; môžete poslať signál alebo odpovedať priamo z oznámenia.
-
-Tlačidlo „×“ na karte jednotlivej skupiny skryje oznámenie iba tejto skupiny na tomto telefóne. Neodpojí vás zo skupiny. Pri ďalšom novom signáli v skupine sa oznámenie znovu zobrazí.
-
-Vysoké tlačidlo „×“ naľavo od zoznamu skupín skryje oznámenia všetkých vašich skupín naraz na tomto telefóne. Jeho výška sleduje celý zoznam: pri jednej skupine je nízke, pri viacerých je vyššie. Členstvo v skupinách zostane zachované. Keď príde nový signál, príslušné oznámenie sa znovu zobrazí. Toto je praktické napríklad po skončení zmeny.
+6. Zapnutie a vypnutie oznámení skupín
+Každá skupina má samostatné trvalé oznámenie. Oznámenie obsahuje tlačidlá NIE, názov skupiny a ÁNO a môže zostať zobrazené aj po zatvorení aplikácie.
+Na karte skupiny je × vľavo hore a + vpravo hore. Keď sú oznámenia skupiny zapnuté, + je jemne zeleno zvýraznený. Stlačením × vypnete oznámenie aj budúce upozornenia, zvuk a vibrácie tejto skupiny iba na tomto telefóne. × sa zvýrazní načerveno. Stlačením + upozornenia skupiny znovu zapnete; zobrazí sa aj jej aktuálny stav. Vzhľad tlačidiel ukazuje, či je skupina zapnutá. Členstvo v skupine sa tým nemení.
+Úzke vysoké tlačidlo × naľavo od zoznamu vypne oznámenia všetkých skupín. Zelené + napravo ich všetky zapne. Obe tlačidlá kopírujú výšku zoznamu kariet. Tieto voľby platia len pre tento telefón.
+Tlačidlo ZATVORIŤ VŠETKO naspodku vypne oznámenia, obnoví pôvodnú hlasitosť budíka a zatvorí aplikáciu. Členstvo v skupinách zostane zachované.
 
 7. Zvuk a vibrácie
-Predvolený zvuk je dodaný zvuk WorkAlert 3841 Hz. V správe skupiny môže správca vybrať zvuk pre svoju skupinu; výber sa synchronizuje členom skupiny, keď je dostupné pripojenie a aktuálna serverová funkcia. K dispozícii je pôvodný zvuk WorkAlert a desať krátkych zvukov. Tlačidlo „TEST ZVUKU“ prehrá predvolený zvuk, aby ste si overili hlasitosť. Aplikácia prehráva zvuk na plnej úrovni; skutočnú hlasitosť ovplyvňuje nastavenie hlasitosti telefónu a zvukové smerovanie zariadenia.
-
-Prichádzajúci signál od kolegu prehrá vybraný zvuk a vibráciu. Pri stlačení ÁNO alebo NIE sa telefón zavibruje; keď odpoveď dostanú ostatní členovia, ich telefón zavibruje bez prehrania zvuku. Zvuky oznámení riadi aplikácia; vibrácie musí povoľovať aj systém a samotný telefón musí mať vibračný motor.
+Správca môže v ponuke SPRÁVA SKUPINY vybrať zvuk signálu pre svoju skupinu. Dostupné zvuky sú zabudované v aplikácii a výber sa zdieľa s členmi cez server, keď je spojenie dostupné. Pri prijatí signálu sa prehrá vybraný zvuk a vibrácia. Pri odpovedi sa telefón zavibruje; prijatie odpovede vyvolá vibráciu bez zvuku. Fungovanie vibrácií ovplyvňujú aj nastavenia Androidu.
 
 8. Správa skupiny a odchod
-Správca môže cez ponuku ⋮ premenovať skupinu, zmeniť pripájací kód, vybrať zvuk signálu alebo skupinu odstrániť. Odstránenie skupiny odpojí všetkých jej členov a zneplatní kód.
-Bežný člen môže stlačiť „OPUSTIŤ SKUPINU“. Tým sa odpojí a oznámenie tejto skupiny sa odstráni. Správca nemôže skupinu opustiť bez toho, aby ju odstránil alebo previedol správu.
+Správca otvorí SPRÁVU SKUPINY v spodnej časti karty. Môže skupinu premenovať, zmeniť kód, vybrať zvuk signálu alebo ju odstrániť. Odstránením sa odpoja všetci členovia a kód prestane platiť.
+Člen má na spodnej časti karty tlačidlo OPUSTIŤ SKUPINU. Odpojí ho zo skupiny a odstráni jej oznámenie. Vypnutie oznámení pomocou × člena zo skupiny neodpojí.
 
-9. Oznámenia a riešenie problémov
-• Ak oznámenia nevidíte, povoľte WorkAlert oznámenia v nastaveniach Androidu. Na novších verziách Androidu povoľte aj systémovú žiadosť o oznámenia pri prvom spustení.
-• Skontrolujte internetové pripojenie a to, či ste stále členom skupiny.
-• Ak nepočuť zvuk, skontrolujte hlasitosť médií/telefonických upozornení, tichý režim a výstup Bluetooth. Skúste „TEST ZVUKU“.
-• Ak odpoveď alebo nový signál nereaguje, počkajte chvíľu a skúste to znova; odoslanie signálov má krátky limit proti opakovanému klepaniu.
-• Zmena skupinového zvuku sa uloží a rozpošle cez serverovú funkciu. Ak výber zlyhá alebo sa na ostatných telefónoch neprejaví, skontrolujte pripojenie a dostupnosť aktualizovanej serverovej časti.
+9. Riešenie problémov
+• Ak sa oznámenia nezobrazujú, najprv skontrolujte zvýraznenie + na karte a potom povoľte oznámenia WorkAlert v nastaveniach Androidu.
+• Skontrolujte internetové pripojenie a členstvo v skupine.
+• Ak zvuk alebo vibrácia nefungujú, skontrolujte hlasitosť, režim Nerušiť, zvukový výstup a systémové nastavenia vibrácií.
+• Ak sa signál alebo odpoveď neaktualizuje, počkajte chvíľu a skúste to znova.
+• Zmena zvuku sa synchronizuje cez serverovú funkciu. Ak sa neprejaví u členov, skontrolujte pripojenie a dostupnosť serverovej časti.
 
-10. Súkromie a bežné používanie
-Pripájací kód zdieľajte len s kolegami, ktorých chcete pozvať. Správca ho môže zmeniť; tým zablokuje nové pripojenia cez starý kód. Zatvorenie oznámenia nikoho neodpojí. Ak sa chcete odpojiť, použite „OPUSTIŤ SKUPINU“ alebo správu skupiny.
+10. Bezpečné používanie
+Pripájací kód zdieľajte len s pozvanými kolegami. Správca môže kód zmeniť, čím zablokuje nové pripojenia cez starý kód. Vypnutie oznámenia nemení členstvo v skupine. Ak chcete odísť, použite OPUSTIŤ SKUPINU.
     """.trimIndent()
 
     private val RUSSIAN = """
 WORKALERT 1.0 — ПОЛНОЕ РУКОВОДСТВО
 
 1. Для чего нужен WorkAlert
-WorkAlert помогает быстро позвать коллег в группе. Участник отправляет сигнал, остальные отвечают «ДА» или «НЕТ». Приложение можно закрыть: групповые уведомления и доставка сигналов продолжают работать в фоне, если у телефона есть интернет и системе разрешены уведомления.
+WorkAlert помогает быстро позвать коллег в группу. Любой участник может отправить сигнал, а остальные — ответить «ДА» или «НЕТ». Сигналы и ответы доставляются через интернет. Уведомления могут работать и после закрытия приложения, если есть интернет и Android разрешает уведомления.
 
 2. Язык и справка
-Нажмите «SK / RU / EN» вверху слева, чтобы переключать словацкий, русский и английский языки. Выбор сохраняется на этом телефоне. Кнопка «?» вверху справа открывает это руководство на выбранном языке. Текст справки можно прокручивать.
+Кнопка SK / RU / EN вверху слева переключает словацкий, русский и английский языки. Выбор сохраняется на этом телефоне. Кнопка ? вверху справа открывает это руководство на выбранном языке; текст можно прокручивать.
 
 3. Создание группы и приглашение коллег
-1) Нажмите «СОЗДАТЬ ГРУППУ» и введите название длиной от 1 до 40 символов.
-2) После создания появится четырёхзначный код подключения. Передайте его коллеге.
-3) Код отображается справа вверху меню ⋮ в карточке группы.
-4) Чтобы сделать старый код недействительным, выберите «Изменить код подключения». Появится новый код, старый перестанет работать. Участники, уже состоящие в группе, останутся в ней.
+1) Нажмите СОЗДАТЬ ГРУППУ и введите её название.
+2) После создания появится четырёхзначный код подключения. Передайте его коллегам, которых хотите пригласить.
+3) Код можно посмотреть позже: администратор открывает УПРАВЛЕНИЕ ГРУППОЙ внизу карточки; код отображается справа вверху меню.
+4) В меню можно изменить код приглашения. Старый код перестанет работать, а уже вступившие участники останутся в группе.
 
 4. Вступление в группу
-Нажмите «ВСТУПИТЬ ПО КОДУ», введите все четыре цифры и подтвердите. Если код не сработал, попросите администратора проверить, не менял ли он его.
+Нажмите ВСТУПИТЬ ПО КОДУ, введите все четыре цифры и подтвердите. Если код не подошёл, попросите администратора прислать актуальный.
 
-5. Сигнал и ответы в группе
-У каждой группы есть три кнопки:
-• «НЕТ» слева — ответ на текущий сигнал.
-• Название группы посередине — отправка нового сигнала всем участникам.
-• «ДА» справа — ответ на текущий сигнал.
+5. Сигнал и ответы
+На карточке группы три кнопки: «НЕТ» слева, название группы посередине и «ДА» справа. Центральная кнопка отправляет новый сигнал. Боковые кнопки отвечают на текущий сигнал.
+Когда сигнала нет, центральная кнопка красная, а ответы серые. После нового сигнала центр становится жёлтым; «ДА» и «НЕТ» остаются серыми до ответа. «ДА» подсвечивается зелёным, «НЕТ» — красным. Центральная кнопка остаётся жёлтой.
+Любой участник может изменить ответ. Повторное нажатие на уже активный ответ сбрасывает его: ответы становятся серыми, центральная кнопка возвращается к красному. Так участник подтверждает, что увидел предыдущий ответ.
 
-Когда активного сигнала нет, центральная кнопка красная, а «ДА» и «НЕТ» серые. После нового сигнала центральная кнопка становится жёлтой; боковые кнопки остаются серыми, пока кто-нибудь не ответит. Ответ «ДА» подсвечивается зелёным, «НЕТ» — красным. Центральная кнопка при этом остаётся жёлтой.
+6. Включение и отключение уведомлений групп
+У каждой группы своё постоянное уведомление с кнопками «НЕТ», названием группы и «ДА». Оно может оставаться в панели уведомлений после закрытия приложения.
+На карточке группы есть × слева вверху и + справа вверху. Когда уведомления группы включены, «+» слегка подсвечен зелёным. Нажатие «×» отключает уведомление и будущие сигналы, звук и вибрацию этой группы только на этом телефоне; «×» подсвечивается красным. Нажатие «+» снова включает уведомления и показывает актуальное состояние группы. Подсветка показывает, включены ли уведомления. Членство в группе не меняется.
+Узкая высокая кнопка × слева от списка отключает уведомления всех групп. Зелёная кнопка + справа включает их для всех групп. Высота обеих кнопок соответствует списку карточек. Эти настройки действуют только на этом телефоне.
+Кнопка ЗАКРЫТЬ ВСЁ внизу отключает уведомления, возвращает исходную громкость будильника и закрывает приложение. Вы останетесь участником групп.
 
-Ответ можно изменить любому участнику. Если повторно нажать на уже активную кнопку ответа, ответ сбросится: боковые кнопки станут серыми, а центральная — красной. Следующий новый сигнал начинает новый цикл ответов.
-
-6. Уведомления и их закрытие
-Для каждой группы создаётся отдельное постоянное уведомление. Оно остаётся в панели уведомлений даже после закрытия приложения. В нём есть те же три кнопки: можно отправить сигнал или ответить прямо из уведомления.
-
-Кнопка «×» в карточке конкретной группы скрывает только её уведомление на этом телефоне. Она не выводит вас из группы. При следующем новом сигнале этой группы уведомление появится снова.
-
-Высокая кнопка «×» слева от списка групп скрывает уведомления всех ваших групп сразу на этом телефоне. Её высота соответствует всему списку: при одной группе кнопка короткая, при нескольких — выше. Вы останетесь участником групп. При новом сигнале соответствующее уведомление появится снова. Это удобно, например, в конце смены.
-
-7. Звуки и вибрация
-По умолчанию используется звук WorkAlert 3841 Гц. Администратор может выбрать звук для своей группы; выбор синхронизируется с участниками, когда есть подключение и доступна актуальная серверная функция. В приложении есть исходный звук WorkAlert и десять коротких сигналов. Кнопка «ТЕСТ ЗВУКА» проигрывает звук по умолчанию, чтобы проверить громкость. Приложение передаёт звук на максимальном уровне; фактическая громкость зависит от настроек телефона и выбранного аудиовыхода.
-
-Полученный от коллеги сигнал сопровождается выбранным звуком и вибрацией. При нажатии «ДА» или «НЕТ» телефон вибрирует; при получении ответа остальные участники получают только вибрацию без звука. Вибрация также зависит от системных настроек и наличия вибромотора в телефоне.
+7. Звук и вибрация
+Администратор выбирает звук сигнала для своей группы через УПРАВЛЕНИЕ ГРУППОЙ. Звуки встроены в приложение, а выбор передаётся участникам через сервер при наличии связи. При получении сигнала проигрывается выбранный звук и вибрация. При отправке ответа телефон вибрирует; полученный ответ вызывает вибрацию без звука. На вибрацию также влияют настройки Android.
 
 8. Управление группой и выход
-Администратор через «УПРАВЛЕНИЕ ГРУППОЙ» может переименовать группу, посмотреть или сменить код подключения, выбрать звук сигнала и удалить группу. Удаление группы отключает всех участников и делает код недействительным.
-Обычный участник может нажать «ПОКИНУТЬ ГРУППУ». Он будет отключён, а уведомление этой группы удалится. Администратор не может выйти из группы, не удалив её или не передав управление.
+Администратор нажимает УПРАВЛЕНИЕ ГРУППОЙ внизу карточки. Там можно переименовать группу, сменить код, выбрать звук сигнала или удалить группу. При удалении отключаются все участники, а код перестаёт действовать.
+У участника внизу карточки есть кнопка ПОКИНУТЬ ГРУППУ. Она отключает его от группы и удаляет её уведомление. Отключение уведомлений кнопкой × не выводит вас из группы.
 
-9. Уведомления и устранение проблем
-• Если уведомления не появляются, разрешите уведомления WorkAlert в настройках Android. На новых версиях Android также подтвердите системный запрос при первом запуске.
-• Проверьте интернет и убедитесь, что вы всё ещё состоите в группе.
-• Если нет звука, проверьте громкость, беззвучный режим и подключённые Bluetooth-устройства. Нажмите «ТЕСТ ЗВУКА».
-• Если ответ или новый сигнал не отправился, подождите немного и повторите действие. Между отправками сигнала действует короткая защита от частых нажатий.
-• Выбор звука группы сохраняется и рассылается через серверную функцию. Если сохранить звук не удаётся или он не обновился на телефонах участников, проверьте подключение и доступность актуальной серверной части.
+9. Если что-то не работает
+• Если уведомления не появляются, проверьте, подсвечена ли «+» на карточке, затем разрешите уведомления WorkAlert в настройках Android.
+• Проверьте интернет и членство в группе.
+• Если нет звука или вибрации, проверьте громкость, режим «Не беспокоить», аудиовыход и системные настройки вибрации.
+• Если сигнал или ответ не обновился, подождите немного и повторите действие.
+• Выбор звука передаётся серверной функцией. Если он не появился у участников, проверьте подключение и доступность серверной части.
 
 10. Безопасное использование
-Передавайте код подключения только коллегам, которых хотите пригласить. Администратор может сменить код, чтобы запретить новые вступления по старому. Закрытие уведомления не отключает участника. Чтобы выйти из группы, используйте «ПОКИНУТЬ ГРУППУ» или управление группой.
+Передавайте код подключения только приглашённым коллегам. Администратор может сменить код, чтобы запретить новые подключения по старому. Отключение уведомлений не меняет членство. Чтобы выйти, нажмите ПОКИНУТЬ ГРУППУ.
     """.trimIndent()
 
     private val ENGLISH = """
-        WORKALERT 1.0 — USER GUIDE
-        
-        1. What WorkAlert does
-        WorkAlert lets you quickly alert colleagues in a group. A member can send a signal, and other members can answer YES or NO. Group notifications can remain active when the app is closed, provided the phone has internet access and notifications are allowed.
-        
-        2. Language and help
-        Tap SK / RU / EN at the upper left to cycle through Slovak, Russian and English. The choice is saved on this phone. Tap ? at the upper right to open this guide in the selected language. The guide can be scrolled.
-        
-        3. Create a group and invite colleagues
-        1) Tap CREATE GROUP and enter a name from 1 to 40 characters.
-        2) A four-digit connection code appears after the group is created. Share it with the colleagues you want to invite.
-        3) To see the code later, tap ⋮ in the upper-right corner of the group card. The code appears at the upper-right of that menu.
-        4) To invalidate the old code, choose Change invitation code. A new code is shown; the old one stops working. Current members stay in the group.
-        
-        4. Join a group
-        Tap JOIN WITH CODE, enter all four digits and confirm. If the code does not work, ask the administrator to check whether it has changed.
-        
-        5. Signals and responses
-        Each group card has three controls:
-        • NO on the left answers the current signal.
-        • The group name in the middle sends a new signal to all group members.
-        • YES on the right answers the current signal.
-        
-        When no signal is active, the middle button is red and YES/NO are gray. When a new signal arrives, the middle button turns yellow; the side buttons remain gray until someone responds. YES lights green and NO lights red. The middle button stays yellow.
-        
-        Any member can change a response. Tapping the currently active answer again clears it: both side buttons turn gray and the middle button returns to red. The next signal starts a new response cycle.
-        
-        6. Group notifications
-        Each group has its own persistent notification. It remains in the notification shade when the app is closed and provides the same signal, YES and NO controls as the group card.
-        
-        The × button on a group card hides only that group’s notification on this phone. It does not remove you from the group. The notification appears again when that group sends another signal.
-        
-        The tall × button to the left of the group list hides notifications for all your groups on this phone. Its height follows the list. You remain a member of every group, and a notification reappears when a new signal arrives.
-        
-        7. Sounds and vibration
-        The default sound is the WorkAlert 3841 Hz tone. An administrator can choose a sound for their group; the choice is shared with members when the server connection is available. The list includes the original WorkAlert tone, ten short beeps and ten Morse-code digits. Use TEST SOUND to preview the currently selected sound. Playback uses full app volume, while the actual level also depends on the phone’s volume controls and audio routing.
-        
-        Incoming signals play the group’s selected sound and vibration. Tapping YES or NO gives a light haptic response; other members’ phones vibrate when an answer arrives without playing a sound. System vibration settings and the phone’s vibration motor also affect haptics.
-        
-        8. Group menu and leaving
-        Administrators tap ⋮ in the top-right corner of a group card to rename or delete the group, change its invitation code, or choose the group signal sound. The connection code appears at the top-right of this menu.
-        A regular member can tap LEAVE GROUP. Leaving disconnects the member and removes that group’s notification. An administrator must delete the group to end it for everyone.
-        
-        9. Notifications and troubleshooting
-        • If notifications are missing, allow WorkAlert notifications in Android settings. On newer Android versions, also allow the notification request shown when the app starts.
-        • Check the internet connection and confirm that you are still a group member.
-        • If a sound cannot be heard, check media and notification volume, silent mode and Bluetooth audio routing. Try TEST SOUND.
-        • If a signal or response does not update, wait briefly and try again. Signal sending has a short limit to prevent repeated taps.
-        • Group sound changes are saved and shared through the server function. If a change fails to save or does not reach other phones, check the connection and that the server function is available.
-        
-        10. Privacy and everyday use
-        Share a connection code only with colleagues you want to invite. An administrator can change the code to prevent new members from using the old one. Hiding a notification does not remove anyone from a group. To disconnect, use LEAVE GROUP or the administrator’s group controls.
+WORKALERT 1.0 — USER GUIDE
+
+1. What WorkAlert does
+WorkAlert lets colleagues quickly alert one another in a group. Any member can send a signal, and others can answer YES or NO. Signals and responses are delivered over the internet. Notifications can continue after the app is closed when internet access and Android notification permission are available.
+
+2. Language and help
+The SK / RU / EN button at the upper left switches between Slovak, Russian and English. The choice is saved on this phone. The ? button at the upper right opens this guide in the selected language; the guide can be scrolled.
+
+3. Create a group and invite colleagues
+1) Tap CREATE GROUP and enter a group name.
+2) A four-digit joining code appears after creation. Share it with the colleagues you want to invite.
+3) To see it later, the administrator taps GROUP MANAGEMENT at the bottom of the card. The code appears at the upper right of the menu.
+4) The menu can generate a new invitation code. The old code stops working, while existing members remain in the group.
+
+4. Join a group
+Tap JOIN WITH CODE, enter all four digits and confirm. If the code fails, ask the administrator for the current code.
+
+5. Signals and responses
+Each group card has three buttons: NO on the left, the group name in the middle, and YES on the right. The center sends a new signal. The side buttons answer the current signal.
+When no signal is active, the center is red and both answers are gray. After a new signal, the center turns yellow; YES and NO remain gray until someone responds. YES lights green and NO lights red. The center remains yellow.
+Any member can change a response. Tapping the active answer again clears it: both answers turn gray and the center returns to red. This lets a member acknowledge that they saw the previous response.
+
+6. Enabling and disabling group notifications
+Each group has its own persistent notification with NO, the group name, and YES controls. It can remain in the notification shade after the app is closed.
+Each group card has × at the upper left and + at the upper right. When the group’s notifications are enabled, + has a subtle green highlight. Tapping × disables that group’s notification and future alerts, sound and vibration on this phone; × receives a subtle red highlight. Tapping + enables notifications again and shows the group’s current state. The highlights indicate whether notifications are enabled. Your group membership is unchanged.
+The narrow tall × on the left of the group list disables notifications for every group. The green + on the right enables them all. Both controls follow the height of the group cards. These settings apply only to this phone.
+The CLOSE ALL button at the bottom disables notifications, restores the original alarm volume and closes the app. You remain a member of your groups.
+
+7. Sound and vibration
+An administrator chooses the group signal sound from GROUP MANAGEMENT. Sounds are built into the app, and the choice is shared with members through the server when connected. Receiving a signal plays the selected sound and vibration. Sending a response vibrates the phone; receiving a response vibrates without sound. Android vibration settings also apply.
+
+8. Group management and leaving
+The administrator taps GROUP MANAGEMENT at the bottom of the card to rename or delete the group, change its joining code, or choose its signal sound. Deleting a group disconnects all members and invalidates the code.
+A regular member has LEAVE GROUP at the bottom of the card. It disconnects them and removes that group’s notification. Disabling notifications with × does not remove you from the group.
+
+9. Troubleshooting
+• If notifications are missing, check whether + is highlighted on the card, then allow WorkAlert notifications in Android settings.
+• Check internet access and group membership.
+• If sound or vibration is missing, check volume, Do Not Disturb, audio routing and Android vibration settings.
+• If a signal or response does not update, wait briefly and try again.
+• Group sound choices are shared through a server function. If other members do not receive a change, check the connection and server availability.
+
+10. Safe use
+Share the joining code only with invited colleagues. An administrator can change the code to block new joins with the old one. Disabling notifications does not affect membership. To leave a group, use LEAVE GROUP.
     """.trimIndent()
 }
+
