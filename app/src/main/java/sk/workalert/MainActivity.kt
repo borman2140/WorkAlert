@@ -557,6 +557,12 @@ class MainActivity : Activity() {
             marginStart = -dp(4)
             marginEnd = -dp(4)
         })
+        card.addView(makeButton(tr("SPRÁVA PRIEČINKA", "УПРАВЛЕНИЕ ПАПКОЙ", "FOLDER MANAGEMENT"), Color.rgb(36, 52, 66)) {
+            showFolderOptions(folder)
+        }.apply {
+            contentDescription = tr("Správa priečinka", "Управление папкой", "Folder management")
+            (layoutParams as LinearLayout.LayoutParams).topMargin = dp(8)
+        })
         card.setOnClickListener {
             activeFolderId = folder.id
             renderGroups(currentGroups)
@@ -691,6 +697,231 @@ class MainActivity : Activity() {
         dialog.show()
     }
 
+    private fun showFolderOptions(folder: WorkAlertFolder) {
+        showDarkChoiceDialog(
+            tr("Správa priečinka", "Управление папкой", "Folder management") + " · ${folder.name}",
+            arrayOf(
+                tr("Premenovať priečinok", "Переименовать папку", "Rename folder"),
+                tr("Presunúť priečinok", "Переместить папку", "Move folder"),
+                tr("Odstrániť priečinok", "Удалить папку", "Delete folder")
+            )
+        ) { which ->
+            when (which) {
+                0 -> showRenameFolderDialog(folder)
+                1 -> showMoveFolderDialog(folder)
+                2 -> showDeleteFolderDialog(folder)
+            }
+        }
+    }
+
+    private fun showRenameFolderDialog(folder: WorkAlertFolder) {
+        val input = editText(folder.name, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
+        val dialog = AlertDialog.Builder(this).setTitle(tr("Premenovať priečinok", "Переименовать папку", "Rename folder"))
+            .setView(dialogInputView(input))
+            .setNegativeButton(tr("ZRUŠIŤ", "ОТМЕНА", "CANCEL"), null)
+            .setPositiveButton(tr("ULOŽIŤ", "СОХРАНИТЬ", "SAVE"), null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val name = input.text.toString().trim()
+                if (name.isBlank() || name.length > 40) {
+                    input.error = tr("Zadajte názov do 40 znakov.", "Введите название до 40 символов.", "Enter a name of up to 40 characters.")
+                    return@setOnClickListener
+                }
+                if (!WorkAlertFolders.rename(this, folder.id, name)) {
+                    input.error = tr("Priečinok sa nepodarilo premenovať.", "Не удалось переименовать папку.", "Could not rename the folder.")
+                    return@setOnClickListener
+                }
+                dialog.dismiss()
+                renderGroups(currentGroups)
+            }
+        }
+        dialog.show()
+    }
+
+    private fun showMoveFolderDialog(folder: WorkAlertFolder) {
+        showFolderPickerDialog(
+            tr("Presunúť priečinok „${folder.name}“", "Переместить папку «${folder.name}»", "Move folder “${folder.name}”"),
+            folder.id
+        ) { destinationId ->
+            if (!WorkAlertFolders.moveFolder(this, folder.id, destinationId)) {
+                showError(IllegalStateException("Invalid folder destination"))
+                return@showFolderPickerDialog
+            }
+            renderGroups(currentGroups)
+        }
+    }
+
+    private fun showDeleteFolderDialog(folder: WorkAlertFolder) {
+        val contents = WorkAlertFolders.groupsInTree(this, folder.id, currentGroups)
+        val hasSubfolders = WorkAlertFolders.children(this, folder.id).isNotEmpty()
+        if (contents.isEmpty() && !hasSubfolders) {
+            confirm(
+                tr("Odstrániť priečinok „${folder.name}“?", "Удалить папку «${folder.name}»?", "Delete folder “${folder.name}”?"),
+                tr("Priečinok je prázdny.", "Папка пустая.", "The folder is empty.")
+            ) {
+                deleteEmptyFolder(folder)
+            }
+            return
+        }
+        showDarkChoiceDialog(
+            tr("Odstrániť priečinok „${folder.name}“?", "Удалить папку «${folder.name}»?", "Delete folder “${folder.name}”?"),
+            arrayOf(
+                tr("Odstrániť priečinok aj s obsahom", "Удалить папку вместе с содержимым", "Delete folder with contents"),
+                tr("Odstrániť priečinok a presunúť obsah", "Удалить папку, переместив содержимое", "Delete folder and move contents")
+            )
+        ) { which ->
+            if (which == 0) confirmDeleteFolderWithContents(folder, contents)
+            else showMoveFolderContentsDialog(folder)
+        }
+    }
+
+    private fun deleteEmptyFolder(folder: WorkAlertFolder) {
+        if (!WorkAlertFolders.deleteTree(this, folder.id)) {
+            showError(IllegalStateException("Folder no longer exists"))
+            return
+        }
+        if (activeFolderId == folder.id) activeFolderId = folder.parentId
+        renderGroups(currentGroups)
+    }
+
+    private fun confirmDeleteFolderWithContents(folder: WorkAlertFolder, groups: List<WorkGroup>) {
+        val message = tr(
+            "Skupiny, v ktorých ste správcom, sa odstránia pre všetkých členov. Zo skupín, v ktorých ste členom, odídete. Všetky vnorené priečinky sa tiež odstránia.",
+            "Группы, где вы администратор, будут удалены у всех участников. Из групп, где вы участник, вы выйдете. Все вложенные папки тоже будут удалены.",
+            "Groups you administer will be deleted for all members. You will leave groups where you are a member. All nested folders will also be deleted."
+        )
+        confirm(
+            tr("Odstrániť celý obsah priečinka „${folder.name}“?", "Удалить всё содержимое папки «${folder.name}»?", "Delete all contents of “${folder.name}”?"),
+            message
+        ) {
+            status.text = tr("Odstraňujem obsah priečinka…", "Удаляю содержимое папки…", "Deleting folder contents…")
+            fun deleteNext(index: Int) {
+                if (index >= groups.size) {
+                    val deletedIds = WorkAlertFolders.descendantIds(this, folder.id)
+                    if (!WorkAlertFolders.deleteTree(this, folder.id)) {
+                        showError(IllegalStateException("Folder no longer exists"))
+                        return
+                    }
+                    if (activeFolderId != null && activeFolderId in deletedIds) activeFolderId = folder.parentId
+                    status.text = tr("Priečinok bol odstránený.", "Папка удалена.", "Folder deleted.")
+                    refreshGroups()
+                    return
+                }
+                val group = groups[index]
+                val done: (Result<Unit>) -> Unit = { result ->
+                    runOnUiThread {
+                        result.onSuccess {
+                            WorkAlertFolders.removeGroup(this, group.groupId)
+                            GroupNotifications.cancel(this, group.groupId)
+                            deleteNext(index + 1)
+                        }.onFailure { showError(it); refreshGroups() }
+                    }
+                }
+                if (group.isAdmin) WorkAlertBackend.deleteGroup(group.groupId, done)
+                else WorkAlertBackend.leaveGroup(group.groupId, done)
+            }
+            deleteNext(0)
+        }
+    }
+
+    private fun showMoveFolderContentsDialog(folder: WorkAlertFolder) {
+        showFolderPickerDialog(
+            tr("Presunúť obsah priečinka „${folder.name}“", "Переместить содержимое папки «${folder.name}»", "Move contents of “${folder.name}”"),
+            folder.id
+        ) { destinationId ->
+            if (!WorkAlertFolders.moveContents(this, folder.id, destinationId)) {
+                showError(IllegalStateException("Invalid folder destination"))
+                return@showFolderPickerDialog
+            }
+            if (activeFolderId == folder.id) activeFolderId = destinationId
+            renderGroups(currentGroups)
+        }
+    }
+
+    private fun showFolderPickerDialog(title: String, sourceFolderId: String, onDestinationSelected: (String?) -> Unit) {
+        var pickerFolderId: String? = null
+        val excludedIds = WorkAlertFolders.descendantIds(this, sourceFolderId)
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(8), dp(16), dp(16))
+        }
+        val breadcrumb = label("", 14f, Color.rgb(169, 183, 194), Gravity.CENTER_VERTICAL or Gravity.START).apply {
+            isSingleLine = true
+            highlightColor = Color.TRANSPARENT
+            setPadding(0, dp(4), dp(4), dp(8))
+        }
+        val breadcrumbScroll = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(breadcrumb, FrameLayout.LayoutParams(-2, -1))
+        }
+        content.addView(breadcrumbScroll, LinearLayout.LayoutParams(-1, dp(40)))
+        val folderRows = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val folderScroll = ScrollView(this).apply { addView(folderRows) }
+        content.addView(folderScroll, LinearLayout.LayoutParams(-1, dp(220)))
+        var pickerDialog: AlertDialog? = null
+        val moveHereButton = makeButton("", Color.rgb(99, 214, 155)) {
+            pickerDialog?.dismiss()
+            onDestinationSelected(pickerFolderId)
+        }.apply { setTextColor(Color.rgb(16, 35, 26)) }
+        content.addView(moveHereButton, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(10) })
+        val expandedIds = mutableSetOf<String>()
+        lateinit var refreshPicker: () -> Unit
+        fun addFolderRows(parentId: String?, depth: Int) {
+            WorkAlertFolders.children(this, parentId).filterNot { it.id in excludedIds }.forEach { folder ->
+                val children = WorkAlertFolders.children(this, folder.id).filterNot { it.id in excludedIds }
+                val expanded = folder.id in expandedIds
+                val selected = pickerFolderId == folder.id
+                val marker = when { children.isEmpty() -> "  "; expanded -> "▾"; else -> "▸" }
+                folderRows.addView(makeButton("$marker  📁  ${folder.name}", Color.rgb(36, 52, 66)) {
+                    val wasSelected = pickerFolderId == folder.id
+                    pickerFolderId = folder.id
+                    if (children.isNotEmpty()) {
+                        if (wasSelected && expanded) expandedIds.remove(folder.id) else expandedIds.add(folder.id)
+                    }
+                    refreshPicker()
+                }.apply {
+                    gravity = Gravity.CENTER_VERTICAL or Gravity.START
+                    setPadding(dp(14), dp(6), dp(12), dp(6))
+                    setTextColor(if (selected) Color.rgb(99, 214, 155) else Color.rgb(242, 245, 247))
+                    background = GradientDrawable().apply {
+                        setColor(if (selected) Color.rgb(43, 69, 66) else Color.rgb(36, 52, 66))
+                        setStroke(dp(1), if (selected) Color.rgb(99, 214, 155) else Color.rgb(64, 84, 99))
+                        cornerRadius = dp(13).toFloat()
+                    }
+                }, LinearLayout.LayoutParams(-1, dp(52)).apply { marginStart = dp(depth * 18); bottomMargin = dp(8) })
+                if (expanded) addFolderRows(folder.id, depth + 1)
+            }
+        }
+        refreshPicker = {
+            if (WorkAlertFolders.find(this, pickerFolderId) == null || (pickerFolderId != null && pickerFolderId in excludedIds)) pickerFolderId = null
+            breadcrumb.text = folderBreadcrumb(pickerFolderId) { destination ->
+                if (destination == null || destination !in excludedIds) pickerFolderId = destination
+                WorkAlertFolders.path(this, pickerFolderId).forEach { expandedIds.add(it.id) }
+                refreshPicker()
+            }
+            breadcrumb.movementMethod = android.text.method.LinkMovementMethod.getInstance()
+            folderRows.removeAllViews()
+            addFolderRows(null, 0)
+            if (WorkAlertFolders.all(this).none { it.id !in excludedIds }) {
+                folderRows.addView(label(tr("Zatiaľ tu nie sú iné priečinky.", "Других папок пока нет.", "There are no other folders yet."), 13f, Color.rgb(169, 183, 194), Gravity.CENTER).apply {
+                    setPadding(dp(8), dp(14), dp(8), dp(14))
+                })
+            }
+            moveHereButton.text = if (pickerFolderId == null) {
+                tr("PRESUNÚŤ NA HLAVNÚ OBRAZOVKU", "ПЕРЕМЕСТИТЬ НА ГЛАВНЫЙ ЭКРАН", "MOVE TO MAIN SCREEN")
+            } else tr("PRESUNÚŤ SEM", "ПЕРЕМЕСТИТЬ СЮДА", "MOVE HERE")
+        }
+        pickerDialog = AlertDialog.Builder(this).setTitle(title).setView(content)
+            .setNegativeButton(tr("ZRUŠIŤ", "ОТМЕНА", "CANCEL"), null).create()
+        pickerDialog?.setOnShowListener {
+            pickerDialog?.window?.setBackgroundDrawable(GradientDrawable().apply {
+                setColor(Color.rgb(27, 40, 51)); setStroke(dp(1), Color.rgb(64, 84, 99)); cornerRadius = dp(16).toFloat()
+            })
+            refreshPicker()
+        }
+        pickerDialog?.show()
+    }
     private fun showMoveGroupDialog(group: WorkGroup) {
         var pickerFolderId: String? = null
         val content = LinearLayout(this).apply {
@@ -770,7 +1001,7 @@ class MainActivity : Activity() {
             }
         }
 
-        refreshPicker = {
+         refreshPicker = {
             if (WorkAlertFolders.find(this, pickerFolderId) == null) pickerFolderId = null
             breadcrumb.text = folderBreadcrumb(pickerFolderId) { destination ->
                 pickerFolderId = destination

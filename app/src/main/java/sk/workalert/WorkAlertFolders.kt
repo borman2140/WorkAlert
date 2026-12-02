@@ -92,6 +92,67 @@ object WorkAlertFolders {
         return groups.filter { groupFolder(context, it.groupId)?.let(descendants::contains) == true }
     }
 
+    fun rename(context: Context, folderId: String, name: String): Boolean {
+        val cleanName = name.trim()
+        if (cleanName.isEmpty() || cleanName.length > 40) return false
+        val folders = all(context)
+        if (folders.none { it.id == folderId }) return false
+        save(context, folders.map { if (it.id == folderId) it.copy(name = cleanName) else it })
+        return true
+    }
+
+    fun descendantIds(context: Context, folderId: String): Set<String> {
+        val descendants = mutableSetOf(folderId)
+        var added: Boolean
+        do {
+            added = false
+            all(context).forEach { folder ->
+                if (folder.parentId != null && folder.parentId in descendants && descendants.add(folder.id)) added = true
+            }
+        } while (added)
+        return descendants
+    }
+
+    fun moveFolder(context: Context, folderId: String, parentId: String?): Boolean {
+        val folders = all(context)
+        val source = folders.firstOrNull { it.id == folderId } ?: return false
+        if (parentId != null && folders.none { it.id == parentId }) return false
+        if (parentId != null && parentId in descendantIds(context, folderId)) return false
+        save(context, folders.map { if (it.id == folderId) source.copy(parentId = parentId) else it })
+        return true
+    }
+
+    /** Deletes the folder tree and any local group-to-folder links inside it. */
+    fun deleteTree(context: Context, folderId: String): Boolean {
+        val ids = descendantIds(context, folderId)
+        if (ids.isEmpty() || all(context).none { it.id == folderId }) return false
+        save(context, all(context).filterNot { it.id in ids })
+        val prefs = preferences(context)
+        val editor = prefs.edit()
+        prefs.all.keys.filter { it.startsWith(KEY_GROUP_FOLDER_PREFIX) && prefs.getString(it, null)?.let(ids::contains) == true }
+            .forEach(editor::remove)
+        editor.apply()
+        return true
+    }
+
+    /** Moves immediate groups and child folders, preserving each child folder's subtree. */
+    fun moveContents(context: Context, folderId: String, destinationId: String?): Boolean {
+        val folders = all(context)
+        if (folders.none { it.id == folderId }) return false
+        val descendants = descendantIds(context, folderId)
+        if (destinationId != null && destinationId in descendants) return false
+        if (destinationId != null && folders.none { it.id == destinationId }) return false
+        val updated = folders.map { folder ->
+            if (folder.parentId == folderId) folder.copy(parentId = destinationId) else folder
+        }.filterNot { it.id == folderId }
+        save(context, updated)
+        val prefs = preferences(context)
+        val editor = prefs.edit()
+        prefs.all.keys.filter { it.startsWith(KEY_GROUP_FOLDER_PREFIX) && prefs.getString(it, null) == folderId }
+            .forEach { editor.putString(it, destinationId) }
+        editor.apply()
+        return true
+    }
     private fun save(context: Context, folders: List<WorkAlertFolder>) {
         val array = JSONArray()
         folders.forEach { folder ->
