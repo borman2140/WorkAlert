@@ -737,7 +737,7 @@ class MainActivity : Activity() {
                     13f,
                     Color.rgb(169, 183, 194),
                     Gravity.CENTER
-                ).apply { setPadding(dp(8), dp(14), dp(8), dp(14) })
+                ).apply { setPadding(dp(8), dp(14), dp(8), dp(14)) })
             } else {
                 children.forEach { folder ->
                     folderRows.addView(makeButton("📁  ${folder.name}   ›", Color.rgb(36, 52, 66)) {
