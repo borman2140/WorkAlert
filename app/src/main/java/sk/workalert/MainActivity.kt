@@ -12,6 +12,8 @@ import android.graphics.drawable.GradientDrawable
 import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.InputType
@@ -19,6 +21,7 @@ import android.text.style.ClickableSpan
 import android.text.TextPaint
 import android.view.Gravity
 import android.view.View
+import android.view.ViewConfiguration
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.EditText
@@ -31,6 +34,10 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 class MainActivity : Activity() {
+    private data class PendingSignalTap(val eventId: String, val runnable: Runnable)
+
+    private val signalTapHandler = Handler(Looper.getMainLooper())
+    private val pendingSignalTaps = mutableMapOf<String, PendingSignalTap>()
     private lateinit var root: LinearLayout
     private lateinit var status: TextView
     private lateinit var groupsContainer: LinearLayout
@@ -615,18 +622,7 @@ class MainActivity : Activity() {
             if (responseEnabled) answerGroupSignal(group, "no")
         }.apply { isEnabled = responseEnabled })
         controls.addView(weightedButton(group.name.uppercase(), signalColor, 1f) {
-            if (!GroupNotifications.isEnabled(this, group.groupId)) {
-                GroupNotifications.setEnabled(this, group.groupId, true, group.name)
-                renderGroups(currentGroups)
-            }
-            AlertTone.vibrateOnly(this)
-            status.text = tr("Odosielam signál: ${group.name}…", "Отправляю сигнал: ${group.name}…")
-            WorkAlertBackend.sendGroupSignal(group.groupId) { result ->
-                runOnUiThread {
-                    result.onSuccess { status.text = tr("Signál bol odoslaný skupine „${group.name}“.", "Сигнал отправлен группе «${group.name}».") }
-                        .onFailure { showError(it) }
-                }
-            }
+            handleSignalButtonTap(group)
         })
         controls.addView(fixedActionButton(tr("ÁNO", "ДА"), yesColor) {
             if (responseEnabled) answerGroupSignal(group, "yes")
@@ -898,6 +894,58 @@ class MainActivity : Activity() {
                 result.onSuccess {
                     status.text = if (answer == "yes") tr("Odpoveď: áno.", "Ответ: да.") else tr("Odpoveď: nie.", "Ответ: нет.")
                 }.onFailure { showError(it) }
+            }
+        }
+    }
+
+    private fun handleSignalButtonTap(group: WorkGroup) {
+        val isActive = GroupNotifications.signalStatus(this, group.groupId) in setOf("pending", "yes", "no")
+        val activeEventId = GroupNotifications.currentEventId(this, group.groupId)
+        if (!isActive || activeEventId.isNullOrBlank()) {
+            sendGroupSignal(group)
+            return
+        }
+
+        val pendingTap = pendingSignalTaps.remove(group.groupId)
+        if (pendingTap != null) {
+            signalTapHandler.removeCallbacks(pendingTap.runnable)
+            AlertTone.vibrateOnly(this)
+            clearGroupSignal(group, pendingTap.eventId)
+            return
+        }
+
+        lateinit var tap: PendingSignalTap
+        val task = Runnable {
+            if (pendingSignalTaps[group.groupId] !== tap) return@Runnable
+            pendingSignalTaps.remove(group.groupId)
+            sendGroupSignal(group)
+        }
+        tap = PendingSignalTap(activeEventId, task)
+        pendingSignalTaps[group.groupId] = tap
+        signalTapHandler.postDelayed(task, ViewConfiguration.getDoubleTapTimeout().toLong())
+    }
+
+    private fun sendGroupSignal(group: WorkGroup) {
+        if (!GroupNotifications.isEnabled(this, group.groupId)) {
+            GroupNotifications.setEnabled(this, group.groupId, true, group.name)
+            renderGroups(currentGroups)
+        }
+        AlertTone.vibrateOnly(this)
+        status.text = tr("Odosielam signál: ${group.name}…", "Отправляю сигнал: ${group.name}…")
+        WorkAlertBackend.sendGroupSignal(group.groupId) { result ->
+            runOnUiThread {
+                result.onSuccess { status.text = tr("Signál bol odoslaný skupine „${group.name}“.", "Сигнал отправлен группе «${group.name}».") }
+                    .onFailure { showError(it) }
+            }
+        }
+    }
+
+    private fun clearGroupSignal(group: WorkGroup, eventId: String) {
+        status.text = tr("Ruším signál skupiny „${group.name}“…", "Сбрасываю сигнал группы «${group.name}»…")
+        GroupNotifications.clearSignal(this, group.groupId, group.name, eventId) { result ->
+            runOnUiThread {
+                result.onSuccess { status.text = tr("Signál skupiny „${group.name}“ bol zrušený.", "Сигнал группы «${group.name}» сброшен.") }
+                    .onFailure { showError(it) }
             }
         }
     }

@@ -241,6 +241,29 @@ object GroupNotifications {
         }
     }
 
+    fun clearSignal(
+        context: Context,
+        groupId: String,
+        groupName: String,
+        eventId: String,
+        done: (Result<Unit>) -> Unit
+    ) {
+        if (!canAnswer(context, groupId, eventId)) {
+            done(Result.failure(IllegalStateException("This signal is no longer active.")))
+            return
+        }
+        val prefs = preferences(context)
+        WorkAlertBackend.answerGroupSignal(groupId, eventId, "clear") { result ->
+            result.onSuccess {
+                updateSignal(
+                    context, groupId, groupName, eventId, "idle",
+                    prefs.getLong(KEY_REVISION_PREFIX + groupId, 0L) + 1L
+                )
+            }
+            done(result)
+        }
+    }
+
     fun dismissAll(context: Context) {
         val groupIds = preferences(context).getStringSet(KEY_GROUP_IDS, emptySet())?.toList() ?: emptyList()
         groupIds.forEach { dismiss(context, it) }
