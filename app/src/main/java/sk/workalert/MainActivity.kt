@@ -32,6 +32,8 @@ import android.widget.TextView
 import android.util.Log
 import org.json.JSONArray
 import org.json.JSONObject
+import java.text.Collator
+import java.util.Locale
 
 class MainActivity : Activity() {
     private data class PendingSignalTap(val eventId: String, val runnable: Runnable)
@@ -427,8 +429,13 @@ class MainActivity : Activity() {
         if (WorkAlertFolders.find(this, activeFolderId) == null) activeFolderId = null
         updateLocationLabel()
         groupsContainer.removeAllViews()
+        val collator = Collator.getInstance(Locale.forLanguageTag(WorkAlertLanguage.language(this))).apply {
+            strength = Collator.SECONDARY
+        }
         val folders = WorkAlertFolders.children(this, activeFolderId)
+            .sortedWith { first, second -> collator.compare(first.name, second.name) }
         val visibleGroups = WorkAlertFolders.groupsDirectlyIn(this, activeFolderId, groups)
+            .sortedWith { first, second -> collator.compare(first.name, second.name) }
         val itemCount = folders.size + visibleGroups.size
         if (itemCount == 0) {
             disableAllButton.visibility = View.INVISIBLE
