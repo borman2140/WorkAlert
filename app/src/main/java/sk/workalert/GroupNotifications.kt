@@ -81,16 +81,22 @@ object GroupNotifications {
             signalState.getString(KEY_MESSAGE_PREFIX + group.groupId, null)?.takeIf { it.isNotBlank() }
         } else null
 
+        val messagePreviewPendingIntent: PendingIntent? = if (
+            group.cardType == "message" && signalMessage != null && signalMessage.length > 18
+        ) {
+            val previewIntent = Intent(context, MainActivity::class.java).apply {
+                data = Uri.parse("workalert://group/${Uri.encode(group.groupId)}/message-preview/${eventId}")
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                putExtra(EXTRA_PREVIEW_GROUP_NAME, group.name)
+                putExtra(EXTRA_PREVIEW_MESSAGE, signalMessage)
+            }
+            PendingIntent.getActivity(
+                context, requestCode + ID_RANGE, previewIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        } else null
         val signalPendingIntent: PendingIntent? = if (group.cardType == "message") {
-            if (signalMessage != null && signalMessage.length > 18) {
-                val previewIntent = Intent(context, MainActivity::class.java).apply {
-                    data = Uri.parse("workalert://group/${Uri.encode(group.groupId)}/message-preview/${eventId}")
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-                    putExtra(EXTRA_PREVIEW_GROUP_NAME, group.name)
-                    putExtra(EXTRA_PREVIEW_MESSAGE, signalMessage)
-                }
-                PendingIntent.getActivity(context, requestCode + ID_RANGE, previewIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-            } else null
+            null
         } else {
             val signalIntent = Intent(context, AlertActionReceiver::class.java).apply {
                 action = ACTION_GROUP_SIGNAL
@@ -172,9 +178,17 @@ object GroupNotifications {
                 pendingIntent
             ).addRemoteInput(
                 RemoteInput.Builder(EXTRA_REMOTE_INPUT_MESSAGE)
-                    .setLabel(WorkAlertLanguage.text(context, "Krátka správa", "Короткое сообщение", "Short message"))
+                    .setLabel(WorkAlertLanguage.text(context, "Napíšte správu…", "Введите сообщение…", "Write a message…"))
+                    .setAllowFreeFormInput(true)
                     .build()
             ).setAllowGeneratedReplies(true).build()
+        }
+        val messagePreviewAction = messagePreviewPendingIntent?.let { pendingIntent ->
+            Notification.Action.Builder(
+                R.drawable.workalert_notification_small,
+                WorkAlertLanguage.text(context, "Zobraziť celé", "Показать полностью", "Show full message"),
+                pendingIntent
+            ).build()
         }
         val notificationBuilder = Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.workalert_notification_small)
@@ -193,8 +207,9 @@ object GroupNotifications {
             .setCategory(Notification.CATEGORY_SERVICE)
             .setOngoing(true)
             .setAutoCancel(false)
-            .setContentIntent(openPendingIntent)
+            .setContentIntent(if (group.cardType == "message") null else openPendingIntent)
         if (replyAction != null) notificationBuilder.addAction(replyAction)
+        if (messagePreviewAction != null) notificationBuilder.addAction(messagePreviewAction)
         val notification = notificationBuilder.build()
 
         // Keep each group's notification independent in the shade.
