@@ -81,20 +81,6 @@ object GroupNotifications {
             signalState.getString(KEY_MESSAGE_PREFIX + group.groupId, null)?.takeIf { it.isNotBlank() }
         } else null
 
-        val messagePreviewPendingIntent: PendingIntent? = if (
-            group.cardType == "message" && signalMessage != null && signalMessage.length > 18
-        ) {
-            val previewIntent = Intent(context, MainActivity::class.java).apply {
-                data = Uri.parse("workalert://group/${Uri.encode(group.groupId)}/message-preview/${eventId}")
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-                putExtra(EXTRA_PREVIEW_GROUP_NAME, group.name)
-                putExtra(EXTRA_PREVIEW_MESSAGE, signalMessage)
-            }
-            PendingIntent.getActivity(
-                context, requestCode + ID_RANGE, previewIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-        } else null
         val signalPendingIntent: PendingIntent? = if (group.cardType == "message") {
             null
         } else {
@@ -146,7 +132,6 @@ object GroupNotifications {
             view.setTextViewText(R.id.action_group_name, group.name)
             view.setViewVisibility(R.id.action_group_name, if (hasMessageText) android.view.View.VISIBLE else android.view.View.GONE)
             view.setTextViewText(R.id.action_signal_text, signalMessage ?: group.name.uppercase())
-            view.setTextViewTextSize(R.id.action_signal_text, android.util.TypedValue.COMPLEX_UNIT_SP, if ((signalMessage?.length ?: 0) > 18) 12f else 15f)
             view.setTextViewText(R.id.action_no, WorkAlertLanguage.text(context, "NIE", "НЕТ"))
             view.setTextViewText(R.id.action_yes, WorkAlertLanguage.text(context, "ÁNO", "ДА"))
             view.setInt(R.id.action_signal, "setBackgroundColor", signalColor)
@@ -183,13 +168,6 @@ object GroupNotifications {
                     .build()
             ).setAllowGeneratedReplies(true).build()
         }
-        val messagePreviewAction = messagePreviewPendingIntent?.let { pendingIntent ->
-            Notification.Action.Builder(
-                R.drawable.workalert_notification_small,
-                WorkAlertLanguage.text(context, "Zobraziť celé", "Показать полностью", "Show full message"),
-                pendingIntent
-            ).build()
-        }
         val notificationBuilder = Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.workalert_notification_small)
             .setLargeIcon(largeIcon)
@@ -209,7 +187,6 @@ object GroupNotifications {
             .setAutoCancel(false)
             .setContentIntent(if (group.cardType == "message") null else openPendingIntent)
         if (replyAction != null) notificationBuilder.addAction(replyAction)
-        if (messagePreviewAction != null) notificationBuilder.addAction(messagePreviewAction)
         val notification = notificationBuilder.build()
 
         // Keep each group's notification independent in the shade.
