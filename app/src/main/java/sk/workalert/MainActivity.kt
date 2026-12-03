@@ -110,9 +110,33 @@ class MainActivity : Activity() {
     }
 
     private fun consumePendingMessageIntent() {
-        val groupId = intent?.getStringExtra(GroupNotifications.EXTRA_OPEN_MESSAGE_GROUP) ?: return
-        intent.removeExtra(GroupNotifications.EXTRA_OPEN_MESSAGE_GROUP)
-        currentGroups.firstOrNull { it.groupId == groupId && it.cardType == "message" }?.let { showMessageComposer(it) }
+        val message = intent?.getStringExtra(GroupNotifications.EXTRA_PREVIEW_MESSAGE) ?: return
+        val groupName = intent?.getStringExtra(GroupNotifications.EXTRA_PREVIEW_GROUP_NAME).orEmpty().ifBlank { "WorkAlert" }
+        intent?.removeExtra(GroupNotifications.EXTRA_PREVIEW_MESSAGE)
+        intent?.removeExtra(GroupNotifications.EXTRA_PREVIEW_GROUP_NAME)
+        showMessagePreview(groupName, message)
+    }
+
+    private fun showMessagePreview(groupName: String, message: String) {
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(groupName)
+            .setMessage(message)
+            .setPositiveButton("OK", null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.window?.setBackgroundDrawable(GradientDrawable().apply {
+                setColor(Color.rgb(27, 40, 51))
+                setStroke(dp(1), Color.rgb(64, 84, 99))
+                cornerRadius = dp(16).toFloat()
+            })
+            dialog.findViewById<TextView>(android.R.id.message)?.apply {
+                setTextColor(Color.rgb(242, 245, 247))
+                textSize = 16f
+                setLineSpacing(dp(4).toFloat(), 1f)
+                setPadding(dp(18), dp(12), dp(18), dp(16))
+            }
+        }
+        dialog.show()
     }
     override fun onResume() {
         super.onResume()
@@ -1236,7 +1260,7 @@ class MainActivity : Activity() {
             GroupNotifications.setEnabled(this, group.groupId, true, group.name)
             renderGroups(currentGroups)
         }
-        if (message != null) AlertTone.playWithVibration(this, AlertTone.selectedSound(this, group.groupId)) else AlertTone.vibrateOnly(this)
+        AlertTone.vibrateOnly(this)
         status.text = if (message == null) tr("Odosielam signál: ${group.name}…", "Отправляю сигнал: ${group.name}…") else tr("Odosielam správu…", "Отправляю сообщение…", "Sending message…")
         WorkAlertBackend.sendGroupSignal(group.groupId, message) { result ->
             runOnUiThread {
