@@ -94,19 +94,6 @@ object GroupNotifications {
             }
             PendingIntent.getBroadcast(context, requestCode, signalIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         }
-        val messageComposePendingIntent = if (group.cardType == "message") {
-            val composeIntent = Intent(context, MessageComposeActivity::class.java).apply {
-                action = "sk.workalert.ACTION_COMPOSE_GROUP_MESSAGE"
-                data = Uri.parse("workalert://group/${Uri.encode(group.groupId)}/message-compose")
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                putExtra(EXTRA_GROUP_ID, group.groupId)
-                putExtra(EXTRA_GROUP_NAME, group.name)
-            }
-            PendingIntent.getActivity(
-                context, requestCode + ID_RANGE * 6, composeIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-        } else null
         val messageReplyPendingIntent = if (group.cardType == "message") {
             val replyIntent = Intent(context, AlertActionReceiver::class.java).apply {
                 action = ACTION_GROUP_MESSAGE_REPLY
@@ -157,7 +144,7 @@ object GroupNotifications {
             view.setTextColor(R.id.action_signal_text, if (hasActiveSignal) Color.rgb(16, 35, 26) else Color.rgb(242, 245, 247))
             view.setTextColor(R.id.action_no, if (signalStatus == "no") Color.rgb(242, 245, 247) else Color.rgb(169, 183, 194))
             view.setTextColor(R.id.action_yes, if (signalStatus == "yes") Color.rgb(16, 35, 26) else Color.rgb(169, 183, 194))
-            (signalPendingIntent ?: messageComposePendingIntent)?.let {
+            signalPendingIntent?.let {
                 view.setOnClickPendingIntent(R.id.action_signal, it)
             }
             view.setOnClickPendingIntent(R.id.action_no, answerPendingIntent("no"))
