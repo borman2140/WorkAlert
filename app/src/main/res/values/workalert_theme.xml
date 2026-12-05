@@ -27,6 +27,7 @@
         <item name="android:paddingRight">16dp</item>
     </style>
     <style name="WorkAlertMessageComposerTheme" parent="@style/WorkAlertTheme">
+        <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:backgroundDimEnabled">true</item>

@@ -87,7 +87,7 @@ object GroupNotifications {
         val signalPendingIntent = if (group.cardType == "message") {
             val composeIntent = Intent(context, MessageComposerActivity::class.java).apply {
                 data = Uri.parse("workalert://group/${Uri.encode(group.groupId)}/compose")
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK
                 putExtra(EXTRA_GROUP_ID, group.groupId)
                 putExtra(EXTRA_GROUP_NAME, group.name)
             }
