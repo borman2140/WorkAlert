@@ -25,7 +25,7 @@
             android:name=".MessageComposerActivity"
             android:exported="false"
             android:excludeFromRecents="true"
-            android:launchMode="singleTop"
+            android:launchMode="singleTask"
             android:taskAffinity="sk.workalert.messagecomposer"
             android:theme="@style/WorkAlertMessageComposerTheme" />
 

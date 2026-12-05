@@ -95,7 +95,7 @@ class AlertActionReceiver : BroadcastReceiver() {
 
     companion object {
         // Notification taps can be separated by shade animation/re-opening; wait before treating one as a single tap.
-        private const val NOTIFICATION_DOUBLE_TAP_WINDOW_MS = 900L
+        private const val NOTIFICATION_DOUBLE_TAP_WINDOW_MS = 2000L
         private val signalTapHandler = Handler(Looper.getMainLooper())
         private val pendingSignalTaps = mutableMapOf<String, PendingTap>()
     }

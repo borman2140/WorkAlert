@@ -153,6 +153,11 @@ object GroupNotifications {
         }
         val expandedView = RemoteViews(context.packageName, R.layout.notification_group_workalert_expanded).apply {
             configureButtons(this)
+            setTextViewText(R.id.expanded_group_name, group.name)
+            setTextViewText(R.id.expanded_message, signalMessage.orEmpty())
+            val messageVisibility = if (signalMessage == null) android.view.View.GONE else android.view.View.VISIBLE
+            setViewVisibility(R.id.expanded_group_name, messageVisibility)
+            setViewVisibility(R.id.expanded_message, messageVisibility)
         }
         val largeIcon = BitmapFactory.decodeResource(
             context.resources, R.drawable.workalert_notification_bell_full
