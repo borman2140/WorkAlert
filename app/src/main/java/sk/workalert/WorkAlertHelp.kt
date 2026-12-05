@@ -16,7 +16,7 @@ WorkAlert umožňuje rýchlo upozorniť kolegov v skupine. Ktokoľvek zo skupiny
 Tlačidlo SK / RU / EN vľavo hore prepína slovenčinu, ruštinu a angličtinu. Voľba sa uloží v tomto telefóne. Tlačidlo ? vpravo hore otvorí túto príručku v zvolenom jazyku; text môžete posúvať.
 
 3. Vytvorenie skupiny a pozvanie kolegov
-1) Stlačte VYTVORIŤ SKUPINU, vyberte KARTU SIGNÁLU alebo KARTU SPRÁVY a zadajte názov. Nová karta sa zaradí do práve otvoreného priečinka; na hlavnej obrazovke sa vytvorí v hlavnom zozname.
+1) Stlačte VYTVORIŤ SKUPINU a zadajte názov skupiny. Nová skupina sa zaradí do priečinka, ktorý práve prezeráte; na hlavnej obrazovke sa vytvorí v hlavnom zozname.
 2) Po vytvorení sa zobrazí štvormiestny pripájací kód. Pošlite ho kolegom, ktorých chcete pozvať.
 3) Kód nájdete aj neskôr: správca otvorí SPRÁVU SKUPINY v spodnej časti karty; kód sa zobrazí vpravo hore v ponuke.
 4) V ponuke môžete zmeniť pozývací kód. Starý kód potom prestane fungovať, existujúci členovia však zostanú pripojení.
@@ -25,13 +25,13 @@ Tlačidlo SK / RU / EN vľavo hore prepína slovenčinu, ruštinu a angličtinu.
 Stlačte VSTÚPIŤ POMOCOU KÓDU, zadajte všetky štyri číslice a potvrďte. Nová skupina sa zaradí do priečinka, ktorý práve prezeráte. Ak kód nefunguje, požiadajte správcu o aktuálny kód.
 
 5. Signál a odpovede
-Pri vytváraní skupiny si vyberiete typ karty. KARTA SIGNÁLU funguje ako doteraz. Na KARTE SPRÁVY stlačením stredného tlačidla otvoríte krátky textový editor (najviac 100 znakov) a odošlete správu. U všetkých členov sa text zobrazí na žltom strednom tlačidle; prehrá sa nastavený zvuk a vibrácia. „NIE“ a „ÁNO“ odpovedajú na správu rovnako ako na bežný signál. Opätovným stlačením stredného tlačidla v neaktívnom stave pripravíte ďalšiu správu. Každú správu dostanú všetci členovia skupiny. V oznámení klepnite na žlté stredové tlačidlo. Otvorí sa iba okno na napísanie správy; hlavná obrazovka WorkAlert sa nezobrazí. Panel oznámení sa pri otvorení okna môže zavrieť. Nad správou sa zobrazuje názov skupiny. Dlhší text sa zalomí až na štyri riadky a písmo sa automaticky zmenší, aby sa celé zmestil na tlačidlo. Pri odoslaní vlastného textu telefón iba zavibruje; príjemca počuje zvuk a cíti vibráciu.
+Každá karta má tri tlačidlá: NIE vľavo, názov skupiny uprostred a ÁNO vpravo. Stredné tlačidlo odošle nový signál. Bočné tlačidlá odpovedajú na aktuálny signál.
 Keď nie je aktívny signál, stredné tlačidlo je červené a odpovede sú sivé. Po novom signáli stredné tlačidlo zožltne; ÁNO a NIE zostávajú sivé až do odpovede. ÁNO sa rozsvieti nazeleno a NIE načerveno. Stredné tlačidlo zostáva žlté.
-Rýchle dvojité stlačenie aktívneho signálu v aplikácii alebo oznámení zruší signál a všetky odpovede. V oznámení karty správy je žlté stredové tlačidlo iba text správy; tlačidlo ZRUŠIŤ vľavo zruší signál a akcia ODPOVEDAŤ otvorí odpoveď priamo v paneli oznámení. Stredné tlačidlo sa vráti na červenú a bočné tlačidlá zosivejú.
+Keď je stredné tlačidlo aktívne (žlté), rýchle dvojité stlačenie zruší aktuálny signál a všetky odpovede. Stredné tlačidlo sa vráti na červenú a bočné tlačidlá zosivejú.
 Každý člen môže odpoveď zmeniť. Opätovným stlačením aktívnej odpovede ju vynuluje: odpovede zosivejú a stredné tlačidlo sa vráti na červenú. Tým člen potvrdí, že predchádzajúcu odpoveď zaznamenal.
 
 6. Zapnutie a vypnutie oznámení skupín
-Každá skupina má samostatné trvalé oznámenie. Oznámenie obsahuje tlačidlá NIE, názov skupiny alebo poslednú správu na strednom tlačidle a ÁNO; môže zostať zobrazené aj po zatvorení aplikácie.
+Každá skupina má samostatné trvalé oznámenie. Oznámenie obsahuje tlačidlá NIE, názov skupiny a ÁNO a môže zostať zobrazené aj po zatvorení aplikácie.
 Na karte skupiny je × vľavo hore a + vpravo hore. Keď sú oznámenia skupiny zapnuté, + je jemne zeleno zvýraznený. Stlačením × vypnete oznámenie aj budúce upozornenia, zvuk a vibrácie tejto skupiny iba na tomto telefóne. × sa zvýrazní načerveno. Stlačením + upozornenia skupiny znovu zapnete; zobrazí sa aj jej aktuálny stav. Vzhľad tlačidiel ukazuje, či je skupina zapnutá. Členstvo v skupine sa tým nemení. Karta priečinka má tiež × a +: ovládajú oznámenia všetkých skupín v priečinku aj v jeho podpriečinkoch. Tlačidlo × sa zvýrazní, keď sú všetky tieto skupiny vypnuté; + sa zvýrazní, keď sú všetky zapnuté. Pri zmiešanom stave nie je zvýraznené ani jedno.
 Vysoké bočné tlačidlá × a + ovládajú oznámenia podľa otvoreného miesta. Zobrazia sa, keď sú na obrazovke aspoň dve karty; pri jednej skupine alebo priečinku zostane ich miesto prázdne, aby sa šírka karty nemenila. Na hlavnej obrazovke sa týkajú všetkých skupín vrátane priečinkov; vo vnútri priečinka len skupín v ňom a jeho podpriečinkoch. Zvýraznenie ukazuje stav tejto oblasti: × svieti, keď sú všetky skupiny vypnuté, + keď sú všetky zapnuté; pri zmiešanom stave nesvieti ani jedno. Nastavenia platia len pre tento telefón.
 Tlačidlo ZAVRIEŤ VŠETKY UPOZORNENIA A UKONČIŤ uloží aktuálny výber zapnutých skupín, vypne všetky oznámenia, obnoví pôvodnú hlasitosť budíka a zatvorí aplikáciu. Tlačidlom OBNOVIŤ PREDCHÁDZAJÚCI VÝBER neskôr vrátite uložený stav skupín. Členstvo v skupinách zostane zachované.
@@ -68,7 +68,7 @@ WorkAlert помогает быстро позвать коллег в груп�
 Кнопка SK / RU / EN вверху слева переключает словацкий, русский и английский языки. Выбор сохраняется на этом телефоне. Кнопка ? вверху справа открывает это руководство на выбранном языке; текст можно прокручивать.
 
 3. Создание группы и приглашение коллег
-1) Нажмите СОЗДАТЬ ГРУППУ, выберите КАРТОЧКУ СИГНАЛА или КАРТОЧКУ СООБЩЕНИЯ и введите название. Новая карточка появится в открытой папке или в корне, если открыт главный экран.
+1) Нажмите СОЗДАТЬ ГРУППУ и введите её название. Новая группа попадёт в открытую папку; если вы на главном экране — в корень.
 2) После создания появится четырёхзначный код подключения. Передайте его коллегам, которых хотите пригласить.
 3) Код можно посмотреть позже: администратор открывает УПРАВЛЕНИЕ ГРУППОЙ внизу карточки; код отображается справа вверху меню.
 4) В меню можно изменить код приглашения. Старый код перестанет работать, а уже вступившие участники останутся в группе.
@@ -77,9 +77,9 @@ WorkAlert помогает быстро позвать коллег в груп�
 Нажмите ВСТУПИТЬ ПО КОДУ, введите все четыре цифры и подтвердите. Новая группа попадёт в папку, открытую в этот момент. Если код не подошёл, попросите администратора прислать актуальный.
 
 5. Сигнал и ответы
-При создании группы выберите тип карточки. КАРТОЧКА СИГНАЛА работает как обычно. На КАРТОЧКЕ СООБЩЕНИЯ нажатие центральной кнопки открывает поле ввода короткого текста (до 100 символов). После отправки текст появляется на жёлтой центральной кнопке у всех участников, одновременно звучат выбранный сигнал и вибрация. «НЕТ» и «ДА» отвечают на сообщение так же, как на обычный сигнал. Следующее нажатие центральной кнопки в неактивном состоянии позволяет отправить новое сообщение. Сообщение получают все участники группы. Нажмите жёлтую центральную кнопку уведомления. Откроется только окно ввода сообщения, без главного экрана WorkAlert. Панель уведомлений при этом может свернуться. Над сообщением отображается название группы. Длинное сообщение переносится на несколько строк, а размер шрифта уменьшается, чтобы показать его целиком. При отправке со своего телефона будет только виброотклик; получатель услышит сигнал и почувствует вибрацию.
+На карточке группы три кнопки: «НЕТ» слева, название группы посередине и «ДА» справа. Центральная кнопка отправляет новый сигнал. Боковые кнопки отвечают на текущий сигнал.
 Когда сигнала нет, центральная кнопка красная, а ответы серые. После нового сигнала центр становится жёлтым; «ДА» и «НЕТ» остаются серыми до ответа. «ДА» подсвечивается зелёным, «НЕТ» — красным. Центральная кнопка остаётся жёлтой.
-Быстрое двойное нажатие на активный сигнал в приложении или уведомлении сбрасывает сигнал и все ответы. В уведомлении карточки сообщения жёлтая кнопка по центру только показывает текст; кнопка СБРОС слева сбрасывает сигнал, а действие ОТВЕТИТЬ открывает ввод прямо в шторке. Центральная кнопка становится красной, боковые кнопки — серыми.
+Когда центральная кнопка активна (жёлтая), быстрое двойное нажатие сбрасывает текущий сигнал и все ответы. Центральная кнопка становится красной, боковые кнопки — серыми.
 Любой участник может изменить ответ. Повторное нажатие на уже активный ответ сбрасывает его: ответы становятся серыми, центральная кнопка возвращается к красному. Так участник подтверждает, что увидел предыдущий ответ.
 
 6. Включение и отключение уведомлений групп
@@ -120,7 +120,7 @@ WorkAlert lets colleagues quickly alert one another in a group. Any member can s
 The SK / RU / EN button at the upper left switches between Slovak, Russian and English. The choice is saved on this phone. The ? button at the upper right opens this guide in the selected language; the guide can be scrolled.
 
 3. Create a group and invite colleagues
-1) Tap CREATE GROUP, choose SIGNAL CARD or MESSAGE CARD, then enter a name. The new card is placed in the open folder or at the root when you are on the home screen.
+1) Tap CREATE GROUP and enter a group name. The new group is placed in the folder currently open, or at the root when you are on the home screen.
 2) A four-digit joining code appears after creation. Share it with the colleagues you want to invite.
 3) To see it later, the administrator taps GROUP MANAGEMENT at the bottom of the card. The code appears at the upper right of the menu.
 4) The menu can generate a new invitation code. The old code stops working, while existing members remain in the group.
@@ -129,13 +129,13 @@ The SK / RU / EN button at the upper left switches between Slovak, Russian and E
 Tap JOIN WITH CODE, enter all four digits and confirm. The joined group is placed in the folder currently open. If the code fails, ask the administrator for the current code.
 
 5. Signals and responses
-Choose a card type when creating a group. SIGNAL CARD works as usual. On a MESSAGE CARD, tapping the center opens a short text editor (up to 100 characters). After sending, every member sees the message on the yellow center button, and the selected tone and vibration play. NO and YES answer the message just like a regular signal. Tap the center again while idle to compose another message. Every group member receives the message. Tap the yellow center button in the notification. Only the message compose dialog opens; the WorkAlert main screen does not. The notification shade may close while the dialog is shown. The group name appears above the message. Long messages wrap across several lines and shrink to fit on the button. Sending a message from your phone vibrates only; recipients hear the tone and feel the vibration.
+Each group card has three buttons: NO on the left, the group name in the middle, and YES on the right. The center sends a new signal. The side buttons answer the current signal.
 When no signal is active, the center is red and both answers are gray. After a new signal, the center turns yellow; YES and NO remain gray until someone responds. YES lights green and NO lights red. The center remains yellow.
-A quick double tap on an active signal in the app or notification clears the signal and all responses. In a message-card notification, the yellow center only displays the text; RESET clears it, and REPLY opens inline input in the notification shade. The center turns red and the side buttons turn gray.
+When the center button is active (yellow), a quick double tap clears the current signal and all responses. The center turns red and the side buttons turn gray.
 Any member can change a response. Tapping the active answer again clears it: both answers turn gray and the center returns to red. This lets a member acknowledge that they saw the previous response.
 
 6. Enabling and disabling group notifications
-Each group has its own persistent notification with NO, the group name or latest message on the center button, and YES controls. It can remain in the notification shade after the app is closed.
+Each group has its own persistent notification with NO, the group name, and YES controls. It can remain in the notification shade after the app is closed.
 Each group card has × at the upper left and + at the upper right. When the group’s notifications are enabled, + has a subtle green highlight. Tapping × disables that group’s notification and future alerts, sound and vibration on this phone; × receives a subtle red highlight. Tapping + enables notifications again and shows the group’s current state. The highlights indicate whether notifications are enabled. Your group membership is unchanged. Folder cards also have × and + controls for all groups inside that folder, including nested folders. × is highlighted when every contained group is disabled; + is highlighted when every contained group is enabled. Neither is highlighted when the state is mixed.
 The tall side × and + buttons apply to the currently open area. They appear when at least two cards are shown; when there is only one group or folder, their space stays empty so the card width does not change. On the home screen they affect all groups, including those in folders; inside a folder they affect only groups in that folder and its subfolders. Their highlight reflects that area: × lights when every group is off, + when every group is on, and neither lights for a mixed state. These settings apply only to this phone.
 CLOSE ALL NOTIFICATIONS & EXIT saves which groups are enabled, disables all notifications, restores the original alarm volume and closes the app. RESTORE PREVIOUS SELECTION later restores the saved group states. Your group membership remains unchanged.

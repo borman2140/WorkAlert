@@ -38,8 +38,12 @@ jobs:
           gradle-version: '8.9'
 
       - name: Apply update archive
-        if: github.event_name == 'push' && (contains(github.event.head_commit.modified, 'WorkAlert_update.zip') || contains(github.event.head_commit.added, 'WorkAlert_update.zip'))
-        run: unzip -o WorkAlert_update.zip -d .
+        run: |
+          if [ -f WorkAlert_update.zip ]; then
+            unzip -o WorkAlert_update.zip -d .
+          else
+            echo "No WorkAlert_update.zip in this commit; building current source."
+          fi
 
       - name: Save updated source files
         run: |

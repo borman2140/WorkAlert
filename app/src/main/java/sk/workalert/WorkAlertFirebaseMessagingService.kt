@@ -22,7 +22,7 @@ class WorkAlertFirebaseMessagingService : FirebaseMessagingService() {
                 val status = data["status"] ?: "pending"
                 val revision = data["revision"]?.toLongOrNull() ?: 0L
                 val soundId = data["soundId"]
-                GroupNotifications.updateSignal(applicationContext, groupId, groupName, eventId, status, revision, soundId, data["message"])
+                GroupNotifications.updateSignal(applicationContext, groupId, groupName, eventId, status, revision, soundId)
                 if (GroupNotifications.isEnabled(applicationContext, groupId) &&
                     data["senderUid"] != FirebaseAuth.getInstance().currentUser?.uid
                 ) {
@@ -39,7 +39,7 @@ class WorkAlertFirebaseMessagingService : FirebaseMessagingService() {
                 val groupName = data["groupName"] ?: "WorkAlert"
                 val status = data["status"] ?: return
                 val revision = data["revision"]?.toLongOrNull() ?: 0L
-                GroupNotifications.updateSignal(applicationContext, groupId, groupName, eventId, status, revision, null, data["message"])
+                GroupNotifications.updateSignal(applicationContext, groupId, groupName, eventId, status, revision)
                 if (status in setOf("yes", "no") &&
                     GroupNotifications.isEnabled(applicationContext, groupId) &&
                     data["responderUid"] != FirebaseAuth.getInstance().currentUser?.uid

@@ -22,47 +22,20 @@
         android:textStyle="bold"
         android:textSize="12sp" />
 
-    <LinearLayout
+    <TextView
         android:id="@+id/action_signal"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:minHeight="48dp"
+        android:layout_height="48dp"
         android:layout_weight="1"
         android:background="@drawable/workalert_button_red"
         android:gravity="center"
-        android:orientation="vertical"
-        android:paddingStart="6dp"
-        android:paddingEnd="6dp"
-        android:paddingTop="3dp"
-        android:paddingBottom="3dp">
-
-        <TextView
-            android:id="@+id/action_group_name"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:textColor="#10231A"
-            android:textSize="9sp"
-            android:maxLines="1"
-            android:singleLine="true"
-            android:ellipsize="end" />
-
-        <TextView
-            android:id="@+id/action_signal_text"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:text="GROUP"
-            android:textColor="#F2F5F7"
-            android:textSize="19sp"
-            android:autoSizeTextType="uniform"
-            android:autoSizeMinTextSize="10sp"
-            android:autoSizeMaxTextSize="19sp"
-            android:autoSizeStepGranularity="1sp"
-            android:textStyle="bold"
-            android:includeFontPadding="false"
-            android:maxLines="4" />
-    </LinearLayout>
+        android:text="GROUP"
+        android:textColor="#F2F5F7"
+        android:textSize="17sp"
+        android:textStyle="bold"
+        android:maxLines="1"
+        android:singleLine="true"
+        android:ellipsize="end" />
 
     <TextView
         android:id="@+id/action_yes"

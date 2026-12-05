@@ -6,8 +6,7 @@ data class WorkGroup(
     val groupId: String,
     val name: String,
     val isAdmin: Boolean,
-    val signalSound: String = "custom_3841",
-    val cardType: String = "signal"
+    val signalSound: String = "custom_3841"
 )
 
 object WorkAlertBackend {
@@ -30,14 +29,14 @@ object WorkAlertBackend {
             .addOnFailureListener { onComplete(Result.failure(it)) }
     }
 
-    fun createGroup(name: String, cardType: String, done: (Result<Pair<WorkGroup, String>>) -> Unit) {
-        call("createGroup", mapOf("name" to name, "cardType" to cardType)) { result ->
+    fun createGroup(name: String, done: (Result<Pair<WorkGroup, String>>) -> Unit) {
+        call("createGroup", mapOf("name" to name)) { result ->
             result.onSuccess { data ->
                 val id = data["groupId"] as? String
                 val groupName = data["name"] as? String ?: name
                 val code = data["code"] as? String
                 if (id.isNullOrBlank() || code.isNullOrBlank()) done(Result.failure(IllegalStateException("Invalid createGroup response")))
-                else done(Result.success(WorkGroup(id, groupName, true, data["signalSound"] as? String ?: "custom_3841", data["cardType"] as? String ?: cardType) to code))
+                else done(Result.success(WorkGroup(id, groupName, true, data["signalSound"] as? String ?: "custom_3841") to code))
             }.onFailure { done(Result.failure(it)) }
         }
     }
@@ -48,7 +47,7 @@ object WorkAlertBackend {
                 val id = data["groupId"] as? String
                 val name = data["name"] as? String
                 if (id.isNullOrBlank() || name.isNullOrBlank()) done(Result.failure(IllegalStateException("Invalid join response")))
-                else done(Result.success(WorkGroup(id, name, false, data["signalSound"] as? String ?: "custom_3841", data["cardType"] as? String ?: "signal")))
+                else done(Result.success(WorkGroup(id, name, false, data["signalSound"] as? String ?: "custom_3841")))
             }.onFailure { done(Result.failure(it)) }
         }
     }
@@ -61,7 +60,7 @@ object WorkAlertBackend {
                     val map = item as? Map<*, *> ?: return@mapNotNull null
                     val id = map["groupId"] as? String ?: return@mapNotNull null
                     val name = map["name"] as? String ?: "WorkAlert"
-                    WorkGroup(id, name, map["isAdmin"] as? Boolean ?: false, map["signalSound"] as? String ?: "custom_3841", map["cardType"] as? String ?: "signal")
+                    WorkGroup(id, name, map["isAdmin"] as? Boolean ?: false, map["signalSound"] as? String ?: "custom_3841")
                 }
                 done(Result.success(groups))
             }.onFailure { done(Result.failure(it)) }
@@ -100,8 +99,8 @@ object WorkAlertBackend {
     fun deleteGroup(groupId: String, done: (Result<Unit>) -> Unit) =
         unitCall("deleteGroup", mapOf("groupId" to groupId), done)
 
-    fun sendGroupSignal(groupId: String, message: String? = null, done: (Result<Unit>) -> Unit = {}) =
-        unitCall("sendGroupSignal", mapOf("groupId" to groupId, "message" to (message ?: "")), done)
+    fun sendGroupSignal(groupId: String, done: (Result<Unit>) -> Unit = {}) =
+        unitCall("sendGroupSignal", mapOf("groupId" to groupId), done)
 
     fun answerGroupSignal(groupId: String, eventId: String, answer: String, done: (Result<Unit>) -> Unit = {}) =
         unitCall("answerGroupSignal", mapOf("groupId" to groupId, "eventId" to eventId, "answer" to answer), done)
