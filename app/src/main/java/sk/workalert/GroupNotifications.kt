@@ -98,6 +98,7 @@ object GroupNotifications {
             val composeIntent = Intent(context, MessageComposeActivity::class.java).apply {
                 action = "sk.workalert.ACTION_COMPOSE_GROUP_MESSAGE"
                 data = Uri.parse("workalert://group/${Uri.encode(group.groupId)}/message-compose")
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                 putExtra(EXTRA_GROUP_ID, group.groupId)
                 putExtra(EXTRA_GROUP_NAME, group.name)
             }
