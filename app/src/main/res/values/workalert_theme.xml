@@ -12,6 +12,15 @@
         <item name="android:colorControlHighlight">#3363D69B</item>
         <item name="android:alertDialogTheme">@style/WorkAlertDialogTheme</item>
     </style>
+    <style name="WorkAlertModalTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:windowDimAmount">0.60</item>
+        <item name="android:windowSoftInputMode">stateAlwaysVisible|adjustResize</item>
+        <item name="android:colorAccent">@color/workalert_wcount_accent</item>
+    </style>
     <style name="WorkAlertDialogTheme" parent="@android:style/Theme.Material.Dialog.Alert">
         <item name="android:colorAccent">@color/workalert_wcount_accent</item>
         <item name="android:colorBackground">#1B2833</item>
