@@ -79,17 +79,29 @@ object GroupNotifications {
             signalState.getString(KEY_MESSAGE_PREFIX + group.groupId, null)?.takeIf { it.isNotBlank() }
         } else null
 
-        val signalIntent = Intent(context, AlertActionReceiver::class.java).apply {
-            action = ACTION_GROUP_SIGNAL
-            data = Uri.parse("workalert://group/${Uri.encode(group.groupId)}/${group.cardType}/signal")
-            putExtra(EXTRA_GROUP_ID, group.groupId)
-            putExtra(EXTRA_GROUP_NAME, group.name)
-            putExtra(EXTRA_CARD_TYPE, group.cardType)
+        val signalPendingIntent = if (group.cardType == "message") {
+            val composeIntent = Intent(context, MessageComposerActivity::class.java).apply {
+                data = Uri.parse("workalert://group/${Uri.encode(group.groupId)}/compose")
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                putExtra(EXTRA_GROUP_ID, group.groupId)
+                putExtra(EXTRA_GROUP_NAME, group.name)
+            }
+            PendingIntent.getActivity(
+                context, requestCode + ID_RANGE * 5, composeIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        } else {
+            val signalIntent = Intent(context, AlertActionReceiver::class.java).apply {
+                action = ACTION_GROUP_SIGNAL
+                data = Uri.parse("workalert://group/${Uri.encode(group.groupId)}/signal")
+                putExtra(EXTRA_GROUP_ID, group.groupId)
+                putExtra(EXTRA_GROUP_NAME, group.name)
+            }
+            PendingIntent.getBroadcast(
+                context, requestCode, signalIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
         }
-        val signalPendingIntent = PendingIntent.getBroadcast(
-            context, requestCode, signalIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
         fun answerPendingIntent(answer: String): PendingIntent {
             val answerIntent = Intent(context, AlertActionReceiver::class.java).apply {
                 action = ACTION_GROUP_ANSWER

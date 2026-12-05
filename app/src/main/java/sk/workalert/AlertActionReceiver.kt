@@ -3,14 +3,9 @@ package sk.workalert
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.app.ActivityOptions
-import android.app.PendingIntent
-import android.net.Uri
-import android.os.Build
 import android.util.Log
 import android.os.Handler
 import android.os.Looper
-import android.view.ViewConfiguration
 
 class AlertActionReceiver : BroadcastReceiver() {
     private data class PendingTap(val eventId: String, val runnable: Runnable, val finish: () -> Unit)
@@ -39,7 +34,6 @@ class AlertActionReceiver : BroadcastReceiver() {
     private fun handleSignalTap(context: Context, intent: Intent) {
         val groupId = intent.getStringExtra(GroupNotifications.EXTRA_GROUP_ID) ?: return
         val groupName = intent.getStringExtra(GroupNotifications.EXTRA_GROUP_NAME) ?: "WorkAlert"
-        val cardType = intent.getStringExtra(GroupNotifications.EXTRA_CARD_TYPE) ?: "signal"
         if (!GroupNotifications.isEnabled(context, groupId)) return
 
         val signalStatus = GroupNotifications.signalStatus(context, groupId)
@@ -50,8 +44,7 @@ class AlertActionReceiver : BroadcastReceiver() {
                 signalTapHandler.removeCallbacks(pending.runnable)
                 pending.finish()
             }
-            if (cardType == "message") openMessageComposer(context, groupId, groupName)
-            else sendSignal(context, groupId)
+            sendSignal(context, groupId)
             return
         }
 
@@ -81,45 +74,15 @@ class AlertActionReceiver : BroadcastReceiver() {
             }
             pendingSignalTaps.remove(groupId)
             if (GroupNotifications.isEnabled(context, groupId)) {
-                if (cardType == "message") {
-                    openMessageComposer(context, groupId, groupName)
-                    pendingResult.finish()
-                } else {
-                    AlertTone.vibrateOnly(context)
-                    sendSignal(context, groupId, pendingResult)
-                }
+                AlertTone.vibrateOnly(context)
+                sendSignal(context, groupId, pendingResult)
             } else {
                 pendingResult.finish()
             }
         }
         tap = PendingTap(eventId!!, runnable) { pendingResult.finish() }
         pendingSignalTaps[groupId] = tap
-        signalTapHandler.postDelayed(runnable, ViewConfiguration.getDoubleTapTimeout().toLong())
-    }
-
-    private fun openMessageComposer(context: Context, groupId: String, groupName: String) {
-        val composeIntent = Intent(context, MessageComposerActivity::class.java).apply {
-            data = Uri.parse("workalert://group/${Uri.encode(groupId)}/compose")
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK
-            putExtra(GroupNotifications.EXTRA_GROUP_ID, groupId)
-            putExtra(GroupNotifications.EXTRA_GROUP_NAME, groupName)
-        }
-        val pendingIntent = PendingIntent.getActivity(
-            context, groupId.hashCode(), composeIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                val options = ActivityOptions.makeBasic().apply {
-                    setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
-                }
-                pendingIntent.send(context, 0, null, null, null, null, options.toBundle())
-            } else {
-                pendingIntent.send()
-            }
-        } catch (error: PendingIntent.CanceledException) {
-            Log.e("WorkAlert", "Could not open message composer", error)
-        }
+        signalTapHandler.postDelayed(runnable, NOTIFICATION_DOUBLE_TAP_WINDOW_MS)
     }
 
     private fun sendSignal(context: Context, groupId: String, existingResult: BroadcastReceiver.PendingResult? = null) {
@@ -131,6 +94,8 @@ class AlertActionReceiver : BroadcastReceiver() {
     }
 
     companion object {
+        // Notification taps can be separated by shade animation/re-opening; wait before treating one as a single tap.
+        private const val NOTIFICATION_DOUBLE_TAP_WINDOW_MS = 900L
         private val signalTapHandler = Handler(Looper.getMainLooper())
         private val pendingSignalTaps = mutableMapOf<String, PendingTap>()
     }

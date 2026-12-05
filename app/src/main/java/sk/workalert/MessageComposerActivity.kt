@@ -6,6 +6,9 @@ import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.os.SystemClock
+import android.util.Log
+import android.widget.Toast
 import android.text.InputFilter
 import android.text.InputType
 import android.view.WindowManager
@@ -19,6 +22,13 @@ import android.widget.LinearLayout
  * It deliberately does not launch MainActivity.
  */
 class MessageComposerActivity : Activity() {
+    private var composerDialog: AlertDialog? = null
+    private var activeGroupId: String? = null
+    private var activeGroupName: String = "WorkAlert"
+    private var eventIdAtOpen: String? = null
+    private var firstTapAt: Long = 0L
+    private var resettingSignal = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -34,6 +44,11 @@ class MessageComposerActivity : Activity() {
         }
         val groupName = intent.getStringExtra(GroupNotifications.EXTRA_GROUP_NAME).orEmpty()
             .ifBlank { "WorkAlert" }
+        activeGroupId = groupId
+        activeGroupName = groupName
+        eventIdAtOpen = GroupNotifications.currentEventId(this, groupId)
+            ?.takeIf { GroupNotifications.signalStatus(this, groupId) in setOf("pending", "yes", "no") }
+        firstTapAt = SystemClock.elapsedRealtime()
 
         val input = EditText(this).apply {
             hint = WorkAlertLanguage.text(this@MessageComposerActivity, "Krátka správa", "Короткое сообщение", "Short message")
@@ -70,6 +85,7 @@ class MessageComposerActivity : Activity() {
             .setPositiveButton(WorkAlertLanguage.text(this, "ODOSLAŤ", "ОТПРАВИТЬ", "SEND"), null)
             .create()
 
+        composerDialog = dialog
         dialog.setOnCancelListener { finish() }
         dialog.setOnDismissListener { if (!isFinishing) finish() }
         dialog.setOnShowListener {
@@ -108,6 +124,45 @@ class MessageComposerActivity : Activity() {
             }, 180)
         }
         dialog.show()
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val groupId = activeGroupId ?: return
+        val incomingGroupId = intent.getStringExtra(GroupNotifications.EXTRA_GROUP_ID)
+        val now = SystemClock.elapsedRealtime()
+        val isQuickRepeat = incomingGroupId == groupId && now - firstTapAt <= NOTIFICATION_DOUBLE_TAP_WINDOW_MS
+        firstTapAt = now
+        if (!isQuickRepeat || resettingSignal) return
+
+        val eventId = eventIdAtOpen ?: return
+        if (GroupNotifications.currentEventId(this, groupId) != eventId ||
+            GroupNotifications.signalStatus(this, groupId) !in setOf("pending", "yes", "no")
+        ) return
+
+        resettingSignal = true
+        AlertTone.vibrateOnly(applicationContext)
+        GroupNotifications.clearSignal(this, groupId, activeGroupName, eventId) { result ->
+            runOnUiThread {
+                resettingSignal = false
+                result.onSuccess {
+                    composerDialog?.dismiss()
+                    finish()
+                }.onFailure { error ->
+                    Log.e("WorkAlert", "Could not reset notification signal", error)
+                    Toast.makeText(
+                        this,
+                        WorkAlertLanguage.text(this, "Signál sa nepodarilo vynulovať", "Не удалось сбросить сигнал", "Could not reset the signal"),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }
+    }
+
+    companion object {
+        private const val NOTIFICATION_DOUBLE_TAP_WINDOW_MS = 1200L
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
