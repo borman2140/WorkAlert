@@ -93,7 +93,8 @@ class AlertActionReceiver : BroadcastReceiver() {
         }
         tap = PendingTap(eventId!!, runnable) { pendingResult.finish() }
         pendingSignalTaps[groupId] = tap
-        signalTapHandler.postDelayed(runnable, NOTIFICATION_DOUBLE_TAP_WINDOW_MS)
+        val delayMs = if (cardType == "message") MESSAGE_DOUBLE_TAP_WINDOW_MS else NOTIFICATION_DOUBLE_TAP_WINDOW_MS
+        signalTapHandler.postDelayed(runnable, delayMs)
     }
 
     private fun openMessageComposer(context: Context, groupId: String, groupName: String) {
@@ -143,6 +144,7 @@ class AlertActionReceiver : BroadcastReceiver() {
     companion object {
         // Notification taps can be separated by shade animation/re-opening; wait before treating one as a single tap.
         private const val NOTIFICATION_DOUBLE_TAP_WINDOW_MS = 1500L
+        private const val MESSAGE_DOUBLE_TAP_WINDOW_MS = 450L
         private val signalTapHandler = Handler(Looper.getMainLooper())
         private val pendingSignalTaps = mutableMapOf<String, PendingTap>()
     }
