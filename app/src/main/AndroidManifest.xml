@@ -13,13 +13,6 @@
         android:supportsRtl="true">
 
         <activity
-            android:name=".MessageComposeActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:noHistory="true"
-            android:theme="@style/WorkAlertModalTheme" />
-
-        <activity
             android:name=".MainActivity"
             android:exported="true">
             <intent-filter>
