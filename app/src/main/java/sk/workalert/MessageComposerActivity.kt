@@ -1,0 +1,107 @@
+package sk.workalert
+
+import android.app.Activity
+import android.app.AlertDialog
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
+import android.os.Bundle
+import android.text.InputFilter
+import android.text.InputType
+import android.view.WindowManager
+import android.view.inputmethod.InputMethodManager
+import android.view.inputmethod.EditorInfo
+import android.widget.EditText
+
+/**
+ * Shows only the message composer when opened from the notification.
+ * It deliberately does not launch MainActivity.
+ */
+class MessageComposerActivity : Activity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+        window.attributes = window.attributes.apply { dimAmount = 0.42f }
+        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+
+        val groupId = intent.getStringExtra(GroupNotifications.EXTRA_GROUP_ID)
+        if (groupId.isNullOrBlank() || !GroupNotifications.isEnabled(this, groupId)) {
+            finish()
+            return
+        }
+        val groupName = intent.getStringExtra(GroupNotifications.EXTRA_GROUP_NAME).orEmpty()
+            .ifBlank { "WorkAlert" }
+
+        val input = EditText(this).apply {
+            hint = WorkAlertLanguage.text(this@MessageComposerActivity, "Krátka správa", "Короткое сообщение", "Short message")
+            setTextColor(Color.rgb(242, 245, 247))
+            setHintTextColor(Color.rgb(169, 183, 194))
+            textSize = 18f
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT
+            imeOptions = EditorInfo.IME_ACTION_SEND
+            filters = arrayOf(InputFilter.LengthFilter(100))
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            background = GradientDrawable().apply {
+                setColor(Color.rgb(36, 52, 66))
+                cornerRadius = dp(12).toFloat()
+            }
+        }
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(
+                WorkAlertLanguage.text(
+                    this,
+                    "Správa pre skupinu „$groupName“",
+                    "Сообщение для группы «$groupName»",
+                    "Message for group “$groupName”"
+                )
+            )
+            .setView(input, dp(20), dp(8), dp(20), dp(4))
+            .setNegativeButton(WorkAlertLanguage.text(this, "ZRUŠIŤ", "ОТМЕНА", "CANCEL"), null)
+            .setPositiveButton(WorkAlertLanguage.text(this, "ODOSLAŤ", "ОТПРАВИТЬ", "SEND"), null)
+            .create()
+
+        dialog.setOnCancelListener { finish() }
+        dialog.setOnDismissListener { if (!isFinishing) finish() }
+        dialog.setOnShowListener {
+            val sendButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            sendButton.setOnClickListener {
+                val message = input.text.toString().trim()
+                if (message.isBlank()) {
+                    input.error = WorkAlertLanguage.text(this, "Zadajte správu", "Введите сообщение", "Enter a message")
+                    return@setOnClickListener
+                }
+
+                sendButton.isEnabled = false
+                AlertTone.vibrateOnly(applicationContext)
+                WorkAlertBackend.sendGroupSignal(groupId, message) { result ->
+                    runOnUiThread {
+                        result.onSuccess {
+                            dialog.dismiss()
+                        }.onFailure {
+                            sendButton.isEnabled = true
+                            input.error = WorkAlertLanguage.text(
+                                this,
+                                "Správu sa nepodarilo odoslať. Skontrolujte pripojenie.",
+                                "Не удалось отправить сообщение. Проверьте подключение.",
+                                "Message could not be sent. Check your connection."
+                            )
+                        }
+                    }
+                }
+            }
+
+            input.requestFocus()
+            input.postDelayed({
+                input.requestFocus()
+                (getSystemService(INPUT_METHOD_SERVICE) as? InputMethodManager)
+                    ?.showSoftInput(input, InputMethodManager.SHOW_IMPLICIT)
+            }, 180)
+        }
+        dialog.show()
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+}

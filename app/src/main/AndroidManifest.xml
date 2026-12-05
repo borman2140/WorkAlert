@@ -21,6 +21,14 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".MessageComposerActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity="sk.workalert.messagecomposer"
+            android:theme="@style/WorkAlertMessageComposerTheme" />
+
         <receiver
             android:name=".AlertActionReceiver"
             android:enabled="true"

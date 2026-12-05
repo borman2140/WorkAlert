@@ -54,14 +54,14 @@
             android:gravity="center"
             android:text="GROUP"
             android:textColor="#F2F5F7"
-            android:textSize="17sp"
+            android:textSize="21sp"
             android:autoSizeTextType="uniform"
-            android:autoSizeMinTextSize="8sp"
-            android:autoSizeMaxTextSize="17sp"
+            android:autoSizeMinTextSize="11sp"
+            android:autoSizeMaxTextSize="21sp"
             android:autoSizeStepGranularity="1sp"
             android:textStyle="bold"
             android:includeFontPadding="false"
-            android:maxLines="3" />
+            android:maxLines="4" />
     </LinearLayout>
 
     <TextView

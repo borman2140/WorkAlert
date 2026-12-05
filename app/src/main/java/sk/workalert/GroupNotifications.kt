@@ -5,7 +5,6 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
-import android.app.RemoteInput
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -27,8 +26,6 @@ object GroupNotifications {
     const val EXTRA_ANSWER = "answer"
     const val EXTRA_PREVIEW_MESSAGE = "preview_message"
     const val EXTRA_PREVIEW_GROUP_NAME = "preview_group_name"
-    const val EXTRA_REMOTE_INPUT_MESSAGE = "remote_input_message"
-    const val ACTION_GROUP_MESSAGE_REPLY = "sk.workalert.ACTION_GROUP_MESSAGE_REPLY"
     private const val ID_BASE = 20000
     private const val ID_RANGE = 900000
     private const val PREFS = "workalert_group_notifications"
@@ -81,8 +78,17 @@ object GroupNotifications {
             signalState.getString(KEY_MESSAGE_PREFIX + group.groupId, null)?.takeIf { it.isNotBlank() }
         } else null
 
-        val signalPendingIntent: PendingIntent? = if (group.cardType == "message") {
-            null
+        val signalPendingIntent: PendingIntent = if (group.cardType == "message") {
+            val composeIntent = Intent(context, MessageComposerActivity::class.java).apply {
+                data = Uri.parse("workalert://group/${Uri.encode(group.groupId)}/compose")
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                putExtra(EXTRA_GROUP_ID, group.groupId)
+                putExtra(EXTRA_GROUP_NAME, group.name)
+            }
+            PendingIntent.getActivity(
+                context, requestCode + ID_RANGE * 5, composeIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
         } else {
             val signalIntent = Intent(context, AlertActionReceiver::class.java).apply {
                 action = ACTION_GROUP_SIGNAL
@@ -92,15 +98,6 @@ object GroupNotifications {
             }
             PendingIntent.getBroadcast(context, requestCode, signalIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         }
-        val messageReplyPendingIntent = if (group.cardType == "message") {
-            val replyIntent = Intent(context, AlertActionReceiver::class.java).apply {
-                action = ACTION_GROUP_MESSAGE_REPLY
-                data = Uri.parse("workalert://group/${Uri.encode(group.groupId)}/message-reply")
-                putExtra(EXTRA_GROUP_ID, group.groupId)
-                putExtra(EXTRA_GROUP_NAME, group.name)
-            }
-            PendingIntent.getBroadcast(context, requestCode + ID_RANGE * 5, replyIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE)
-        } else null
         fun answerPendingIntent(answer: String): PendingIntent {
             val answerIntent = Intent(context, AlertActionReceiver::class.java).apply {
                 action = ACTION_GROUP_ANSWER
@@ -156,18 +153,6 @@ object GroupNotifications {
         val largeIcon = BitmapFactory.decodeResource(
             context.resources, R.drawable.workalert_notification_bell_full
         )
-        val replyAction = messageReplyPendingIntent?.let { pendingIntent ->
-            Notification.Action.Builder(
-                R.drawable.workalert_notification_small,
-                WorkAlertLanguage.text(context, "Napísať", "Написать", "Write"),
-                pendingIntent
-            ).addRemoteInput(
-                RemoteInput.Builder(EXTRA_REMOTE_INPUT_MESSAGE)
-                    .setLabel(WorkAlertLanguage.text(context, "Napíšte správu…", "Введите сообщение…", "Write a message…"))
-                    .setAllowFreeFormInput(true)
-                    .build()
-            ).setAllowGeneratedReplies(true).build()
-        }
         val notificationBuilder = Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.workalert_notification_small)
             .setLargeIcon(largeIcon)
@@ -186,7 +171,6 @@ object GroupNotifications {
             .setOngoing(true)
             .setAutoCancel(false)
             .setContentIntent(if (group.cardType == "message") null else openPendingIntent)
-        if (replyAction != null) notificationBuilder.addAction(replyAction)
         val notification = notificationBuilder.build()
 
         // Keep each group's notification independent in the shade.
