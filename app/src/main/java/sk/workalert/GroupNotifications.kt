@@ -23,6 +23,7 @@ object GroupNotifications {
     const val ACTION_STATE_CHANGED = "sk.workalert.ACTION_GROUP_STATE_CHANGED"
     const val EXTRA_GROUP_ID = "group_id"
     const val EXTRA_GROUP_NAME = "group_name"
+    const val EXTRA_CARD_TYPE = "card_type"
     const val EXTRA_EVENT_ID = "event_id"
     const val EXTRA_ANSWER = "answer"
     const val EXTRA_PREVIEW_MESSAGE = "preview_message"
@@ -89,6 +90,7 @@ object GroupNotifications {
                 data = Uri.parse("workalert://group/${Uri.encode(group.groupId)}/signal")
                 putExtra(EXTRA_GROUP_ID, group.groupId)
                 putExtra(EXTRA_GROUP_NAME, group.name)
+                putExtra(EXTRA_CARD_TYPE, "signal")
             }
             PendingIntent.getBroadcast(context, requestCode, signalIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         }
@@ -277,6 +279,26 @@ object GroupNotifications {
                     context, groupId, groupName, eventId, nextStatus,
                     prefs.getLong(KEY_REVISION_PREFIX + groupId, 0L) + 1L
                 )
+            }
+            done(result)
+        }
+    }
+
+    fun clearSignal(
+        context: Context,
+        groupId: String,
+        groupName: String,
+        eventId: String,
+        done: (Result<Unit>) -> Unit
+    ) {
+        if (!canAnswer(context, groupId, eventId)) {
+            done(Result.failure(IllegalStateException("This signal is no longer active.")))
+            return
+        }
+        val prefs = preferences(context)
+        WorkAlertBackend.answerGroupSignal(groupId, eventId, "clear") { result ->
+            result.onSuccess {
+                updateSignal(context, groupId, groupName, eventId, "idle", prefs.getLong(KEY_REVISION_PREFIX + groupId, 0L) + 1L)
             }
             done(result)
         }
