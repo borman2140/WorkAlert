@@ -12,6 +12,8 @@ import android.graphics.drawable.GradientDrawable
 import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.InputType
@@ -41,6 +43,8 @@ class MainActivity : Activity() {
     private lateinit var disableAllButton: TextView
     private lateinit var enableAllButton: TextView
     private var currentGroups: List<WorkGroup> = emptyList()
+    private val signalTapHandler = Handler(Looper.getMainLooper())
+    private val pendingSignalTaps = mutableMapOf<String, Pair<String, Runnable>>()
     private var activeFolderId: String? = null
     private var stateReceiverRegistered = false
     private val groupStateReceiver = object : android.content.BroadcastReceiver() {
@@ -1199,9 +1203,42 @@ class MainActivity : Activity() {
     private fun handleSignalButtonTap(group: WorkGroup) {
         if (group.cardType == "message") {
             showMessageComposer(group)
-        } else {
-            sendGroupSignal(group)
+            return
         }
+        val eventId = GroupNotifications.currentEventId(this, group.groupId)
+        val isActive = GroupNotifications.signalStatus(this, group.groupId) in setOf("pending", "yes", "no") && !eventId.isNullOrBlank()
+        if (!isActive || eventId == null) {
+            pendingSignalTaps.remove(group.groupId)?.let { signalTapHandler.removeCallbacks(it.second) }
+            sendGroupSignal(group)
+            return
+        }
+        val pendingTap = pendingSignalTaps[group.groupId]
+        if (pendingTap != null && pendingTap.first == eventId) {
+            pendingSignalTaps.remove(group.groupId)
+            signalTapHandler.removeCallbacks(pendingTap.second)
+            status.text = tr("Ruším signál…", "Сбрасываю сигнал…", "Resetting signal…")
+            GroupNotifications.clearSignal(this, group.groupId, group.name, eventId) { result ->
+                runOnUiThread {
+                    result.onSuccess {
+                        status.text = tr("Signál bol zrušený.", "Сигнал сброшен.", "Signal reset.")
+                        renderGroups(currentGroups)
+                    }.onFailure { showError(it) }
+                }
+            }
+            return
+        }
+        pendingTap?.let { signalTapHandler.removeCallbacks(it.second) }
+        lateinit var task: Runnable
+        task = Runnable {
+            if (pendingSignalTaps[group.groupId]?.second !== task) return@Runnable
+            pendingSignalTaps.remove(group.groupId)
+            if (GroupNotifications.currentEventId(this, group.groupId) == eventId &&
+                GroupNotifications.signalStatus(this, group.groupId) in setOf("pending", "yes", "no")) {
+                sendGroupSignal(group)
+            }
+        }
+        pendingSignalTaps[group.groupId] = eventId to task
+        signalTapHandler.postDelayed(task, SIGNAL_DOUBLE_TAP_DELAY_MS)
     }
 
     private fun showMessageComposer(group: WorkGroup) {
@@ -1474,6 +1511,7 @@ dialog.setOnShowListener {
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     companion object {
+        private const val SIGNAL_DOUBLE_TAP_DELAY_MS = 450L
         private const val REQUEST_NOTIFICATIONS = 1001
         private const val KEY_ACTIVE_FOLDER = "active_folder_id"
         private const val PREFS_NOTIFICATION_SELECTION = "workalert_notification_selection"
