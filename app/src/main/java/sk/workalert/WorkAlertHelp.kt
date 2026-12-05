@@ -27,7 +27,7 @@ Stlačte VSTÚPIŤ POMOCOU KÓDU, zadajte všetky štyri číslice a potvrďte. 
 5. Signál a odpovede
 Každá karta má tri tlačidlá: NIE vľavo, názov skupiny uprostred a ÁNO vpravo. Stredné tlačidlo odošle nový signál. Bočné tlačidlá odpovedajú na aktuálny signál.
 Keď nie je aktívny signál, stredné tlačidlo je červené a odpovede sú sivé. Po novom signáli stredné tlačidlo zožltne; ÁNO a NIE zostávajú sivé až do odpovede. ÁNO sa rozsvieti nazeleno a NIE načerveno. Stredné tlačidlo zostáva žlté.
-Rýchle dvojité stlačenie aktívneho stredného tlačidla v aplikácii alebo oznámení zruší signál a všetky odpovede. Pri jednom stlačení v oznámení sa akcia vykoná po uplynutí systémového intervalu pre dvojité stlačenie.
+Keď je stredné tlačidlo aktívne (žlté), rýchle dvojité stlačenie zruší aktuálny signál a všetky odpovede. Stredné tlačidlo sa vráti na červenú a bočné tlačidlá zosivejú.
 Každý člen môže odpoveď zmeniť. Opätovným stlačením aktívnej odpovede ju vynuluje: odpovede zosivejú a stredné tlačidlo sa vráti na červenú. Tým člen potvrdí, že predchádzajúcu odpoveď zaznamenal.
 
 6. Zapnutie a vypnutie oznámení skupín
@@ -79,7 +79,7 @@ WorkAlert помогает быстро позвать коллег в груп�
 5. Сигнал и ответы
 На карточке группы три кнопки: «НЕТ» слева, название группы посередине и «ДА» справа. Центральная кнопка отправляет новый сигнал. Боковые кнопки отвечают на текущий сигнал.
 Когда сигнала нет, центральная кнопка красная, а ответы серые. После нового сигнала центр становится жёлтым; «ДА» и «НЕТ» остаются серыми до ответа. «ДА» подсвечивается зелёным, «НЕТ» — красным. Центральная кнопка остаётся жёлтой.
-Быстрое двойное нажатие активной центральной кнопки в приложении или уведомлении сбрасывает сигнал и все ответы. При одиночном нажатии в уведомлении действие выполняется после системного интервала распознавания двойного нажатия.
+Когда центральная кнопка активна (жёлтая), быстрое двойное нажатие сбрасывает текущий сигнал и все ответы. Центральная кнопка становится красной, боковые кнопки — серыми.
 Любой участник может изменить ответ. Повторное нажатие на уже активный ответ сбрасывает его: ответы становятся серыми, центральная кнопка возвращается к красному. Так участник подтверждает, что увидел предыдущий ответ.
 
 6. Включение и отключение уведомлений групп
@@ -131,7 +131,7 @@ Tap JOIN WITH CODE, enter all four digits and confirm. The joined group is place
 5. Signals and responses
 Each group card has three buttons: NO on the left, the group name in the middle, and YES on the right. The center sends a new signal. The side buttons answer the current signal.
 When no signal is active, the center is red and both answers are gray. After a new signal, the center turns yellow; YES and NO remain gray until someone responds. YES lights green and NO lights red. The center remains yellow.
-A quick double tap on the active center button in the app or notification clears the signal and all responses. A single tap in a notification is handled after Android's double-tap recognition interval.
+When the center button is active (yellow), a quick double tap clears the current signal and all responses. The center turns red and the side buttons turn gray.
 Any member can change a response. Tapping the active answer again clears it: both answers turn gray and the center returns to red. This lets a member acknowledge that they saw the previous response.
 
 6. Enabling and disabling group notifications
