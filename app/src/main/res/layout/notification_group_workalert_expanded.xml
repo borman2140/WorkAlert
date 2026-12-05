@@ -102,7 +102,7 @@
         android:textColor="#F2F5F7"
         android:textSize="16sp"
         android:includeFontPadding="false"
-        android:breakStrategy="highQuality"
+        android:breakStrategy="high_quality"
         android:visibility="gone" />
 
 </LinearLayout>
