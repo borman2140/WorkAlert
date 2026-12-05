@@ -10,7 +10,7 @@ import android.util.Log
 
 class AlertActionReceiver : BroadcastReceiver() {
     companion object {
-        private const val SIGNAL_DOUBLE_TAP_DELAY_MS = 450L
+        private const val SIGNAL_DOUBLE_TAP_DELAY_MS = 800L
 
         private data class PendingSignalTap(
             val eventId: String,
