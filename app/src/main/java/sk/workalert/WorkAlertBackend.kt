@@ -15,26 +15,18 @@ object WorkAlertBackend {
     }
 
     private fun call(name: String, data: Map<String, Any?> = emptyMap(), done: (Result<Map<*, *>>) -> Unit) {
-        FirebaseBootstrap.ensureSignedIn { authResult ->
-            authResult.onSuccess {
-                functions.getHttpsCallable(name).call(data)
-                    .addOnSuccessListener { result ->
-                        @Suppress("UNCHECKED_CAST")
-                        done(Result.success(result.getData() as? Map<*, *> ?: emptyMap<Any, Any>()))
-                    }
-                    .addOnFailureListener { done(Result.failure(it)) }
-            }.onFailure { done(Result.failure(it)) }
-        }
+        functions.getHttpsCallable(name).call(data)
+            .addOnSuccessListener { result ->
+                @Suppress("UNCHECKED_CAST")
+                done(Result.success(result.getData() as? Map<*, *> ?: emptyMap<Any, Any>()))
+            }
+            .addOnFailureListener { done(Result.failure(it)) }
     }
 
     fun registerDevice(token: String, onComplete: (Result<Unit>) -> Unit = {}) {
-        FirebaseBootstrap.ensureSignedIn { authResult ->
-            authResult.onSuccess {
-                functions.getHttpsCallable("registerDevice").call(mapOf("fcmToken" to token))
-                    .addOnSuccessListener { onComplete(Result.success(Unit)) }
-                    .addOnFailureListener { onComplete(Result.failure(it)) }
-            }.onFailure { onComplete(Result.failure(it)) }
-        }
+        functions.getHttpsCallable("registerDevice").call(mapOf("fcmToken" to token))
+            .addOnSuccessListener { onComplete(Result.success(Unit)) }
+            .addOnFailureListener { onComplete(Result.failure(it)) }
     }
 
     fun createGroup(name: String, done: (Result<Pair<WorkGroup, String>>) -> Unit) {
@@ -120,3 +112,4 @@ object WorkAlertBackend {
         }
     }
 }
+
