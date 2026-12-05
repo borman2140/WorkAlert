@@ -16,6 +16,10 @@ class MessageComposeActivity : Activity() {
         super.onCreate(savedInstanceState)
         window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
         window?.setDimAmount(0.60f)
+        window?.setBackgroundDrawableResource(android.R.color.transparent)
+        window?.decorView?.setBackgroundColor(android.graphics.Color.rgb(16, 24, 32))
+        window?.statusBarColor = android.graphics.Color.rgb(16, 24, 32)
+        window?.navigationBarColor = android.graphics.Color.rgb(16, 24, 32)
 
         val groupId = intent.getStringExtra(GroupNotifications.EXTRA_GROUP_ID)
         if (groupId.isNullOrBlank()) {
