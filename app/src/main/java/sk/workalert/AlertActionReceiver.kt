@@ -113,7 +113,7 @@ class AlertActionReceiver : BroadcastReceiver() {
                 val options = ActivityOptions.makeBasic().apply {
                     setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
                 }
-                pendingIntent.send(context, 0, null, null, null, options.toBundle())
+                pendingIntent.send(context, 0, null, null, null, null, options.toBundle())
             } else {
                 pendingIntent.send()
             }
