@@ -6,6 +6,8 @@ import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import android.widget.Toast
@@ -27,15 +29,13 @@ class MessageComposerActivity : Activity() {
     private var activeGroupName: String = "WorkAlert"
     private var eventIdAtOpen: String? = null
     private var firstTapAt: Long = 0L
+    private val composerHandler = Handler(Looper.getMainLooper())
+    private var composerShowRunnable: Runnable? = null
     private var resettingSignal = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-        window.attributes = window.attributes.apply { dimAmount = 0.42f }
-        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
 
         val groupId = intent.getStringExtra(GroupNotifications.EXTRA_GROUP_ID)
         if (groupId.isNullOrBlank() || !GroupNotifications.isEnabled(this, groupId)) {
@@ -49,81 +49,98 @@ class MessageComposerActivity : Activity() {
         eventIdAtOpen = GroupNotifications.currentEventId(this, groupId)
             ?.takeIf { GroupNotifications.signalStatus(this, groupId) in setOf("pending", "yes", "no") }
         firstTapAt = SystemClock.elapsedRealtime()
-
-        val input = EditText(this).apply {
-            hint = WorkAlertLanguage.text(this@MessageComposerActivity, "Krátka správa", "Короткое сообщение", "Short message")
-            setTextColor(Color.rgb(242, 245, 247))
-            setHintTextColor(Color.rgb(169, 183, 194))
-            textSize = 18f
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT
-            imeOptions = EditorInfo.IME_ACTION_SEND
-            filters = arrayOf(InputFilter.LengthFilter(100))
-            setPadding(dp(16), dp(14), dp(16), dp(14))
-            background = GradientDrawable().apply {
-                setColor(Color.rgb(36, 52, 66))
-                cornerRadius = dp(12).toFloat()
-            }
+        if (eventIdAtOpen == null) {
+            showComposer(groupId, groupName)
+        } else {
+            composerShowRunnable = Runnable { showComposer(groupId, groupName) }
+            composerHandler.postDelayed(composerShowRunnable!!, COMPOSER_DELAY_MS)
         }
 
-        val inputContainer = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(10), dp(18), dp(8))
-            addView(input, LinearLayout.LayoutParams(-1, -2))
-        }
 
-        val dialog = AlertDialog.Builder(this)
-            .setTitle(
-                WorkAlertLanguage.text(
-                    this,
-                    "Správa pre skupinu „$groupName“",
-                    "Сообщение для группы «$groupName»",
-                    "Message for group “$groupName”"
-                )
-            )
-            .setView(inputContainer)
-            .setNegativeButton(WorkAlertLanguage.text(this, "ZRUŠIŤ", "ОТМЕНА", "CANCEL"), null)
-            .setPositiveButton(WorkAlertLanguage.text(this, "ODOSLAŤ", "ОТПРАВИТЬ", "SEND"), null)
-            .create()
+    }
 
-        composerDialog = dialog
-        dialog.setOnCancelListener { finish() }
-        dialog.setOnDismissListener { if (!isFinishing) finish() }
-        dialog.setOnShowListener {
-            val sendButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-            sendButton.setOnClickListener {
-                val message = input.text.toString().trim()
-                if (message.isBlank()) {
-                    input.error = WorkAlertLanguage.text(this, "Zadajte správu", "Введите сообщение", "Enter a message")
-                    return@setOnClickListener
-                }
 
-                sendButton.isEnabled = false
-                AlertTone.vibrateOnly(applicationContext)
-                WorkAlertBackend.sendGroupSignal(groupId, message) { result ->
-                    runOnUiThread {
-                        result.onSuccess {
-                            dialog.dismiss()
-                        }.onFailure {
-                            sendButton.isEnabled = true
-                            input.error = WorkAlertLanguage.text(
-                                this,
-                                "Správu sa nepodarilo odoslať. Skontrolujte pripojenie.",
-                                "Не удалось отправить сообщение. Проверьте подключение.",
-                                "Message could not be sent. Check your connection."
-                            )
-                        }
+    private fun showComposer(groupId: String, groupName: String) {
+        if (isFinishing || composerDialog != null) return
+                val input = EditText(this).apply {
+                    hint = WorkAlertLanguage.text(this@MessageComposerActivity, "Krátka správa", "Короткое сообщение", "Short message")
+                    setTextColor(Color.rgb(242, 245, 247))
+                    setHintTextColor(Color.rgb(169, 183, 194))
+                    textSize = 18f
+                    inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT
+                    imeOptions = EditorInfo.IME_ACTION_SEND
+                    filters = arrayOf(InputFilter.LengthFilter(100))
+                    setPadding(dp(16), dp(14), dp(16), dp(14))
+                    background = GradientDrawable().apply {
+                        setColor(Color.rgb(36, 52, 66))
+                        cornerRadius = dp(12).toFloat()
                     }
                 }
-            }
-
-            input.requestFocus()
-            input.postDelayed({
-                input.requestFocus()
-                (getSystemService(INPUT_METHOD_SERVICE) as? InputMethodManager)
-                    ?.showSoftInput(input, InputMethodManager.SHOW_IMPLICIT)
-            }, 180)
-        }
-        dialog.show()
+        
+                val inputContainer = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(18), dp(10), dp(18), dp(8))
+                    addView(input, LinearLayout.LayoutParams(-1, -2))
+                }
+        
+                window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+                window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+                window.attributes = window.attributes.apply { dimAmount = 0.42f }
+                window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        
+                val dialog = AlertDialog.Builder(this)
+                    .setTitle(
+                        WorkAlertLanguage.text(
+                            this,
+                            "Správa pre skupinu „$groupName“",
+                            "Сообщение для группы «$groupName»",
+                            "Message for group “$groupName”"
+                        )
+                    )
+                    .setView(inputContainer)
+                    .setNegativeButton(WorkAlertLanguage.text(this, "ZRUŠIŤ", "ОТМЕНА", "CANCEL"), null)
+                    .setPositiveButton(WorkAlertLanguage.text(this, "ODOSLAŤ", "ОТПРАВИТЬ", "SEND"), null)
+                    .create()
+        
+                composerDialog = dialog
+                dialog.setOnCancelListener { finish() }
+                dialog.setOnDismissListener { if (!isFinishing) finish() }
+                dialog.setOnShowListener {
+                    val sendButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                    sendButton.setOnClickListener {
+                        val message = input.text.toString().trim()
+                        if (message.isBlank()) {
+                            input.error = WorkAlertLanguage.text(this, "Zadajte správu", "Введите сообщение", "Enter a message")
+                            return@setOnClickListener
+                        }
+        
+                        sendButton.isEnabled = false
+                        AlertTone.vibrateOnly(applicationContext)
+                        WorkAlertBackend.sendGroupSignal(groupId, message) { result ->
+                            runOnUiThread {
+                                result.onSuccess {
+                                    dialog.dismiss()
+                                }.onFailure {
+                                    sendButton.isEnabled = true
+                                    input.error = WorkAlertLanguage.text(
+                                        this,
+                                        "Správu sa nepodarilo odoslať. Skontrolujte pripojenie.",
+                                        "Не удалось отправить сообщение. Проверьте подключение.",
+                                        "Message could not be sent. Check your connection."
+                                    )
+                                }
+                            }
+                        }
+                    }
+        
+                    input.requestFocus()
+                    input.postDelayed({
+                        input.requestFocus()
+                        (getSystemService(INPUT_METHOD_SERVICE) as? InputMethodManager)
+                            ?.showSoftInput(input, InputMethodManager.SHOW_IMPLICIT)
+                    }, 180)
+                }
+                dialog.show()
     }
 
     override fun onNewIntent(intent: android.content.Intent) {
@@ -132,7 +149,7 @@ class MessageComposerActivity : Activity() {
         val groupId = activeGroupId ?: return
         val incomingGroupId = intent.getStringExtra(GroupNotifications.EXTRA_GROUP_ID)
         val now = SystemClock.elapsedRealtime()
-        val isQuickRepeat = incomingGroupId == groupId && now - firstTapAt <= NOTIFICATION_DOUBLE_TAP_WINDOW_MS
+        val isQuickRepeat = incomingGroupId == groupId && now - firstTapAt <= DOUBLE_TAP_WINDOW_MS
         firstTapAt = now
         if (!isQuickRepeat || resettingSignal) return
 
@@ -162,7 +179,8 @@ class MessageComposerActivity : Activity() {
     }
 
     companion object {
-        private const val NOTIFICATION_DOUBLE_TAP_WINDOW_MS = 1200L
+        private const val DOUBLE_TAP_WINDOW_MS = 2500L
+        private const val COMPOSER_DELAY_MS = 1500L
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()

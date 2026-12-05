@@ -84,7 +84,7 @@ object GroupNotifications {
             signalState.getString(KEY_MESSAGE_PREFIX + group.groupId, null)?.takeIf { it.isNotBlank() }
         } else null
 
-        val signalPendingIntent = if (group.cardType == "message" && !hasActiveSignal) {
+        val signalPendingIntent = if (group.cardType == "message") {
             val composeIntent = Intent(context, MessageComposerActivity::class.java).apply {
                 data = Uri.parse("workalert://group/${Uri.encode(group.groupId)}/compose")
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
