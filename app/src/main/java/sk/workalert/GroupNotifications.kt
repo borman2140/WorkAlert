@@ -5,6 +5,7 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.app.RemoteInput
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -24,12 +25,15 @@ object GroupNotifications {
     private const val CHANNEL_ID = "workalert_groups"
     const val ACTION_GROUP_SIGNAL = "sk.workalert.ACTION_GROUP_SIGNAL"
     const val ACTION_GROUP_ANSWER = "sk.workalert.ACTION_GROUP_ANSWER"
+    const val ACTION_GROUP_RESET = "sk.workalert.ACTION_GROUP_RESET"
+    const val ACTION_GROUP_MESSAGE_REPLY = "sk.workalert.ACTION_GROUP_MESSAGE_REPLY"
     const val ACTION_STATE_CHANGED = "sk.workalert.ACTION_GROUP_STATE_CHANGED"
     const val EXTRA_GROUP_ID = "group_id"
     const val EXTRA_GROUP_NAME = "group_name"
     const val EXTRA_CARD_TYPE = "card_type"
     const val EXTRA_EVENT_ID = "event_id"
     const val EXTRA_ANSWER = "answer"
+    const val EXTRA_REMOTE_REPLY_TEXT = "message_reply_text"
     const val EXTRA_PREVIEW_MESSAGE = "preview_message"
     const val EXTRA_PREVIEW_GROUP_NAME = "preview_group_name"
     private const val ID_BASE = 20000
@@ -84,17 +88,44 @@ object GroupNotifications {
             signalState.getString(KEY_MESSAGE_PREFIX + group.groupId, null)?.takeIf { it.isNotBlank() }
         } else null
 
-        val signalIntent = Intent(context, AlertActionReceiver::class.java).apply {
-            action = ACTION_GROUP_SIGNAL
-            data = Uri.parse("workalert://group/${Uri.encode(group.groupId)}/signal")
-            putExtra(EXTRA_GROUP_ID, group.groupId)
-            putExtra(EXTRA_GROUP_NAME, group.name)
-            putExtra(EXTRA_CARD_TYPE, group.cardType)
+        val signalPendingIntent: PendingIntent? = if (group.cardType == "message") null else {
+            val signalIntent = Intent(context, AlertActionReceiver::class.java).apply {
+                action = ACTION_GROUP_SIGNAL
+                data = Uri.parse("workalert://group/${Uri.encode(group.groupId)}/signal")
+                putExtra(EXTRA_GROUP_ID, group.groupId)
+                putExtra(EXTRA_GROUP_NAME, group.name)
+                putExtra(EXTRA_CARD_TYPE, group.cardType)
+            }
+            PendingIntent.getBroadcast(
+                context, requestCode, signalIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
         }
-        val signalPendingIntent = PendingIntent.getBroadcast(
-            context, requestCode, signalIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
+
+        val resetPendingIntent: PendingIntent? = if (group.cardType != "message") null else {
+            val resetIntent = Intent(context, AlertActionReceiver::class.java).apply {
+                action = ACTION_GROUP_RESET
+                data = Uri.parse("workalert://group/${Uri.encode(group.groupId)}/reset-message")
+                putExtra(EXTRA_GROUP_ID, group.groupId)
+                putExtra(EXTRA_GROUP_NAME, group.name)
+                putExtra(EXTRA_EVENT_ID, eventId)
+            }
+            PendingIntent.getBroadcast(
+                context, requestCode + ID_RANGE * 5, resetIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        }
+        val replyPendingIntent: PendingIntent? = if (group.cardType != "message") null else {
+            val replyIntent = Intent(context, AlertActionReceiver::class.java).apply {
+                action = ACTION_GROUP_MESSAGE_REPLY
+                data = Uri.parse("workalert://group/${Uri.encode(group.groupId)}/reply")
+                putExtra(EXTRA_GROUP_ID, group.groupId)
+                putExtra(EXTRA_GROUP_NAME, group.name)
+            }
+            var replyFlags = PendingIntent.FLAG_UPDATE_CURRENT
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) replyFlags = replyFlags or PendingIntent.FLAG_MUTABLE
+            PendingIntent.getBroadcast(context, requestCode + ID_RANGE * 6, replyIntent, replyFlags)
+        }
         fun answerPendingIntent(answer: String): PendingIntent {
             val answerIntent = Intent(context, AlertActionReceiver::class.java).apply {
                 action = ACTION_GROUP_ANSWER
@@ -122,23 +153,35 @@ object GroupNotifications {
         )
 
         fun configureButtons(view: RemoteViews) {
-            val hasMessageText = group.cardType == "message" && !signalMessage.isNullOrBlank()
+            val isMessageCard = group.cardType == "message"
+            val hasMessageText = isMessageCard && !signalMessage.isNullOrBlank()
             view.setTextViewText(R.id.action_group_name, group.name)
             view.setViewVisibility(R.id.action_group_name, if (hasMessageText) android.view.View.VISIBLE else android.view.View.GONE)
             view.setTextViewText(R.id.action_signal_text, signalMessage ?: group.name.uppercase())
-            view.setTextViewText(R.id.action_no, WorkAlertLanguage.text(context, "NIE", "НЕТ"))
-            view.setTextViewText(R.id.action_yes, WorkAlertLanguage.text(context, "ÁNO", "ДА"))
+            view.setTextViewText(
+                R.id.action_no,
+                if (isMessageCard) WorkAlertLanguage.text(context, "ZRUŠIŤ", "СБРОС", "RESET")
+                else WorkAlertLanguage.text(context, "NIE", "НЕТ", "NO")
+            )
+            view.setTextViewText(R.id.action_yes, WorkAlertLanguage.text(context, "ÁNO", "ДА", "YES"))
             view.setInt(R.id.action_signal, "setBackgroundColor", signalColor)
-            val noColor = if (signalStatus == "no") NO_BUTTON_COLOR else IDLE_BUTTON_COLOR
+            val noColor = if (isMessageCard) NO_BUTTON_COLOR else if (signalStatus == "no") NO_BUTTON_COLOR else IDLE_BUTTON_COLOR
             val yesColor = if (signalStatus == "yes") YES_BUTTON_COLOR else IDLE_BUTTON_COLOR
             view.setInt(R.id.action_no, "setBackgroundColor", noColor)
             view.setInt(R.id.action_yes, "setBackgroundColor", yesColor)
             view.setTextColor(R.id.action_signal_text, if (hasActiveSignal) Color.rgb(16, 35, 26) else Color.rgb(242, 245, 247))
-            view.setTextColor(R.id.action_no, if (signalStatus == "no") Color.rgb(242, 245, 247) else Color.rgb(169, 183, 194))
+            view.setTextColor(R.id.action_no, if (isMessageCard || signalStatus == "no") Color.rgb(242, 245, 247) else Color.rgb(169, 183, 194))
             view.setTextColor(R.id.action_yes, if (signalStatus == "yes") Color.rgb(16, 35, 26) else Color.rgb(169, 183, 194))
-            signalPendingIntent?.let { view.setOnClickPendingIntent(R.id.action_signal, it) }
-            view.setOnClickPendingIntent(R.id.action_no, answerPendingIntent("no"))
-            view.setOnClickPendingIntent(R.id.action_yes, answerPendingIntent("yes"))
+            view.setTextViewTextSize(R.id.action_no, android.util.TypedValue.COMPLEX_UNIT_SP, if (isMessageCard) 9f else 12f)
+            if (isMessageCard) {
+                resetPendingIntent?.let { view.setOnClickPendingIntent(R.id.action_no, it) }
+                view.setViewVisibility(R.id.action_yes, android.view.View.GONE)
+            } else {
+                view.setViewVisibility(R.id.action_yes, android.view.View.VISIBLE)
+                signalPendingIntent?.let { view.setOnClickPendingIntent(R.id.action_signal, it) }
+                view.setOnClickPendingIntent(R.id.action_no, answerPendingIntent("no"))
+                view.setOnClickPendingIntent(R.id.action_yes, answerPendingIntent("yes"))
+            }
         }
 
         val compactView = RemoteViews(context.packageName, R.layout.notification_group_workalert).apply {
@@ -173,6 +216,23 @@ object GroupNotifications {
             .setOngoing(true)
             .setAutoCancel(false)
             .setContentIntent(if (group.cardType == "message") null else openPendingIntent)
+
+        if (group.cardType == "message") {
+            val remoteInput = RemoteInput.Builder(EXTRA_REMOTE_REPLY_TEXT)
+                .setLabel(WorkAlertLanguage.text(context, "Krátka správa", "Короткое сообщение", "Short reply"))
+                .setAllowFreeFormInput(true)
+                .build()
+            val replyLabel = WorkAlertLanguage.text(context, "ODPOVEDAŤ", "ОТВЕТИТЬ", "REPLY")
+            replyPendingIntent?.let { pendingIntent ->
+                val replyIcon = android.graphics.drawable.Icon.createWithResource(context, R.drawable.workalert_notification_small)
+                notificationBuilder.addAction(
+                    Notification.Action.Builder(replyIcon, replyLabel, pendingIntent)
+                        .addRemoteInput(remoteInput)
+                        .setAllowGeneratedReplies(false)
+                        .build()
+                )
+            }
+        }
         val notification = notificationBuilder.build()
 
         // Keep each group's notification independent in the shade.

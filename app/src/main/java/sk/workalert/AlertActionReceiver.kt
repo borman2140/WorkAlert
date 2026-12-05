@@ -17,6 +17,8 @@ class AlertActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
             GroupNotifications.ACTION_GROUP_SIGNAL -> handleSignalTap(context, intent)
+            GroupNotifications.ACTION_GROUP_RESET -> handleMessageReset(context, intent)
+            GroupNotifications.ACTION_GROUP_MESSAGE_REPLY -> handleMessageReply(context, intent)
 
             GroupNotifications.ACTION_GROUP_ANSWER -> {
                 val groupId = intent.getStringExtra(GroupNotifications.EXTRA_GROUP_ID) ?: return
@@ -35,6 +37,35 @@ class AlertActionReceiver : BroadcastReceiver() {
             }
         }
     }
+    private fun handleMessageReset(context: Context, intent: Intent) {
+        val groupId = intent.getStringExtra(GroupNotifications.EXTRA_GROUP_ID) ?: return
+        val groupName = intent.getStringExtra(GroupNotifications.EXTRA_GROUP_NAME) ?: "WorkAlert"
+        val eventId = intent.getStringExtra(GroupNotifications.EXTRA_EVENT_ID) ?: return
+        if (!GroupNotifications.isEnabled(context, groupId)) return
+        if (GroupNotifications.currentEventId(context, groupId) != eventId) return
+        AlertTone.vibrateOnly(context)
+        val pendingResult = goAsync()
+        GroupNotifications.clearSignal(context, groupId, groupName, eventId) { result ->
+            result.onFailure { Log.e("WorkAlert", "Message reset failed", it) }
+            pendingResult.finish()
+        }
+    }
+
+    private fun handleMessageReply(context: Context, intent: Intent) {
+        val groupId = intent.getStringExtra(GroupNotifications.EXTRA_GROUP_ID) ?: return
+        if (!GroupNotifications.isEnabled(context, groupId)) return
+        val text = android.app.RemoteInput.getResultsFromIntent(intent)
+            ?.getCharSequence(GroupNotifications.EXTRA_REMOTE_REPLY_TEXT)
+            ?.toString()?.trim()?.take(100)
+            ?.takeIf { it.isNotBlank() } ?: return
+        AlertTone.vibrateOnly(context)
+        val pendingResult = goAsync()
+        WorkAlertBackend.sendGroupSignal(groupId, text) { result ->
+            result.onFailure { Log.e("WorkAlert", "Message reply failed", it) }
+            pendingResult.finish()
+        }
+    }
+
     private fun handleSignalTap(context: Context, intent: Intent) {
         val groupId = intent.getStringExtra(GroupNotifications.EXTRA_GROUP_ID) ?: return
         val groupName = intent.getStringExtra(GroupNotifications.EXTRA_GROUP_NAME) ?: "WorkAlert"
