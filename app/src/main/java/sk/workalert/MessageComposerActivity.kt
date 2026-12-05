@@ -12,6 +12,7 @@ import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
+import android.widget.LinearLayout
 
 /**
  * Shows only the message composer when opened from the notification.
@@ -49,6 +50,12 @@ class MessageComposerActivity : Activity() {
             }
         }
 
+        val inputContainer = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(10), dp(18), dp(8))
+            addView(input, LinearLayout.LayoutParams(-1, -2))
+        }
+
         val dialog = AlertDialog.Builder(this)
             .setTitle(
                 WorkAlertLanguage.text(
@@ -58,7 +65,7 @@ class MessageComposerActivity : Activity() {
                     "Message for group “$groupName”"
                 )
             )
-            .setView(input, dp(20), dp(8), dp(20), dp(4))
+            .setView(inputContainer)
             .setNegativeButton(WorkAlertLanguage.text(this, "ZRUŠIŤ", "ОТМЕНА", "CANCEL"), null)
             .setPositiveButton(WorkAlertLanguage.text(this, "ODOSLAŤ", "ОТПРАВИТЬ", "SEND"), null)
             .create()
