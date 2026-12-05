@@ -208,7 +208,7 @@ object GroupNotifications {
         val layout = StaticLayout.Builder.obtain(message, 0, message.length, paint, availableWidthPx)
             .setBreakStrategy(Layout.BREAK_STRATEGY_HIGH_QUALITY)
             .build()
-        return layout.lineCount > 4
+        return layout.lineCount >= 4
     }
 
     fun sync(context: Context, groups: List<WorkGroup>) {

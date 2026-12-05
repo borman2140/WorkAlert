@@ -103,16 +103,27 @@ class AlertActionReceiver : BroadcastReceiver() {
             putExtra(GroupNotifications.EXTRA_GROUP_ID, groupId)
             putExtra(GroupNotifications.EXTRA_GROUP_NAME, groupName)
         }
-        val pendingIntent = PendingIntent.getActivity(
-            context, groupId.hashCode() + 9000000, composeIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
         try {
+            val pendingIntent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                val creatorOptions = ActivityOptions.makeBasic().apply {
+                    setPendingIntentCreatorBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
+                }
+                PendingIntent.getActivity(
+                    context, groupId.hashCode() + 9000000, composeIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                    creatorOptions.toBundle()
+                )
+            } else {
+                PendingIntent.getActivity(
+                    context, groupId.hashCode() + 9000000, composeIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+            }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                val options = ActivityOptions.makeBasic().apply {
+                val senderOptions = ActivityOptions.makeBasic().apply {
                     setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
                 }
-                pendingIntent.send(context, 0, null, null, null, null, options.toBundle())
+                pendingIntent.send(context, 0, null, null, null, null, senderOptions.toBundle())
             } else {
                 pendingIntent.send()
             }
