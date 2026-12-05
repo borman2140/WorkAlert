@@ -3,7 +3,6 @@ package sk.workalert
 import android.app.Activity
 import android.app.AlertDialog
 import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Handler
@@ -13,7 +12,10 @@ import android.util.Log
 import android.widget.Toast
 import android.text.InputFilter
 import android.text.InputType
+import android.view.Gravity
 import android.view.WindowManager
+import android.widget.FrameLayout
+import android.widget.TextView
 import android.view.inputmethod.InputMethodManager
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
@@ -52,6 +54,7 @@ class MessageComposerActivity : Activity() {
         if (eventIdAtOpen == null) {
             showComposer(groupId, groupName)
         } else {
+            showWaitingState()
             composerShowRunnable = Runnable { showComposer(groupId, groupName) }
             composerHandler.postDelayed(composerShowRunnable!!, COMPOSER_DELAY_MS)
         }
@@ -59,6 +62,25 @@ class MessageComposerActivity : Activity() {
 
     }
 
+
+    private fun showWaitingState() {
+        val message = TextView(this).apply {
+            text = WorkAlertLanguage.text(
+                this@MessageComposerActivity,
+                "Ťuknite znova na žlté tlačidlo a zrušte signál",
+                "Нажмите жёлтую кнопку ещё раз, чтобы сбросить сигнал",
+                "Tap the yellow button again to reset the signal"
+            )
+            setTextColor(Color.rgb(169, 183, 194))
+            textSize = 16f
+            gravity = Gravity.CENTER
+            setPadding(dp(32), dp(24), dp(32), dp(24))
+        }
+        setContentView(FrameLayout(this).apply {
+            setBackgroundColor(Color.rgb(16, 24, 32))
+            addView(message, FrameLayout.LayoutParams(-1, -1))
+        })
+    }
 
     private fun showComposer(groupId: String, groupName: String) {
         if (isFinishing || composerDialog != null) return
@@ -83,9 +105,6 @@ class MessageComposerActivity : Activity() {
                     addView(input, LinearLayout.LayoutParams(-1, -2))
                 }
         
-                window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-                window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-                window.attributes = window.attributes.apply { dimAmount = 0.42f }
                 window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         
                 val dialog = AlertDialog.Builder(this)
