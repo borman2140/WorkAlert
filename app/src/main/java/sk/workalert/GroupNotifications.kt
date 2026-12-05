@@ -10,6 +10,11 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
 import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Typeface
+import android.text.Layout
+import android.text.StaticLayout
+import android.text.TextPaint
 import android.net.Uri
 import android.os.Build
 import android.widget.RemoteViews
@@ -79,7 +84,7 @@ object GroupNotifications {
             signalState.getString(KEY_MESSAGE_PREFIX + group.groupId, null)?.takeIf { it.isNotBlank() }
         } else null
 
-        val signalPendingIntent = if (group.cardType == "message") {
+        val signalPendingIntent = if (group.cardType == "message" && !hasActiveSignal) {
             val composeIntent = Intent(context, MessageComposerActivity::class.java).apply {
                 data = Uri.parse("workalert://group/${Uri.encode(group.groupId)}/compose")
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
@@ -96,6 +101,7 @@ object GroupNotifications {
                 data = Uri.parse("workalert://group/${Uri.encode(group.groupId)}/signal")
                 putExtra(EXTRA_GROUP_ID, group.groupId)
                 putExtra(EXTRA_GROUP_NAME, group.name)
+                putExtra(EXTRA_CARD_TYPE, group.cardType)
             }
             PendingIntent.getBroadcast(
                 context, requestCode, signalIntent,
@@ -155,7 +161,7 @@ object GroupNotifications {
             configureButtons(this)
             setTextViewText(R.id.expanded_group_name, group.name)
             setTextViewText(R.id.expanded_message, signalMessage.orEmpty())
-            val messageVisibility = if (signalMessage == null) android.view.View.GONE else android.view.View.VISIBLE
+            val messageVisibility = if (needsExpandedMessageBlock(context, signalMessage)) android.view.View.VISIBLE else android.view.View.GONE
             setViewVisibility(R.id.expanded_group_name, messageVisibility)
             setViewVisibility(R.id.expanded_message, messageVisibility)
         }
@@ -185,6 +191,24 @@ object GroupNotifications {
         // Keep each group's notification independent in the shade.
         manager(context).notify(notificationId, notification)
         remember(context, group.groupId)
+    }
+
+    private fun needsExpandedMessageBlock(context: Context, message: String?): Boolean {
+        if (message.isNullOrBlank()) return false
+        val metrics = context.resources.displayMetrics
+        val density = metrics.density
+        // Approximate the center button's inner width after the side controls, notification
+        // insets, button margins and button padding have been subtracted.
+        val availableWidthDp = (metrics.widthPixels / density) - 24f - 112f - 12f - 12f - 24f
+        val availableWidthPx = (availableWidthDp.coerceAtLeast(96f) * density).toInt()
+        val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            textSize = 11f * metrics.scaledDensity
+            typeface = Typeface.create("sans-serif", Typeface.BOLD)
+        }
+        val layout = StaticLayout.Builder.obtain(message, 0, message.length, paint, availableWidthPx)
+            .setBreakStrategy(Layout.BREAK_STRATEGY_HIGH_QUALITY)
+            .build()
+        return layout.lineCount > 4
     }
 
     fun sync(context: Context, groups: List<WorkGroup>) {

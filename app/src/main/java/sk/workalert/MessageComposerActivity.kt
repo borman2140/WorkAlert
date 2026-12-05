@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.os.SystemClock
 import android.util.Log
 import android.widget.Toast
 import android.text.InputFilter
@@ -25,6 +26,7 @@ class MessageComposerActivity : Activity() {
     private var activeGroupId: String? = null
     private var activeGroupName: String = "WorkAlert"
     private var eventIdAtOpen: String? = null
+    private var firstTapAt: Long = 0L
     private var resettingSignal = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -46,6 +48,7 @@ class MessageComposerActivity : Activity() {
         activeGroupName = groupName
         eventIdAtOpen = GroupNotifications.currentEventId(this, groupId)
             ?.takeIf { GroupNotifications.signalStatus(this, groupId) in setOf("pending", "yes", "no") }
+        firstTapAt = SystemClock.elapsedRealtime()
 
         val input = EditText(this).apply {
             hint = WorkAlertLanguage.text(this@MessageComposerActivity, "Krátka správa", "Короткое сообщение", "Short message")
@@ -128,9 +131,10 @@ class MessageComposerActivity : Activity() {
         setIntent(intent)
         val groupId = activeGroupId ?: return
         val incomingGroupId = intent.getStringExtra(GroupNotifications.EXTRA_GROUP_ID)
-        // The composer is launched by this notification button; another launch of the same
-        // PendingIntent while it is open means the user tapped the yellow button again to reset.
-        if (incomingGroupId != groupId || resettingSignal) return
+        val now = SystemClock.elapsedRealtime()
+        val isQuickRepeat = incomingGroupId == groupId && now - firstTapAt <= NOTIFICATION_DOUBLE_TAP_WINDOW_MS
+        firstTapAt = now
+        if (!isQuickRepeat || resettingSignal) return
 
         val eventId = eventIdAtOpen ?: return
         if (GroupNotifications.currentEventId(this, groupId) != eventId ||
@@ -155,6 +159,10 @@ class MessageComposerActivity : Activity() {
                 }
             }
         }
+    }
+
+    companion object {
+        private const val NOTIFICATION_DOUBLE_TAP_WINDOW_MS = 1200L
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
