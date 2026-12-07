@@ -21,6 +21,13 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".MessageComposeActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@style/WorkAlertNotificationComposerTheme"
+            android:windowSoftInputMode="adjustResize|stateAlwaysVisible" />
+
         <receiver
             android:name=".AlertActionReceiver"
             android:enabled="true"
