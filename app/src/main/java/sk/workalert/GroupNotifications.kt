@@ -5,7 +5,6 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
-import android.app.RemoteInput
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -95,14 +94,13 @@ object GroupNotifications {
             }
             PendingIntent.getBroadcast(context, requestCode, signalIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         }
-        val messageReplyPendingIntent = if (group.cardType == "message") {
-            val replyIntent = Intent(context, AlertActionReceiver::class.java).apply {
-                action = ACTION_GROUP_MESSAGE_REPLY
-                data = Uri.parse("workalert://group/${Uri.encode(group.groupId)}/message-reply")
+        val messageComposePendingIntent = if (group.cardType == "message") {
+            val composeIntent = Intent(context, MessageComposeActivity::class.java).apply {
+                data = Uri.parse("workalert://group/${Uri.encode(group.groupId)}/compose")
                 putExtra(EXTRA_GROUP_ID, group.groupId)
                 putExtra(EXTRA_GROUP_NAME, group.name)
             }
-            PendingIntent.getBroadcast(context, requestCode + ID_RANGE * 5, replyIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE)
+            PendingIntent.getActivity(context, requestCode + ID_RANGE * 5, composeIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         } else null
         val messageClearPendingIntent = if (group.cardType == "message" && hasActiveSignal && eventId != null) {
             val clearIntent = Intent(context, AlertActionReceiver::class.java).apply {
@@ -155,7 +153,7 @@ object GroupNotifications {
             view.setTextColor(R.id.action_signal_text, if (hasActiveSignal) Color.rgb(16, 35, 26) else Color.rgb(242, 245, 247))
             view.setTextColor(R.id.action_no, if (signalStatus == "no") Color.rgb(242, 245, 247) else Color.rgb(169, 183, 194))
             view.setTextColor(R.id.action_yes, if (signalStatus == "yes") Color.rgb(16, 35, 26) else Color.rgb(169, 183, 194))
-            signalPendingIntent?.let {
+            (messageComposePendingIntent ?: signalPendingIntent)?.let {
                 view.setOnClickPendingIntent(R.id.action_signal, it)
             }
             view.setViewVisibility(R.id.action_message_clear, if (messageClearPendingIntent != null) android.view.View.VISIBLE else android.view.View.GONE)
@@ -176,18 +174,6 @@ object GroupNotifications {
         val largeIcon = BitmapFactory.decodeResource(
             context.resources, R.drawable.workalert_notification_bell_full
         )
-        val replyAction = messageReplyPendingIntent?.let { pendingIntent ->
-            Notification.Action.Builder(
-                R.drawable.workalert_notification_small,
-                WorkAlertLanguage.text(context, "Napísať", "Написать", "Write"),
-                pendingIntent
-            ).addRemoteInput(
-                RemoteInput.Builder(EXTRA_REMOTE_INPUT_MESSAGE)
-                    .setLabel(WorkAlertLanguage.text(context, "Napíšte správu…", "Введите сообщение…", "Write a message…"))
-                    .setAllowFreeFormInput(true)
-                    .build()
-            ).setAllowGeneratedReplies(true).build()
-        }
         val notificationBuilder = Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.workalert_notification_small)
             .setLargeIcon(largeIcon)
@@ -206,7 +192,6 @@ object GroupNotifications {
             .setOngoing(true)
             .setAutoCancel(false)
             .setContentIntent(if (group.cardType == "message") null else openPendingIntent)
-        if (replyAction != null) notificationBuilder.addAction(replyAction)
         val notification = notificationBuilder.build()
 
         // Keep each group's notification independent in the shade.
