@@ -20,6 +20,7 @@ object GroupNotifications {
     private const val CHANNEL_ID = "workalert_groups"
     const val ACTION_GROUP_SIGNAL = "sk.workalert.ACTION_GROUP_SIGNAL"
     const val ACTION_GROUP_ANSWER = "sk.workalert.ACTION_GROUP_ANSWER"
+    const val ACTION_GROUP_MESSAGE_CLEAR = "sk.workalert.ACTION_GROUP_MESSAGE_CLEAR"
     const val ACTION_STATE_CHANGED = "sk.workalert.ACTION_GROUP_STATE_CHANGED"
     const val EXTRA_GROUP_ID = "group_id"
     const val EXTRA_GROUP_NAME = "group_name"
@@ -103,6 +104,16 @@ object GroupNotifications {
             }
             PendingIntent.getBroadcast(context, requestCode + ID_RANGE * 5, replyIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE)
         } else null
+        val messageClearPendingIntent = if (group.cardType == "message" && hasActiveSignal && eventId != null) {
+            val clearIntent = Intent(context, AlertActionReceiver::class.java).apply {
+                action = ACTION_GROUP_MESSAGE_CLEAR
+                data = Uri.parse("workalert://group/${Uri.encode(group.groupId)}/clear/${Uri.encode(eventId)}")
+                putExtra(EXTRA_GROUP_ID, group.groupId)
+                putExtra(EXTRA_GROUP_NAME, group.name)
+                putExtra(EXTRA_EVENT_ID, eventId)
+            }
+            PendingIntent.getBroadcast(context, requestCode + ID_RANGE * 6, clearIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        } else null
         fun answerPendingIntent(answer: String): PendingIntent {
             val answerIntent = Intent(context, AlertActionReceiver::class.java).apply {
                 action = ACTION_GROUP_ANSWER
@@ -146,6 +157,11 @@ object GroupNotifications {
             view.setTextColor(R.id.action_yes, if (signalStatus == "yes") Color.rgb(16, 35, 26) else Color.rgb(169, 183, 194))
             signalPendingIntent?.let {
                 view.setOnClickPendingIntent(R.id.action_signal, it)
+            }
+            view.setViewVisibility(R.id.action_message_clear, if (messageClearPendingIntent != null) android.view.View.VISIBLE else android.view.View.GONE)
+            if (messageClearPendingIntent != null) {
+                view.setContentDescription(R.id.action_message_clear, WorkAlertLanguage.text(context, "Zrušiť správu", "Сбросить сообщение", "Reset message"))
+                view.setOnClickPendingIntent(R.id.action_message_clear, messageClearPendingIntent)
             }
             view.setOnClickPendingIntent(R.id.action_no, answerPendingIntent("no"))
             view.setOnClickPendingIntent(R.id.action_yes, answerPendingIntent("yes"))
@@ -300,7 +316,9 @@ object GroupNotifications {
         val prefs = preferences(context)
         WorkAlertBackend.answerGroupSignal(groupId, eventId, "clear") { result ->
             result.onSuccess {
-                updateSignal(context, groupId, groupName, eventId, "idle", prefs.getLong(KEY_REVISION_PREFIX + groupId, 0L) + 1L)
+                if (canAnswer(context, groupId, eventId)) {
+                    updateSignal(context, groupId, groupName, eventId, "idle", prefs.getLong(KEY_REVISION_PREFIX + groupId, 0L) + 1L)
+                }
             }
             done(result)
         }

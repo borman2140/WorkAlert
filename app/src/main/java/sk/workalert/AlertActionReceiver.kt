@@ -24,6 +24,20 @@ class AlertActionReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
+            GroupNotifications.ACTION_GROUP_MESSAGE_CLEAR -> {
+                val groupId = intent.getStringExtra(GroupNotifications.EXTRA_GROUP_ID) ?: return
+                val groupName = intent.getStringExtra(GroupNotifications.EXTRA_GROUP_NAME) ?: "WorkAlert"
+                val eventId = intent.getStringExtra(GroupNotifications.EXTRA_EVENT_ID) ?: return
+                if (!GroupNotifications.isEnabled(context, groupId) ||
+                    !GroupNotifications.canAnswer(context, groupId, eventId)
+                ) return
+                AlertTone.vibrateOnly(context)
+                val pendingResult = goAsync()
+                GroupNotifications.clearSignal(context, groupId, groupName, eventId) { result ->
+                    result.onFailure { Log.e("WorkAlert", "Message reset failed for $groupName", it) }
+                    pendingResult.finish()
+                }
+            }
             GroupNotifications.ACTION_GROUP_MESSAGE_REPLY -> {
                 val groupId = intent.getStringExtra(GroupNotifications.EXTRA_GROUP_ID) ?: return
                 val groupName = intent.getStringExtra(GroupNotifications.EXTRA_GROUP_NAME) ?: "WorkAlert"

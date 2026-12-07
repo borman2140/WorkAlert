@@ -665,6 +665,20 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
+        if (group.cardType == "message") {
+            val resetEventId = GroupNotifications.currentEventId(this, group.groupId)
+            if (responseEnabled && !resetEventId.isNullOrBlank()) {
+                controls.addView(fixedActionButton("↺", idleColor) {
+                    GroupNotifications.clearSignal(this, group.groupId, group.name, resetEventId) { result ->
+                        runOnUiThread {
+                            result.onSuccess { renderGroups(currentGroups) }.onFailure { showError(it) }
+                        }
+                    }
+                }.apply {
+                    contentDescription = tr("Zrušiť správu", "Сбросить сообщение", "Reset message")
+                })
+            }
+        }
         controls.addView(fixedActionButton(tr("NIE", "НЕТ"), noColor) {
             if (responseEnabled) answerGroupSignal(group, "no")
         }.apply { isEnabled = responseEnabled })
