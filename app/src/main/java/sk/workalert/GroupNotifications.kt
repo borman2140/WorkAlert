@@ -316,7 +316,7 @@ object GroupNotifications {
         val prefs = preferences(context)
         WorkAlertBackend.answerGroupSignal(groupId, eventId, "clear") { result ->
             result.onSuccess {
-                if (canAnswer(context, groupId, eventId)) {
+                if (signalStateType(context, groupId) != "message" || canAnswer(context, groupId, eventId)) {
                     updateSignal(context, groupId, groupName, eventId, "idle", prefs.getLong(KEY_REVISION_PREFIX + groupId, 0L) + 1L)
                 }
             }
