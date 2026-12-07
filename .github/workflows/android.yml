@@ -37,6 +37,20 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Verify message reset dimensions
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          a = '{http://schemas.android.com/apk/res/android}'
+          for f in Path('app/src/main/res/layout').glob('notification_group_workalert*.xml'):
+              root = ET.parse(f).getroot()
+              reset = next(v for v in root if v.get(a+'id') == '@+id/action_message_clear')
+              no = next(v for v in root if v.get(a+'id') == '@+id/action_no')
+              assert list(root).index(reset) < list(root).index(no)
+              assert all(reset.get(a+d) == no.get(a+d) for d in ('layout_width','layout_height'))
+          PY
+
       - name: Build Debug APK
         run: gradle assembleDebug
 
